@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101513">
+  <meta name="description" content="FPV-selainpeli, jossa lennät dronella kivierämaan, joen ja vuoriston yllä.">
+  <title>Drone War 3D</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="flight.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <div>
+          <h1>DRONE<span>WAR</span> <small>3D</small></h1>
+          <p>FPV-LENTOSIMULAATTORI</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="sound" class="toolbar-button" type="button" aria-pressed="false" title="Kytke peliäänet päälle"><span class="sound-icon" aria-hidden="true"></span><span id="sound-label">Ääni pois</span></button>
+        <button id="reset" class="toolbar-button" type="button" title="Aloita lento alusta"><span class="reset-icon" aria-hidden="true">↻</span><span>Uusi lento</span></button>
+      </div>
+    </header>
+
+    <main>
+      <div class="mission-bar">
+        <div class="mission"><span class="map-icon" aria-hidden="true"></span><h2>Kivierämaa</h2><span class="mission-divider"></span><span class="mission-type">Harjoitusalue</span></div>
+        <div class="mission-count"><span class="target-icon" aria-hidden="true"></span><span>Tankkeja jäljellä</span><strong id="remaining">12 / 12</strong></div>
+      </div>
+
+      <section id="viewport" class="viewport" data-state="ready" aria-label="FPV-lentonäkymä">
+        <canvas id="scene" aria-label="Kolmiulotteinen lentokenttä"></canvas>
+        <div class="film" aria-hidden="true"></div>
+        <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+        <div class="camera-hud" aria-hidden="true"><span class="camera-symbol"></span><span>FPV <b>01</b></span></div>
+        <div class="compass" aria-hidden="true"><div class="compass-window"><div id="compass-scale"></div></div><i></i><span id="bearing">000°</span></div>
+        <div class="flight-hud"><span id="flight-state" class="flight-state"><i></i><span>VALMIINA</span></span><time id="flight-time" aria-label="Lentoaika">00:00</time></div>
+
+        <div id="reticle" class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><small id="target-lock">KOHDE</small></div>
+        <div id="waypoint" class="waypoint" aria-hidden="true" hidden><i></i><span>KOHDEALUE <b id="waypoint-distance"></b></span></div>
+        <div id="ally-marker" class="ally-marker" aria-hidden="true" hidden><i></i><span>LIITTOLAINEN</span></div>
+        <output id="flight-event" class="flight-event" role="status" hidden></output>
+
+        <div class="telemetry">
+          <div class="telemetry-stat"><span>NOPEUS</span><strong id="speed">00</strong><small>km/h</small></div>
+          <div class="telemetry-stat"><span>KORKEUS</span><strong id="altitude">05</strong><small>m</small></div>
+        </div>
+        <div class="radar"><canvas id="radar" width="256" height="256" aria-label="Tutka näyttää lähellä liikkuvat tankit ja suunnan lähimmälle kaukaiselle tankille"></canvas><span>TUTKA</span></div>
+
+        <div id="game-overlay" class="start-panel">
+          <h3 id="overlay-title" hidden></h3>
+          <p id="overlay-detail" hidden></p>
+          <button id="start" class="start-button" type="button"><i aria-hidden="true"></i><span>Aloita lento</span></button>
+        </div>
+
+        <div id="touch-controls" class="touch-controls">
+          <div id="touch-stick" class="touch-stick" role="group" aria-label="Lentosauva"><i></i></div>
+          <div id="touch-look" class="touch-look" aria-label="Käännä katsesuuntaa pyyhkäisemällä"></div>
+          <div class="touch-buttons">
+            <button id="touch-up" type="button" aria-label="Nouse">↑</button>
+            <button id="touch-down" type="button" aria-label="Laskeudu">↓</button>
+          </div>
+          <button id="touch-pause" class="touch-pause" type="button" aria-label="Tauko">Ⅱ</button>
+        </div>
+      </section>
+
+      <div class="control-bar" aria-label="Pelin ohjaimet">
+        <h2>OHJAIMET</h2>
+        <ul class="keyboard-controls">
+          <li><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Lennä</span></li>
+          <li><span class="keys"><kbd>Hiiri</kbd><kbd>↑↓←→</kbd></span><span>Katso</span></li>
+          <li><span class="keys"><kbd>Välilyönti</kbd><kbd>Shift</kbd></span><span>Korkeus</span></li>
+          <li><span class="keys"><kbd>Esc</kbd></span><span>Tauko</span></li>
+        </ul>
+        <p class="touch-help">Lennä sauvalla ja käänny pyyhkäisemällä oikealla.</p>
+      </div>
+      <noscript>Peli tarvitsee JavaScriptin toimiakseen.</noscript>
+    </main>
+  </div>
+</body>
+</html>
