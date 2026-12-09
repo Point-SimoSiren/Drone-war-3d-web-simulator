@@ -107,15 +107,47 @@
     return Math.max(ground, WATER_LEVEL);
   }
 
-  function terrainBlocks(origin, direction, length) {
-    const steps = Math.ceil(length / (GRID_STEP / 3));
-    for (let step = 1; step <= steps; step++) {
-      const distance = length * step / steps;
-      const x = origin[0] + direction[0] * distance;
-      const z = origin[2] + direction[2] * distance;
-      if (origin[1] + direction[1] * distance <= surfaceHeight(x, z)) return true;
+  function triangleImpact(origin, direction, limit, a, b, c) {
+    const ab = subtract(b, a);
+    const ac = subtract(c, a);
+    const perpendicular = cross(direction, ac);
+    const determinant = dot(ab, perpendicular);
+    if (Math.abs(determinant) < 1e-8) return Infinity;
+    const offset = subtract(origin, a);
+    const u = dot(offset, perpendicular) / determinant;
+    if (u < 0 || u > 1) return Infinity;
+    const side = cross(offset, ab);
+    const v = dot(direction, side) / determinant;
+    if (v < 0 || u + v > 1) return Infinity;
+    const distance = dot(ac, side) / determinant;
+    return distance >= 0 && distance <= limit ? distance : Infinity;
+  }
+
+  function terrainImpact(origin, direction, limit, low, high) {
+    const gridIndex = (value, start, size) => clamp(Math.floor((value - start) / GRID_STEP), 0, size - 2);
+    const firstColumn = gridIndex(low[0], GRID_X, GRID_COLUMNS);
+    const lastColumn = gridIndex(high[0], GRID_X, GRID_COLUMNS);
+    const firstRow = gridIndex(low[2], GRID_Z, GRID_ROWS);
+    const lastRow = gridIndex(high[2], GRID_Z, GRID_ROWS);
+    let impact = Infinity;
+    for (let row = firstRow; row <= lastRow; row++) {
+      for (let col = firstColumn; col <= lastColumn; col++) {
+        const a = heights[row][col];
+        const b = heights[row + 1][col];
+        const c = heights[row][col + 1];
+        const d = heights[row + 1][col + 1];
+        if (low[1] > Math.max(a, b, c, d) || high[1] < Math.min(a, b, c, d)) continue;
+        const x = GRID_X + col * GRID_STEP;
+        const z = GRID_Z + row * GRID_STEP;
+        const cornerA = [x, a, z];
+        const cornerB = [x, b, z + GRID_STEP];
+        const cornerC = [x + GRID_STEP, c, z];
+        const cornerD = [x + GRID_STEP, d, z + GRID_STEP];
+        impact = Math.min(impact, triangleImpact(origin, direction, limit, cornerA, cornerB, cornerC),
+          triangleImpact(origin, direction, limit, cornerC, cornerB, cornerD));
+      }
     }
-    return false;
+    return impact;
   }
 
   function cameraAxes(camera) {
@@ -150,8 +182,25 @@
   }
 
   class Mesh {
-    constructor() {
+    constructor(colliders) {
       this.data = [];
+      this.colliders = colliders;
+    }
+
+    addCollider(start) {
+      if (!this.colliders) return;
+      const points = [];
+      const low = [Infinity, Infinity, Infinity];
+      const high = [-Infinity, -Infinity, -Infinity];
+      for (let vertex = start; vertex < this.data.length; vertex += 9) {
+        const point = this.data.slice(vertex, vertex + 3);
+        for (let axis = 0; axis < 3; axis++) {
+          low[axis] = Math.min(low[axis], point[axis]);
+          high[axis] = Math.max(high[axis], point[axis]);
+        }
+        points.push(point);
+      }
+      this.colliders.push({ low, high, points });
     }
 
     face(points, color, center) {
@@ -165,6 +214,7 @@
     }
 
     box(x, y, z, width, height, length, color, bevel = 0, taper = 1) {
+      const start = this.data.length;
       const halfWidth = width / 2;
       const halfLength = length / 2;
       const outline = bevel ? [
@@ -180,9 +230,11 @@
         const next = (i + 1) % base.length;
         this.face([base[i], top[i], top[next], base[next]], tint(color, i % 2 ? .93 : 1), [x, y, z]);
       }
+      this.addCollider(start);
     }
 
     cylinder(x, y, z, radius, length, color, axis = 'y', segments = 10) {
+      const start = this.data.length;
       const center = [x, y, z];
       const getRing = end => Array.from({ length: segments }, (_, index) => {
         const angle = index * TAU / segments;
@@ -200,9 +252,11 @@
         const next = (index + 1) % segments;
         this.face([first[index], last[index], last[next], first[next]], color, center);
       }
+      this.addCollider(start);
     }
 
     rock(x, y, z, width, height, length, color, random) {
+      const start = this.data.length;
       const base = [];
       const peak = [];
       const turn = random() * TAU;
@@ -224,6 +278,7 @@
       for (let index = 1; index < count - 1; index++) {
         this.face([peak[0], peak[index], peak[index + 1]], tint(color, 1.04 + random() * .1), center);
       }
+      this.addCollider(start);
     }
   }
 
@@ -263,9 +318,9 @@
     return mesh;
   }
 
-  function crossing() {
-    const mesh = new Mesh();
-    const pavement = new Mesh();
+  function crossing(colliders) {
+    const mesh = new Mesh(colliders);
+    const pavement = new Mesh(colliders);
     const { x, z, halfWidth, halfLength, deck } = bridge;
     const concrete = [.54, .53, .47];
     const rail = [.43, .48, .47];
@@ -274,6 +329,7 @@
       [x - halfWidth, deck, z - halfLength], [x - halfWidth, deck, z + halfLength],
       [x + halfWidth, deck, z + halfLength], [x + halfWidth, deck, z - halfLength]
     ], [.32, .34, .33]);
+    pavement.addCollider(0);
     for (const end of [-1, 1]) {
       mesh.box(x, -.12, z + end * (halfLength - 1.5), 14, 4.7, 3.2, concrete);
       const edgeX = x + end * (halfWidth - .28);
@@ -291,8 +347,8 @@
     return { structure: mesh, pavement };
   }
 
-  function decorate() {
-    const mesh = new Mesh();
+  function decorate(colliders) {
+    const mesh = new Mesh(colliders);
     const random = randomFrom(481);
     const scatter = (x, z, size, kind) => {
       const y = groundHeight(x, z);
@@ -326,8 +382,8 @@
     return mesh;
   }
 
-  function outpost() {
-    const mesh = new Mesh();
+  function outpost(colliders) {
+    const mesh = new Mesh(colliders);
     const concrete = [.51, .49, .40];
     const metal = [.36, .44, .40];
     const roof = [.26, .33, .29];
@@ -415,27 +471,58 @@
     mesh.cylinder(0, .10, 0, 1.27, .23, [.28, .32, .22], 'y', 12);
     mesh.box(0, .48, -.10, 2.67, .86, 2.82, olive, .56, .76);
     mesh.box(0, .52, -1.32, .93, .57, .74, [.34, .37, .24], .11);
-    mesh.cylinder(0, .51, -2.54, .135, 2.35, [.38, .41, .26], 'z', 8);
-    mesh.cylinder(0, .51, -3.70, .19, .43, [.30, .32, .22], 'z', 8);
-    mesh.cylinder(0, .51, -3.93, .123, .04, [.12, .15, .12], 'z', 8);
     mesh.cylinder(.59, .93, .43, .37, .17, [.33, .38, .26], 'y', 10);
     mesh.box(-.55, .91, .26, .55, .19, .61, [.52, .55, .35], .12);
     mesh.box(-.71, 1.12, .77, .05, .49, .05, [.23, .25, .19]);
     return mesh;
   }
 
-  function drone() {
+  function barrel() {
     const mesh = new Mesh();
-    const frame = [.19, .26, .19];
-    const lime = [.76, .93, .44];
+    mesh.cylinder(0, 0, -2.54, .135, 2.35, [.38, .41, .26], 'z', 8);
+    mesh.cylinder(0, 0, -3.70, .19, .43, [.30, .32, .22], 'z', 8);
+    mesh.cylinder(0, 0, -3.93, .123, .04, [.12, .15, .12], 'z', 8);
+    return mesh;
+  }
+
+  function crewBody() {
+    const mesh = new Mesh();
+    const uniform = [.36, .34, .27];
+    const gear = [.25, .24, .20];
+    const insignia = [.80, .31, .19];
+    mesh.box(0, 1.17, 0, .52, .69, .36, uniform, .09, .84);
+    mesh.box(0, 1.18, -.14, .40, .49, .18, gear, .052);
+    mesh.box(0, 1.33, -.238, .24, .10, .025, insignia);
+    mesh.box(0, 1.70, -.032, .33, .38, .33, [.55, .42, .30], .075);
+    mesh.box(0, 1.85, -.024, .41, .22, .39, uniform, .085, .8);
+    mesh.box(0, 1.73, -.187, .26, .10, .05, gear, .026);
+    mesh.box(-.315, 1.22, -.12, .17, .27, .47, uniform, .04);
+    mesh.box(.31, 1.23, -.15, .17, .26, .50, uniform, .04);
+    mesh.box(.245, 1.20, -.43, .19, .17, .70, gear, .04);
+    return mesh;
+  }
+
+  function crewLeg() {
+    const mesh = new Mesh();
+    mesh.box(0, -.34, 0, .22, .69, .25, [.32, .30, .25], .04);
+    mesh.box(0, -.71, -.063, .24, .17, .37, [.21, .22, .19], .044);
+    return mesh;
+  }
+
+  function drone(hostile = false) {
+    const mesh = new Mesh();
+    const frame = hostile ? [.31, .20, .19] : [.19, .26, .19];
+    const accent = hostile ? [.99, .33, .21] : [.76, .93, .44];
+    const rotor = hostile ? [.72, .42, .32] : [.56, .66, .40];
     mesh.box(0, 0, 0, .76, .31, 1.05, frame, .14, .83);
-    mesh.box(0, .17, -.03, .48, .10, .50, lime, .07);
+    mesh.box(0, .17, -.03, .48, .10, .50, accent, .07);
+    if (hostile) mesh.box(0, .008, -.53, .41, .15, .08, accent, .036);
     for (const z of [-.54, .57]) {
       mesh.box(0, .03, z, 1.8, .12, .14, frame, .04);
       for (const x of [-.81, .81]) {
         mesh.cylinder(x, .09, z, .19, .18, frame, 'y', 8);
-        mesh.cylinder(x, .19, z, .37, .035, [.56, .66, .40], 'y', 10);
-        mesh.box(x, -.06, z, .17, .11, .26, lime, .03);
+        mesh.cylinder(x, .19, z, .37, .035, rotor, 'y', 10);
+        mesh.box(x, -.06, z, .17, .11, .26, accent, .03);
       }
     }
     return mesh;
@@ -680,10 +767,12 @@
         const circle = angle => [Math.cos(angle), 0, Math.sin(angle)];
         shadow.face([[0, 0, 0], circle((i + 1) * TAU / 24), circle(i * TAU / 24)], [0, 0, 0]);
       }
-      const { structure, pavement } = crossing();
+      this.colliders = [];
+      const { structure, pavement } = crossing(this.colliders);
       const meshes = {
-        terrain: terrain(), water: river(), bridge: structure, bridgeRoad: pavement, scenery: decorate(),
-        base: outpost(), hull: tank(false), wreck: tank(true), turret: turret(), drone: drone(), shadow
+        terrain: terrain(), water: river(), bridge: structure, bridgeRoad: pavement, scenery: decorate(this.colliders),
+        base: outpost(this.colliders), hull: tank(false), wreck: tank(true), turret: turret(), barrel: barrel(),
+        drone: drone(), hostileDrone: drone(true), crewBody: crewBody(), crewLeg: crewLeg(), shadow
       };
       for (const [name, mesh] of Object.entries(meshes)) {
         const buffer = gl.createBuffer();
@@ -693,6 +782,32 @@
       }
       this.identity = modelMatrix(0, 0, 0, 0, 1, 1, 1, 0);
       this.resize();
+    }
+
+    worldImpact(origin, direction, length) {
+      if (length <= 0) return Infinity;
+      const end = origin.map((value, axis) => value + direction[axis] * length);
+      const low = origin.map((value, axis) => Math.min(value, end[axis]));
+      const high = origin.map((value, axis) => Math.max(value, end[axis]));
+      let nearest = terrainImpact(origin, direction, length, low, high);
+      if (direction[1] !== 0) {
+        const distance = (WATER_LEVEL - origin[1]) / direction[1];
+        if (distance >= 0 && distance <= length && distance < nearest) {
+          const x = origin[0] + direction[0] * distance;
+          const z = origin[2] + direction[2] * distance;
+          if (Math.abs(z - riverCenter(x)) <= riverHalfWidth(x) + 18) nearest = distance;
+        }
+      }
+      for (const collider of this.colliders) {
+        const { low: min, high: max, points } = collider;
+        if (high[0] < min[0] || low[0] > max[0] || high[2] < min[2] || low[2] > max[2] ||
+            high[1] < min[1] || low[1] > max[1]) continue;
+        for (let i = 0; i < points.length; i += 3) {
+          const distance = triangleImpact(origin, direction, Math.min(length, nearest), points[i], points[i + 1], points[i + 2]);
+          nearest = Math.min(nearest, distance);
+        }
+      }
+      return nearest;
     }
 
     resize() {
@@ -769,7 +884,7 @@
       for (const attribute of ['aPosition', 'aColor', 'aEffect', 'aAlpha']) gl.disableVertexAttribArray(effects[attribute]);
     }
 
-    render(camera, tanks, ally, particles, time) {
+    render(camera, tanks, ally, hostiles, particles, time) {
       this.resize();
       const { gl, sky, world } = this;
       const axes = cameraAxes(camera);
@@ -814,10 +929,27 @@
       for (const tank of tanks) {
         const dead = tank.destroyedAt !== null;
         this.draw(dead ? this.wreck : this.hull, modelMatrix(tank.x, tank.y, tank.z, tank.yaw, 1, 1, 1, dead ? .08 : 0));
-        if (!dead) this.draw(this.turret, modelMatrix(tank.x, tank.y + 1.79, tank.z, tank.turret, 1, 1, 1, 0));
+        if (!dead) {
+          this.draw(this.turret, modelMatrix(tank.x, tank.y + 1.79, tank.z, tank.turret, 1, 1, 1, 0));
+          this.draw(this.barrel, modelMatrix(tank.x, tank.y + 2.30, tank.z, tank.turret, 1, 1, 1, tank.turretPitch));
+        }
       }
       if (ally) {
         this.draw(this.drone, modelMatrix(ally.x, ally.y, ally.z, ally.yaw, 1, 1, 1, ally.pitch));
+      }
+      for (const actor of hostiles) {
+        const { x, y, z, yaw } = actor;
+        if (actor.kind === 'drone') {
+          this.draw(this.hostileDrone, modelMatrix(x, y, z, yaw, 1, 1, 1, actor.pitch));
+        } else {
+          this.draw(this.crewBody, modelMatrix(x, y, z, yaw, 1, 1, 1, 0));
+          const gait = .38 * Math.sin(time * 6 + actor.origin);
+          for (const side of [-1, 1]) {
+            const offset = side * .14;
+            this.draw(this.crewLeg, modelMatrix(x + Math.cos(yaw) * offset, y + .80, z + Math.sin(yaw) * offset,
+              yaw, 1, 1, 1, side * gait));
+          }
+        }
       }
       for (const attribute of ['aPosition', 'aNormal', 'aColor']) gl.disableVertexAttribArray(world[attribute]);
 
@@ -829,5 +961,5 @@
     }
   }
 
-  window.Flight3D = { Renderer, TAU, bankRoadCenter, bridge, clamp, dot, flightBounds, surfaceHeight, terrainBlocks, cameraAxes };
+  window.Flight3D = { Renderer, TAU, bankRoadCenter, bridge, clamp, dot, flightBounds, surfaceHeight, cameraAxes };
 })();
