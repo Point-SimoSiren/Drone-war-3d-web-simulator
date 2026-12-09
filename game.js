@@ -34,9 +34,18 @@
   const droneRadii = [1.32, .48, 1.06];
   const crewRadii = [.54, 1.03, .55];
   const weapons = {
-    crew: { range: 37, cooldown: 3.2, speed: 25, size: .53, lift: 1.20, muzzle: .85, color: [1, .73, .24], source: 'Miehistön tulitus' },
-    tank: { range: 62, cooldown: 4.4, speed: 32, size: .94, lift: 2.30, muzzle: 4, color: [1, .38, .14], source: 'Tankin tulitus' },
-    drone: { range: 50, cooldown: 2.9, speed: 28, size: .68, lift: 0, muzzle: .76, color: [1, .34, .57], source: 'Vihollisdroonin tulitus' }
+    crew: {
+      range: 37, cooldown: 3.2, speed: 25, size: .31, lift: 1.20, muzzle: .85, spread: .14,
+      rounds: 3, interval: .13, tracer: 1.05, color: [1, .86, .32], source: 'Miehistön tulitus'
+    },
+    tank: {
+      range: 62, cooldown: 4.4, speed: 32, size: .56, lift: 2.30, muzzle: 4, spread: .11,
+      tracer: 1.5, color: [1, .73, .26], source: 'Tankin tulitus'
+    },
+    drone: {
+      range: 50, cooldown: 2.9, speed: 28, size: .42, lift: 0, muzzle: .76, spread: .13,
+      tracer: 1.25, color: [1, .92, .48], source: 'Vihollisdroonin tulitus'
+    }
   };
   const patrols = {
     crew: [
@@ -136,7 +145,7 @@
       return tank;
     });
     hostiles = Object.entries(patrols).flatMap(([kind, patrolRoutes]) => patrolRoutes.map((route, index) => {
-      const actor = { kind, route, origin: .58 + index * 1.84, nextShot: 1 + (index % 4) * .45 };
+      const actor = { kind, route, origin: .58 + index * 1.84, nextShot: 1 + (index % 4) * .45, roundsLeft: 0 };
       positionHostile(actor);
       return actor;
     }));
@@ -429,7 +438,10 @@
     const origin = [actor.x, actor.y + weapon.lift, actor.z];
     const offset = [camera.x - origin[0], camera.y - origin[1], camera.z - origin[2]];
     const distance = Math.hypot(...offset);
-    if (distance > weapon.range || distance < weapon.muzzle + .5) return;
+    if (distance > weapon.range || distance < weapon.muzzle + .5) {
+      actor.roundsLeft = 0;
+      return;
+    }
     const yaw = Math.atan2(offset[0], -offset[2]);
     const pitch = Math.atan2(offset[1], Math.hypot(offset[0], offset[2]));
     if (kind === 'tank') {
@@ -440,13 +452,24 @@
       if (kind === 'drone') actor.pitch = pitch;
     }
 
-    if (time < nextEnemyShot || time < actor.nextShot) return;
-    const direction = offset.map(value => value / distance);
-    if (renderer.worldImpact(origin, direction, distance) !== Infinity) return;
-    const position = origin.map((value, axis) => value + direction[axis] * weapon.muzzle);
-    shots.push({ position, direction, weapon, remaining: weapon.range + 5 });
-    actor.nextShot = time + weapon.cooldown + random(0, .6);
-    nextEnemyShot = time + .72;
+    const continuing = actor.roundsLeft > 0;
+    if (time < actor.nextShot || (!continuing && time < nextEnemyShot)) return;
+    const { forward, right, up } = cameraAxes({ yaw, pitch });
+    if (renderer.worldImpact(origin, forward, distance) !== Infinity) {
+      actor.roundsLeft = 0;
+      return;
+    }
+    const across = random(-weapon.spread, weapon.spread);
+    const vertical = random(-weapon.spread * .7, weapon.spread * .7);
+    const aim = forward.map((value, axis) => value + right[axis] * across + up[axis] * vertical);
+    const length = Math.hypot(...aim);
+    const direction = aim.map(value => value / length);
+    const position = origin.map((value, axis) => value + forward[axis] * weapon.muzzle);
+    shots.push({ position, direction, weapon, remaining: weapon.range + 5, traveled: 0 });
+    if (!continuing) nextEnemyShot = time + .72;
+    const rounds = continuing ? actor.roundsLeft : weapon.rounds ?? 1;
+    actor.roundsLeft = rounds - 1;
+    actor.nextShot = time + (actor.roundsLeft > 0 ? weapon.interval : weapon.cooldown + random(0, .6));
     particle(...position, 0, 0, 0, weapon.color, weapon.size * 2.8, .15, 1, .75, .95);
     playShot(distance, weapon.size);
   }
@@ -485,7 +508,8 @@
       const distance = hit ? Math.max(0, impact - .04) : length;
       shot.position = position.map((value, axis) => value + direction[axis] * distance);
       shot.remaining -= length;
-      particle(...shot.position, 0, 0, 0, weapon.color, weapon.size * (hit ? 2 : 1), hit ? .19 : .16, 1, .30, .95);
+      shot.traveled += distance;
+      if (hit) particle(...shot.position, 0, 0, 0, weapon.color, weapon.size * 2, .19, 1, .30, .95);
       if (playerHit < sceneryHit) damageDrone(weapon.source);
       return !hit && shot.remaining > 0;
     });
@@ -702,10 +726,13 @@
     const direction = length > 0 ? delta.map(value => value / length) : axes.forward;
     let obstruction = renderer.worldImpact(origin, direction, length);
     if (ally) obstruction = Math.min(obstruction, actorImpact(ally, 0, droneRadii, origin, direction, length));
+    let struckHostile = null;
     for (const actor of hostiles) {
       const flying = actor.kind === 'drone';
       const hit = actorImpact(actor, flying ? 0 : 1, flying ? droneRadii : crewRadii, origin, direction, length);
-      obstruction = Math.min(obstruction, hit);
+      if (hit >= obstruction) continue;
+      obstruction = hit;
+      struckHostile = actor;
     }
     const tankHit = firstTankImpact(origin, direction, Math.min(length, obstruction), .24);
     if (tankHit && tankHit.distance < obstruction && tankHit.tank.destroyedAt === null) {
@@ -716,7 +743,13 @@
     const impact = Math.min(obstruction, tankHit ? tankHit.distance : Infinity);
     if (impact !== Infinity) {
       const point = origin.map((value, axis) => value + direction[axis] * Math.max(0, impact - .12));
-      showImpact(point);
+      let reason;
+      if (struckHostile && (!tankHit || obstruction < tankHit.distance)) {
+        hostiles = hostiles.filter(actor => actor !== struckHostile);
+        hitUntil = time + .38;
+        reason = struckHostile.kind === 'drone' ? 'Vihollisdrooni tuhoutui' : 'Miehistön jäsen kukistettu';
+      }
+      showImpact(point, null, reason);
       return;
     }
     camera.vx = (nextX - camera.x) / dt;
@@ -743,6 +776,8 @@
       for (const tank of tanks) {
         if (tank.destroyedAt === null) engage(tank, 'tank');
       }
+    } else {
+      for (const actor of hostiles) actor.roundsLeft = 0;
     }
     particles = particles.filter(item => {
       item.age += dt;
@@ -933,7 +968,7 @@
       redraw = true;
     }
     if (redraw) {
-      renderer.render(camera, tanks, ally, hostiles, particles, time);
+      renderer.render(camera, tanks, ally, hostiles, particles, time, shots);
       updateMarkers();
       redraw = false;
     }

@@ -760,6 +760,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       this.effectBuffer = gl.createBuffer();
+      this.tracerBuffer = gl.createBuffer();
       this.pointLimit = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
 
       const shadow = new Mesh();
@@ -841,7 +842,7 @@
       return [(x + 1) / 2, (1 - y) / 2];
     }
 
-    draw(mesh, model, type = 0, alpha = 1) {
+    draw(mesh, model, type = 0, alpha = 1, mode = this.gl.TRIANGLES) {
       const { gl, world } = this;
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buffer);
       gl.vertexAttribPointer(world.aPosition, 3, gl.FLOAT, false, 36, 0);
@@ -850,7 +851,22 @@
       gl.uniformMatrix4fv(world.uModel, false, model);
       gl.uniform1f(world.uType, type);
       gl.uniform1f(world.uAlpha, alpha);
-      gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+      gl.drawArrays(mode, 0, mesh.count);
+    }
+
+    drawTracers(shots) {
+      const vertices = [];
+      for (const { position, direction, weapon, traveled } of shots) {
+        if (traveled <= 0) continue;
+        const length = Math.min(weapon.tracer, traveled);
+        const tail = position.map((value, axis) => value - direction[axis] * length);
+        vertices.push(...tail, 0, 1, 0, ...tint(weapon.color, .8), ...position, 0, 1, 0, ...weapon.color);
+      }
+      if (!vertices.length) return;
+      const { gl, tracerBuffer } = this;
+      gl.bindBuffer(gl.ARRAY_BUFFER, tracerBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.DYNAMIC_DRAW);
+      this.draw({ buffer: tracerBuffer, count: vertices.length / 9 }, this.identity, 3, 1, gl.LINES);
     }
 
     drawEffects(particles, view, eye) {
@@ -884,7 +900,7 @@
       for (const attribute of ['aPosition', 'aColor', 'aEffect', 'aAlpha']) gl.disableVertexAttribArray(effects[attribute]);
     }
 
-    render(camera, tanks, ally, hostiles, particles, time) {
+    render(camera, tanks, ally, hostiles, particles, time, shots) {
       this.resize();
       const { gl, sky, world } = this;
       const axes = cameraAxes(camera);
@@ -951,6 +967,7 @@
           }
         }
       }
+      this.drawTracers(shots);
       for (const attribute of ['aPosition', 'aNormal', 'aColor']) gl.disableVertexAttribArray(world[attribute]);
 
       gl.enable(gl.BLEND);
