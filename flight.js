@@ -473,22 +473,33 @@
     return mesh;
   }
 
-  // Hylky säilyttää rungon, mutta sen yksityiskohdat ja värit eroavat toimivasta tankista.
-  function tank(wreck) {
+  function tankPaint(wreck) {
+    return {
+      tracks: wreck ? [.12, .12, .10] : [.22, .23, .18],
+      wheels: wreck ? [.20, .17, .14] : [.37, .39, .29],
+      hull: wreck ? [.25, .21, .16] : [.42, .45, .29],
+      trim: wreck ? [.21, .17, .14] : [.57, .56, .37]
+    };
+  }
+
+  // Sama telamalli toimii kiinnitettynä runkoon ja irrallaan maastossa.
+  function tankTrack(mesh, { tracks, wheels, hull, trim }, side, x, y) {
+    mesh.box(x, y + .64, .02, .94, 1.12, 5.62, tracks, .23, .98);
+    mesh.box(x, y + 1.22, -.04, 1.03, .23, 5.61, trim, .16);
+    mesh.box(x, y + .97, .68, .99, .28, 3.17, tint(hull, .88), .07);
+    for (const z of [-2.27, -1.40, -.49, .43, 1.34, 2.26]) {
+      mesh.cylinder(x + side * .41, y + .59, z, .37, .18, wheels, 'x');
+      mesh.cylinder(x + side * .52, y + .59, z, .16, .08, tracks, 'x', 8);
+    }
+  }
+
+  // Hylyn telamaskin bitit 1 ja 2 jättävät vasemman tai oikean telan mallista pois.
+  function tank(wreck, detachedTracks = 0) {
     const mesh = new Mesh();
-    const tracks = wreck ? [.12, .12, .10] : [.22, .23, .18];
-    const wheels = wreck ? [.20, .17, .14] : [.37, .39, .29];
-    const hull = wreck ? [.25, .21, .16] : [.42, .45, .29];
-    const trim = wreck ? [.21, .17, .14] : [.57, .56, .37];
+    const paint = tankPaint(wreck);
+    const { tracks, hull, trim } = paint;
     for (const side of [-1, 1]) {
-      const x = side * 1.62;
-      mesh.box(x, .64, .02, .94, 1.12, 5.62, tracks, .23, .98);
-      mesh.box(x, 1.22, -.04, 1.03, .23, 5.61, trim, .16);
-      mesh.box(x, .97, .68, .99, .28, 3.17, tint(hull, .88), .07);
-      for (const z of [-2.27, -1.40, -.49, .43, 1.34, 2.26]) {
-        mesh.cylinder(side * 2.03, .59, z, .37, .18, wheels, 'x');
-        mesh.cylinder(side * 2.14, .59, z, .16, .08, tracks, 'x', 8);
-      }
+      if (!(detachedTracks & (side < 0 ? 1 : 2))) tankTrack(mesh, paint, side, side * 1.62, 0);
     }
     mesh.box(0, 1.26, 0, 3.66, 1.19, 5.29, hull, .51, .84);
     mesh.box(0, 1.84, 1.45, 2.53, .15, 1.30, trim, .17);
@@ -498,7 +509,25 @@
       mesh.box(x, 1.55, -2.60, .24, .14, .10, wreck ? tracks : [.79, .70, .44], .03);
       mesh.box(x, 1.42, 2.60, .22, .13, .08, wreck ? tracks : [.57, .29, .15], .03);
     }
-    if (wreck) mesh.box(.20, 2.16, -.25, 2.18, .61, 2.22, hull, .40, .80);
+    if (wreck) {
+      mesh.cylinder(0, 1.93, 0, 1.23, .16, trim, 'y', 12);
+      mesh.cylinder(0, 2.01, 0, .94, .035, [.075, .069, .055], 'y', 12);
+    }
+    return mesh;
+  }
+
+  function looseTrack() {
+    const mesh = new Mesh();
+    tankTrack(mesh, tankPaint(true), 1, 0, -.64);
+    return mesh;
+  }
+
+  function scorched(mesh) {
+    for (let vertex = 0; vertex < mesh.data.length; vertex += 9) {
+      mesh.data[vertex + 6] *= .64;
+      mesh.data[vertex + 7] *= .61;
+      mesh.data[vertex + 8] *= .55;
+    }
     return mesh;
   }
 
@@ -820,15 +849,18 @@
       const { structure, pavement } = crossing(this.colliders);
       const meshes = {
         terrain: terrain(), water: river(), bridge: structure, bridgeRoad: pavement, scenery: decorate(this.colliders),
-        base: outpost(this.colliders), hull: tank(false), wreck: tank(true), turret: turret(), barrel: barrel(),
+        base: outpost(this.colliders), hull: tank(false), turret: turret(), barrel: barrel(),
+        wreckTurret: scorched(turret()), wreckBarrel: scorched(barrel()), looseTrack: looseTrack(),
         drone: drone(), hostileDrone: drone(true), crewBody: crewBody(), crewLeg: crewLeg(), shadow
       };
-      for (const [name, mesh] of Object.entries(meshes)) {
+      const upload = mesh => {
         const buffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.data), gl.STATIC_DRAW);
-        this[name] = { buffer, count: mesh.data.length / 9 };
-      }
+        return { buffer, count: mesh.data.length / 9 };
+      };
+      for (const [name, mesh] of Object.entries(meshes)) this[name] = upload(mesh);
+      this.wreckHulls = [0, 1, 2, 3].map(mask => upload(tank(true, mask)));
       this.identity = modelMatrix(0, 0, 0, 0, 1, 1, 1, 0);
       this.resize();
     }
@@ -925,6 +957,23 @@
       this.draw({ buffer: tracerBuffer, count: vertices.length / 9 }, this.identity, 3, 1, gl.LINES);
     }
 
+    drawWreck(tank) {
+      this.draw(this.wreckHulls[tank.detachedTracks], modelMatrix(tank.x, tank.y, tank.z, tank.yaw, 1, 1, 1, .08));
+      for (const part of tank.debris) {
+        const { x, y, z, yaw, pitch, side } = part;
+        const model = modelMatrix(x, y, z, yaw, side || 1, 1, 1, pitch);
+        if (side) {
+          this.draw(this.looseTrack, model);
+        } else {
+          this.draw(this.wreckTurret, model);
+          // Siirrä piipun tyveä tornin paikallista Y-akselia pitkin myös tornin kallistuessa.
+          const barrelModel = modelMatrix(x + model[4] * .51, y + model[5] * .51, z + model[6] * .51,
+            yaw, 1, 1, 1, pitch + part.barrelPitch);
+          this.draw(this.wreckBarrel, barrelModel);
+        }
+      }
+    }
+
     // Läpinäkyvät savu- ja kipinähiukkaset sekoittuvat takaa eteen.
     // Yksi dynaaminen puskuri ja piirto riittävät kaikille näkyville hiukkasille.
     drawEffects(particles, view, eye) {
@@ -1004,9 +1053,10 @@
       gl.depthMask(true);
 
       for (const tank of tanks) {
-        const dead = tank.destroyedAt !== null;
-        this.draw(dead ? this.wreck : this.hull, modelMatrix(tank.x, tank.y, tank.z, tank.yaw, 1, 1, 1, dead ? .08 : 0));
-        if (!dead) {
+        if (tank.destroyedAt !== null) {
+          this.drawWreck(tank);
+        } else {
+          this.draw(this.hull, modelMatrix(tank.x, tank.y, tank.z, tank.yaw, 1, 1, 1, 0));
           this.draw(this.turret, modelMatrix(tank.x, tank.y + 1.79, tank.z, tank.turret, 1, 1, 1, 0));
           this.draw(this.barrel, modelMatrix(tank.x, tank.y + 2.30, tank.z, tank.turret, 1, 1, 1, tank.turretPitch));
         }

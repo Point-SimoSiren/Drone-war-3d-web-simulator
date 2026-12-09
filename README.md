@@ -73,7 +73,7 @@ Tee myös lyhyt pelikierros selaimessa.
 2. Lennä joelle ja sillalle. Kokeile osumaa veteen tai kaiteeseen ja varmista paluu tukikohtaan.
 3. Etsi tankkeja vuorijonon takaa. Varmista, että lähialueen kohteet ja kaukainen suuntanuoli erottuvat tutkassa.
 4. Tarkkaile tulitusta. Miehistön sarjassa näkyy kolme lyhyttä luotiviivaa, ja kiinteä este pysäyttää laukaukset.
-5. Törmää tankkiin sekä miehistön jäseneen tai vihollisdrooniin. Tarkista tankkilaskuri ja varmista, että tuhoutunut vihollinen pysyy poissa uuden droonin ilmestyessä.
+5. Törmää tankkiin sekä miehistön jäseneen tai vihollisdrooniin. Tarkista tankkilaskuri ja varmista, että tuhoutunut vihollinen pysyy poissa uuden droonin ilmestyessä. Tankin irronneen tornin ja mahdollisten irronneiden telaketjujen pitäisi jäädä hylyn lähelle.
 6. Valitse **Uusi lento** ja tarkista aloitustilanne. Kokeile samalla pienellä näytöllä sauvaa, katselupyyhkäisyä ja korkeuspainikkeita.
 
 Jos 3D-näkymä ei käynnisty, tarkista selaimen WebGL-tuki ja JavaScript-konsoli. Pelin virheilmoitus kertoo, jos selain menettää WebGL-yhteyden kesken lennon.

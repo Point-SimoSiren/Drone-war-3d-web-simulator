@@ -38,6 +38,8 @@
   const hitRecovery = 1.05;
   const droneRadii = [1.32, .48, 1.06];
   const crewRadii = [.54, 1.03, .55];
+  const wreckTurretRadii = [1.37, .82, 1.54];
+  const looseTrackRadii = [.60, .70, 2.85];
   // Laukausasetukset ovat yhteiset käyttäytymiselle ja näkyville luotiviivoille.
   // rounds ja interval määrittävät sarjan. cooldown alkaa viimeisen laukauksen jälkeen.
   const weapons = {
@@ -158,7 +160,10 @@
     particles = [];
     spawnDrone();
     tanks = routes.map((route, index) => {
-      const tank = { route, index, destroyedAt: null, nextDust: index * .026, nextSmoke: 0, nextShot: 1.4 + (index % 4) * .5 };
+      const tank = {
+        route, index, destroyedAt: null, detachedTracks: 0, debris: [],
+        nextDust: index * .026, nextSmoke: 0, nextShot: 1.4 + (index % 4) * .5
+      };
       positionTank(tank);
       return tank;
     });
@@ -409,7 +414,8 @@
     for (const tank of tanks) {
       const wreck = tank.destroyedAt !== null;
       const lift = wreck ? 1 : 1.31;
-      const radii = [2.25 + padding, lift + .11 + padding, 2.82 + padding];
+      const width = tank.detachedTracks === 3 ? 1.85 : 2.25;
+      const radii = [width + padding, lift + .11 + padding, 2.82 + padding];
       const distance = actorImpact(tank, lift, radii, origin, direction, limit);
       if (distance === Infinity) continue;
       nearest = { tank, distance };
@@ -558,10 +564,83 @@
     });
   }
 
-  // Yhteinen tankin tuhoutumisreitti pitää hylkymallin, laskurin ja tulosruudun synkronissa.
+  function launchWreckPart(tank, bearing, side = 0) {
+    // Nolla tarkoittaa tornia. Telaketjun merkki kertoo, kummalta puolelta se irtosi.
+    const track = side !== 0;
+    const x = tank.x + side * 1.62 * Math.cos(tank.yaw);
+    const z = tank.z + side * 1.62 * Math.sin(tank.yaw);
+    const y = tank.y + (track ? .64 : 1.79);
+    const yaw = track ? tank.yaw : tank.turret;
+    const barrelPitch = track ? 0 : tank.turretPitch;
+    const clearance = track ? .60 : .05;
+    const range = track ? random(3.3, 5.2) : random(5.5, 8.0);
+    let landing;
+    let bestScore = Infinity;
+
+    // Suosi hylyn korkuista pintaa. Sillalla vaihtoehtoinen heittosuunta voi
+    // jättää kappaleen kannelle, vaikka ensimmäinen suunta veisi veteen.
+    for (const turn of [0, .45, -.45, .90, -.90, 1.57, -1.57, Math.PI]) {
+      const heading = bearing + turn;
+      const landX = x + Math.sin(heading) * range;
+      const landZ = z - Math.cos(heading) * range;
+      const ground = surfaceHeight(landX, landZ);
+      const heightDifference = Math.abs(ground - tank.y);
+      const crowded = tank.debris.some(part => Math.hypot(part.landing.x - landX, part.landing.z - landZ) < 3.8);
+      const score = heightDifference + (crowded ? 4 : 0) + Math.abs(turn) * .15;
+      if (score < bestScore) {
+        landing = { x: landX, y: ground + clearance, z: landZ };
+        bestScore = score;
+      }
+      if (!crowded && heightDifference < 1.3) break;
+    }
+
+    return {
+      side, x, y, z, yaw, pitch: 0, barrelPitch, clearance,
+      start: { x, y, z, yaw, barrelPitch }, landing,
+      duration: track ? random(.92, 1.28) : random(1.40, 1.85),
+      lift: track ? random(1.35, 2.30) : random(3.65, 5.0),
+      spin: random(-2.8, 2.8), tilt: random(.78, 1.25) * (Math.random() < .5 ? -1 : 1),
+      settled: false
+    };
+  }
+
+  function moveWreckParts(tank) {
+    for (const part of tank.debris) {
+      if (part.settled) continue;
+      const { start, landing } = part;
+      const progress = clamp((time - tank.destroyedAt) / part.duration, 0, 1);
+      if (progress === 1) {
+        Object.assign(part, landing, { pitch: 0, barrelPitch: 0, yaw: start.yaw + part.spin, settled: true });
+        continue;
+      }
+
+      // Kaari ja kierto etenevät simulaatioajan mukaan, joten ruudunpäivitys ei muuta laskeutumispaikkaa.
+      part.x = start.x + (landing.x - start.x) * progress;
+      part.z = start.z + (landing.z - start.z) * progress;
+      part.yaw = start.yaw + part.spin * progress;
+      part.pitch = Math.sin(Math.PI * progress) * part.tilt;
+      part.barrelPitch = start.barrelPitch * (1 - progress);
+      const arc = 4 * part.lift * progress * (1 - progress);
+      const ground = surfaceHeight(part.x, part.z);
+      const tiltedClearance = part.side ? Math.abs(Math.sin(part.pitch)) * 2.83 + .60 * Math.cos(part.pitch) :
+        -3.95 * Math.sin(part.pitch + part.barrelPitch) - .51 * Math.cos(part.pitch);
+      part.y = Math.max(start.y + (landing.y - start.y) * progress + arc, ground + Math.max(part.clearance, tiltedClearance));
+    }
+  }
+
+  // Yhteinen tankin tuhoutumisreitti synnyttää hylyn osat sekä pelaajan että liittolaisen osumista.
   function blast(tank, byPlayer) {
+    if (tank.destroyedAt !== null) return;
     tank.destroyedAt = time;
     tank.nextSmoke = time;
+    const viewBearing = Math.atan2(tank.x - camera.x, camera.z - tank.z);
+    const toss = random(1.05, 1.80) * (Math.random() < .5 ? -1 : 1);
+    tank.debris.push(launchWreckPart(tank, viewBearing + toss));
+    for (const side of [-1, 1]) {
+      if (Math.random() >= .30) continue;
+      tank.detachedTracks |= side < 0 ? 1 : 2;
+      tank.debris.push(launchWreckPart(tank, tank.yaw + side * Math.PI / 2 + random(-.42, .42), side));
+    }
     if (byPlayer) {
       playerHits++;
       hitUntil = time + .38;
@@ -784,6 +863,12 @@
     const direction = length > 0 ? delta.map(value => value / length) : axes.forward;
     let obstruction = renderer.worldImpact(origin, direction, length);
     if (ally) obstruction = Math.min(obstruction, actorImpact(ally, 0, droneRadii, origin, direction, length));
+    for (const tank of tanks) {
+      for (const part of tank.debris) {
+        const hit = actorImpact(part, part.side ? 0 : .58, part.side ? looseTrackRadii : wreckTurretRadii, origin, direction, length);
+        obstruction = Math.min(obstruction, hit);
+      }
+    }
     let struckHostile = null;
     for (const actor of hostiles) {
       const flying = actor.kind === 'drone';
@@ -825,6 +910,7 @@
     time += dt;
     for (const tank of tanks) {
       if (tank.destroyedAt === null) positionTank(tank);
+      else moveWreckParts(tank);
       tankEffects(tank);
     }
     for (const actor of hostiles) positionHostile(actor);

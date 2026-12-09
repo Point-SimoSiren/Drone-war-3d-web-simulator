@@ -35,7 +35,7 @@ Lennettävä alue on noin 784 × 882 pelimetriä. Maasto jatkuu tämän alueen u
 
 | Yksikkö | Määrä | Käyttäytyminen |
 | --- | --- | --- |
-| Tankki | 12 | Kiertää määrättyä reittiä. Torni ja piippu suuntautuvat pelaajaa kohti, kun tämä tulee kantamalle. Tuhottu tankki jää esteenä toimivaksi hylyksi. |
+| Tankki | 12 | Kiertää määrättyä reittiä. Torni ja piippu suuntautuvat pelaajaa kohti, kun tämä tulee kantamalle. Räjähdys sinkoaa tornin ja joskus yhden tai molemmat telaketjut. Runko ja irronneet osat jäävät esteiksi. |
 | Miehistön jäsen | 8 | Kävelee lyhyttä partioreittiä, kääntyy droonia kohti ja ampuu kolmen laukauksen sarjoja. Törmäyksessä kukistettu jäsen poistuu kentältä. |
 | Vihollisdrooni | 4 | Partioi ilmassa. Lähestyvä pelaaja saa sen suuntautumaan ja ampumaan kohti omaa drooniaan. Törmäys poistaa vihollisdroonin kentältä. |
 | Liittolaisdrooni | Enintään yksi kerrallaan | Aktivoituu, kun pelaaja lähestyy tankkialuetta. Se valitsee näkyvän lähitankin, suosii pelaajan katselusuuntaa ja pyrkii tuhoamaan kohteen. Pelaaja voi törmätä myös liittolaisdrooniin. |
