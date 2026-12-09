@@ -1,6 +1,10 @@
+// WebGL-näkymä, pelimaailman geometria ja staattisen ympäristön osumatestit.
+// index.html lataa tämän tiedoston ennen pelin tilaa ja ohjausta käsittelevää game.js:ää.
 (() => {
   'use strict';
 
+  // X ja Z muodostavat karttatason, Y on korkeus ja kulmat ovat radiaaneja.
+  // FOV sisältää pystysuuntaisen puolikkaan näkökenttäkulman tangentin projektiota varten.
   const TAU = Math.PI * 2;
   const FOV = Math.tan(24 * Math.PI / 180);
   const NEAR = 0.18;
@@ -10,6 +14,7 @@
   const GRID_Z = -900;
   const GRID_COLUMNS = 181;
   const GRID_ROWS = 194;
+  // Korkeusverkko jatkuu lentorajojen ulkopuolelle, jotta näkymä ei pääty pelialueen laitaan.
   const flightBounds = { minX: -392, maxX: 392, minZ: -686, maxZ: 196, ceiling: 195 };
   const WATER_LEVEL = -1.4;
   const roadOffset = 42;
@@ -26,6 +31,7 @@
   };
   const tint = (color, amount) => color.map(channel => clamp(channel * amount, 0, 1));
 
+  // Kiinteä siemen pitää kivet ja maaston värit samoina myös WebGL-yhteyden palautuessa.
   function randomFrom(seed) {
     return () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -33,6 +39,8 @@
     };
   }
 
+  // Kukkulan tiedot ovat [keskipiste X, keskipiste Z, säde X, säde Z, korkeuskerroin].
+  // Vierekkäisten kukkuloiden muodot summautuvat vuorijonoiksi ja niitä erottaviksi soliksi.
   const hills = [
     [-84, -89, 49, 56, 23], [-121, -116, 72, 46, 31], [-68, -137, 42, 44, 26],
     [82, -102, 52, 60, 22], [124, -146, 73, 60, 33], [170, -106, 75, 96, 25],
@@ -46,7 +54,8 @@
     [-310, 49, 128, 113, 70], [323, 65, 123, 131, 81]
   ];
 
-  // Keep the channel and road markings in the shader aligned with the heightfield.
+  // worldFragment laskee samat jokiuoman ja tien linjat. Päivitä sen kaavat samalla,
+  // jos muutat uoman muotoa tai sillan pohjoispuolisen tien kaarretta.
   const riverCenter = x => bridge.z + 31 * Math.sin(x * .009) + 10 * Math.sin(x * .022);
   const riverHalfWidth = x => 22 + 4 * Math.sin(x * .014);
   const bankRoadCenter = x => riverCenter(x) + roadOffset;
@@ -57,6 +66,7 @@
   const approachCenter = z => bridge.x + (northRoad.passX - bridge.x) *
     (1 - smooth(northRoad.bendEnd, northRoad.bendStart, z));
 
+  // Muotoile ensin kallioinen perusmaasto, leikkaa sitten uoma ja tasaa tiepohjat.
   function terrainHeight(x, z) {
     let mounds = 0;
     for (const [cx, cz, width, length, height] of hills) {
@@ -72,6 +82,7 @@
     const road = 1 - smooth(roadHalfWidth + 3, 17, Math.abs(offset - roadOffset));
     const roadGrade = 1.45 + .85 * Math.sin(x * .027);
     const valley = channel + (roadGrade - channel) * road;
+    // Nousu kannelle tehdään penkereellä sillan päissä. Sillan keskellä uoma jää avoimeksi.
     const approach = (1 - smooth(bridge.halfWidth + 3, 20, Math.abs(x - approachCenter(z)))) *
       smooth(northRoad.end - 9, northRoad.end - 3, z) * (1 - smooth(bridge.z + roadOffset, bridge.z + roadOffset + 9, z));
     const approachGrade = 1.45 + (bridge.deck - 1.45) *
@@ -80,6 +91,7 @@
     return valley + (approachGrade - valley) * approach * outsideDeck;
   }
 
+  // Laske ruudukko kerran. Piirto, pintakorkeuden kyselyt ja maasto-osumat lukevat samoja näytteitä.
   const heights = Array.from({ length: GRID_ROWS }, (_, row) =>
     Float32Array.from({ length: GRID_COLUMNS }, (_, column) =>
       terrainHeight(GRID_X + column * GRID_STEP, GRID_Z + row * GRID_STEP)));
@@ -95,10 +107,14 @@
     const b = heights[row + 1][column];
     const c = heights[row][column + 1];
     const d = heights[row + 1][column + 1];
+    // Jaa ruutu samalta lävistäjältä kuin terrain() ja terrainImpact().
+    // Kolmion sisällä lineaarinen interpolointi vastaa piirretyn pinnan korkeutta.
     if (dx + dz <= 1) return a + (c - a) * dx + (b - a) * dz;
     return d + (b - d) * (1 - dx) + (c - d) * (1 - dz);
   }
 
+  // Tankit ja partioivat yksiköt tarvitsevat tukipinnan korkeuden.
+  // Varsinaiset törmäykset käyttävät worldImpact()-kyselyä, joka tunnistaa myös sillan alapuolen.
   function surfaceHeight(x, z) {
     const ground = groundHeight(x, z);
     if (Math.abs(x - bridge.x) <= bridge.halfWidth && Math.abs(z - bridge.z) <= bridge.halfLength) {
@@ -107,6 +123,8 @@
     return Math.max(ground, WATER_LEVEL);
   }
 
+  // Säteen ja kolmion leikkaus barysentrisillä koordinaateilla.
+  // Testaa molemmat puolet, jotta esimerkiksi sillan alapintaan voi törmätä.
   function triangleImpact(origin, direction, limit, a, b, c) {
     const ab = subtract(b, a);
     const ac = subtract(c, a);
@@ -123,6 +141,8 @@
     return distance >= 0 && distance <= limit ? distance : Infinity;
   }
 
+  // Hae vain liikeradan rajauslaatikon kattamat ruudut. Korkeusraja karsii ruuduista
+  // ne, joita säde ei voi leikata.
   function terrainImpact(origin, direction, limit, low, high) {
     const gridIndex = (value, start, size) => clamp(Math.floor((value - start) / GRID_STEP), 0, size - 2);
     const firstColumn = gridIndex(low[0], GRID_X, GRID_COLUMNS);
@@ -150,6 +170,8 @@
     return impact;
   }
 
+  // Nollakulma katsoo kohti negatiivista Z-akselia. Oikea vektori pysyy vaakatasossa,
+  // jotta sivulento ja tutkan kääntö toimivat myös ylös tai alas katsottaessa.
   function cameraAxes(camera) {
     const sine = Math.sin(camera.yaw);
     const cosine = Math.cos(camera.yaw);
@@ -159,6 +181,7 @@
     return { forward, right, up: cross(right, forward) };
   }
 
+  // WebGL lukee matriisit sarakkeittain. Katselumatriisin syvyysakseli on -forward.
   function viewMatrix(eye, { forward, right, up }) {
     return new Float32Array([
       right[0], up[0], -forward[0], 0,
@@ -168,6 +191,7 @@
     ]);
   }
 
+  // Mallit osoittavat paikallisessa koordinaatistossa kohti negatiivista Z-akselia.
   function modelMatrix(x, y, z, yaw, sx, sy, sz, pitch) {
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
@@ -181,12 +205,16 @@
     ]);
   }
 
+  // Kullakin verteksillä on yhdeksän float-arvoa [x, y, z, nx, ny, nz, r, g, b].
+  // Sama asettelu on käytössä draw()-metodin attribuuttiosoitteissa.
   class Mesh {
     constructor(colliders) {
       this.data = [];
       this.colliders = colliders;
     }
 
+    // Valinnaiset törmäyskolmiot poimitaan vasta luodusta geometriasta.
+    // Näin esimerkiksi kaiteiden ja kivien osumapinnat seuraavat näkyvää mallia.
     addCollider(start) {
       if (!this.colliders) return;
       const points = [];
@@ -203,6 +231,8 @@
       this.colliders.push({ low, high, points });
     }
 
+    // Pilko pinta kolmioviuhkaksi. Kiinteän kappaleen keskipiste auttaa
+    // suuntaamaan pinnan normaalin ulospäin valaistusta varten.
     face(points, color, center) {
       let normal = unit(cross(subtract(points[1], points[0]), subtract(points[2], points[0])));
       if (center && dot(normal, subtract(points[0], center)) < 0) normal = normal.map(value => -value);
@@ -282,6 +312,7 @@
     }
   }
 
+  // Maasto piirretään kahtena kolmiona ruutua kohti samoista näytteistä kuin maasto-osumat.
   function terrain() {
     const mesh = new Mesh();
     const rows = heights.map((row, rz) => Array.from(row, (height, cx) =>
@@ -301,6 +332,7 @@
     return mesh;
   }
 
+  // Vesikaistale jatkuu rantojen alle. Syvyystesti peittää maan sisään jäävän osuuden.
   function river() {
     const mesh = new Mesh();
     const border = x => {
@@ -318,6 +350,8 @@
     return mesh;
   }
 
+  // Kansi piirretään omana asfalttipintanaan hieman betonirungon yläpuolelle.
+  // Kaiteet, kansi ja tuet rekisteröityvät erikseen, joten sillan avoimet välit jäävät vapaiksi.
   function crossing(colliders) {
     const mesh = new Mesh(colliders);
     const pavement = new Mesh(colliders);
@@ -347,6 +381,7 @@
     return { structure: mesh, pavement };
   }
 
+  // Sijoita kasvillisuus ja kivet deterministisesti uoman, ajoratojen ja lähtöalueen ulkopuolelle.
   function decorate(colliders) {
     const mesh = new Mesh(colliders);
     const random = randomFrom(481);
@@ -382,6 +417,7 @@
     return mesh;
   }
 
+  // Tukikohdan fyysiset rakennukset pidetään erillään shaderin piirtämistä tiemerkinnöistä.
   function outpost(colliders) {
     const mesh = new Mesh(colliders);
     const concrete = [.51, .49, .40];
@@ -437,6 +473,7 @@
     return mesh;
   }
 
+  // Hylky säilyttää rungon, mutta sen yksityiskohdat ja värit eroavat toimivasta tankista.
   function tank(wreck) {
     const mesh = new Mesh();
     const tracks = wreck ? [.12, .12, .10] : [.22, .23, .18];
@@ -477,6 +514,7 @@
     return mesh;
   }
 
+  // Piipun erillinen malli saa game.js:n antaman korotuskulman ilman tornin kallistamista.
   function barrel() {
     const mesh = new Mesh();
     mesh.cylinder(0, 0, -2.54, .135, 2.35, [.38, .41, .26], 'z', 8);
@@ -502,6 +540,7 @@
     return mesh;
   }
 
+  // Samaa jalkaa piirretään kahdesti eri vaiheissa, jotta kävely ei vaadi luurankoanimaatiota.
   function crewLeg() {
     const mesh = new Mesh();
     mesh.box(0, -.34, 0, .22, .69, .25, [.32, .30, .25], .04);
@@ -528,6 +567,7 @@
     return mesh;
   }
 
+  // Shaderit jakavat proseduraalisen kohinan. NOISE-merkintä korvataan sitä tarvitsevissa ohjelmissa.
   const noise = `
     float hash(vec2 p) {
       return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -541,6 +581,7 @@
     }
   `;
 
+  // Taivas piirretään koko ruudun suorakulmioon ja sen väri lasketaan kameran katselusäteestä.
   const skyVertex = `
     attribute vec2 aPoint;
     varying vec2 vPoint;
@@ -584,6 +625,8 @@
       gl_Position = uProjection * uView * world;
     }
   `;
+  // draw() välittää materiaalin uType-arvona. 0 on valaistu malli, 1 maasto, 2 varjo,
+  // 3 valaiseva luotiviiva, 4 vesi ja 5 sillan asfaltti.
   const worldFragment = `
     precision highp float;
     varying vec3 vWorld, vNormal, vColor, vLocal;
@@ -689,6 +732,8 @@
     }
   `.replace('/* NOISE */', noise);
 
+  // Hiukkasella on maailmankoko, joka pienenee kuvassa etäisyyden kasvaessa.
+  // Fragmenttiohjelma pehmentää WebGL:n neliönmuotoisen pisteen reunat.
   const effectVertex = `
     attribute vec3 aPosition, aColor;
     attribute vec2 aEffect;
@@ -723,6 +768,8 @@
     }
   `;
 
+  // Käännä ja linkitä shaderit heti, jotta virhe näkyy käynnistyksessä. Välimuistita
+  // attribuutit ja uniformien sijainnit, ettei niitä tarvitse hakea piirron aikana.
   function program(gl, vertexSource, fragmentSource, attributes, uniforms) {
     const compile = (type, source) => {
       const shader = gl.createShader(type);
@@ -768,6 +815,7 @@
         const circle = angle => [Math.cos(angle), 0, Math.sin(angle)];
         shadow.face([[0, 0, 0], circle((i + 1) * TAU / 24), circle(i * TAU / 24)], [0, 0, 0]);
       }
+      // Mallien verteksipuskurit ovat staattisia. Alueen esteiden osumadata jää CPU:lle.
       this.colliders = [];
       const { structure, pavement } = crossing(this.colliders);
       const meshes = {
@@ -785,6 +833,8 @@
       this.resize();
     }
 
+    // Palauta lähimmän staattisen pinnan etäisyys normalisoitua suuntaa pitkin.
+    // Infinity merkitsee vapaata väliä. game.js vertaa tulosta yksiköiden osumaetäisyyksiin.
     worldImpact(origin, direction, length) {
       if (length <= 0) return Infinity;
       const end = origin.map((value, axis) => value + direction[axis] * length);
@@ -799,6 +849,7 @@
           if (Math.abs(z - riverCenter(x)) <= riverHalfWidth(x) + 18) nearest = distance;
         }
       }
+      // Vertaa rajauslaatikoita ennen kalliimpia kolmiotestejä.
       for (const collider of this.colliders) {
         const { low: min, high: max, points } = collider;
         if (high[0] < min[0] || low[0] > max[0] || high[2] < min[2] || low[2] > max[2] ||
@@ -811,6 +862,8 @@
       return nearest;
     }
 
+    // HUD skaalautuu CSS:llä. Rajaa 3D-puskurin pikselitiheys ja leveys,
+    // jotta korkean DPI:n näyttö ei kasvata renderöintikuormaa kohtuuttomasti.
     resize() {
       const { canvas, gl } = this;
       const scale = Math.min(window.devicePixelRatio || 1, 1.65, 2000 / Math.max(1, canvas.clientWidth));
@@ -831,6 +884,7 @@
       gl.viewport(0, 0, width, height);
     }
 
+    // Muunna maailmapiste HUDin 0–1-koordinaateiksi. Jätä reunoille varaa HTML-merkinnöille.
     project(point, camera) {
       const axes = cameraAxes(camera);
       const relative = subtract(point, [camera.x, camera.y, camera.z]);
@@ -854,6 +908,8 @@
       gl.drawArrays(mode, 0, mesh.count);
     }
 
+    // Piirrä lyhyt jana luodin nykyisestä kärjestä aiemmin kuljettuun suuntaan.
+    // Kuljetun matkan rajoitus estää janan ulottumisen laukaisukohdan taakse.
     drawTracers(shots) {
       const vertices = [];
       for (const { position, direction, weapon, traveled } of shots) {
@@ -869,6 +925,8 @@
       this.draw({ buffer: tracerBuffer, count: vertices.length / 9 }, this.identity, 3, 1, gl.LINES);
     }
 
+    // Läpinäkyvät savu- ja kipinähiukkaset sekoittuvat takaa eteen.
+    // Yksi dynaaminen puskuri ja piirto riittävät kaikille näkyville hiukkasille.
     drawEffects(particles, view, eye) {
       if (!particles.length) return;
       const { gl, effects } = this;
@@ -919,6 +977,7 @@
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.disableVertexAttribArray(sky.aPoint);
 
+      // Taivaan jälkeen läpinäkymätön maailma ja hahmot käyttävät syvyyspuskuria.
       gl.enable(gl.DEPTH_TEST);
       gl.useProgram(world);
       for (const attribute of ['aPosition', 'aNormal', 'aColor']) gl.enableVertexAttribArray(world[attribute]);
@@ -933,6 +992,8 @@
       this.draw(this.scenery, this.identity);
       this.draw(this.base, this.identity);
 
+      // Varjot ja hiukkaset lukevat syvyyttä kirjoittamatta sitä. Muuten läpinäkyvä
+      // varjo voisi peittää myöhemmin piirrettävän mallin tai hiukkasen.
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
@@ -978,5 +1039,6 @@
     }
   }
 
+  // game.js käyttää tätä rajapintaa. Ruudukko, osumapinnat ja shaderit pysyvät yksityisinä.
   window.Flight3D = { Renderer, TAU, bankRoadCenter, bridge, clamp, dot, flightBounds, surfaceHeight, cameraAxes };
 })();

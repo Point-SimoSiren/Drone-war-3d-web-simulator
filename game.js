@@ -1,7 +1,10 @@
+// Pelisilmukka, ohjaus, yksiköiden toiminta, HUD ja äänet.
+// Yksittäisen lennon tila pysyy muistissa tämän tiedoston sisällä.
 (() => {
   'use strict';
 
   const { Renderer, TAU, bankRoadCenter, bridge, clamp, dot, flightBounds, surfaceHeight, cameraAxes } = window.Flight3D;
+  // HUD on HTML-kerros 3D-näkymän päällä. Tunnisteet vastaavat index.html:ää.
   const byId = id => document.getElementById(id);
   const viewport = byId('viewport');
   const canvas = byId('scene');
@@ -18,6 +21,7 @@
   const waypointDistance = byId('waypoint-distance');
   const allyMarker = byId('ally-marker');
   const radar = byId('radar').getContext('2d');
+  // Syötetapahtumat päivittävät tilan. moveCamera lukee sen kerran simulaatioaskelta kohti.
   const drag = { id: null, x: 0, y: 0 };
   const touch = { x: 0, y: 0, up: false, down: false };
   const keys = new Set();
@@ -25,6 +29,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pad = (value, digits = 2) => String(value).padStart(digits, '0');
   const random = (low, high) => low + Math.random() * (high - low);
+  // Etäisyydet ovat pelimetrejä ja ajastukset simulaation sekunteja.
   const base = { x: 0, z: 77 };
   const baseSafeRadius = 32;
   const arrivalDistance = 36;
@@ -33,6 +38,8 @@
   const hitRecovery = 1.05;
   const droneRadii = [1.32, .48, 1.06];
   const crewRadii = [.54, 1.03, .55];
+  // Laukausasetukset ovat yhteiset käyttäytymiselle ja näkyville luotiviivoille.
+  // rounds ja interval määrittävät sarjan. cooldown alkaa viimeisen laukauksen jälkeen.
   const weapons = {
     crew: {
       range: 37, cooldown: 3.2, speed: 25, size: .31, lift: 1.20, muzzle: .85, spread: .14,
@@ -47,6 +54,7 @@
       tracer: 1.25, color: [1, .92, .48], source: 'Vihollisdroonin tulitus'
     }
   };
+  // Partioreitti on [keskipiste X, keskipiste Z, säde X, säde Z, korkeus pinnasta, kulmanopeus].
   const patrols = {
     crew: [
       [-18, 8, 2.5, 1.6, 0, .54], [32, -23, 3.1, 2.2, 0, .42],
@@ -59,6 +67,9 @@
       [75, -277, 11, 20, 19, .45], [-32, -416, 27, 21, 22, .35]
     ]
   };
+  // Tankkireitti on [keskipiste X, keskipiste Z, säde X, säde Z, kulmanopeus, alkukulma].
+  // Valinnainen viimeinen funktio korvaa kiinteän Z-keskipisteen. Näin rantatien
+  // partio seuraa tien kaarretta muuttamatta sille laskettua nopeutta X-akselilla.
   const routes = [
     [0, -9, 6.2, 8.8, .33, Math.PI],
     [18, -18, 8.6, 14, .30, .71],
@@ -74,6 +85,8 @@
     [81, -486, 31, 24, .12, 4.65]
   ];
 
+  // Infinity ajastimessa tarkoittaa, ettei kyseistä tapahtumaa ole vielä ajastettu.
+  // Tankin destroyedAt === null merkitsee, että tankki on yhä toiminnassa.
   let renderer;
   let camera, tanks, ally, hostiles, particles, shots, time, nextAlly, respawnAt, hitUntil, eventUntil, playerHits, finishAt;
   let hull, damageUntil, nextEnemyShot;
@@ -87,10 +100,12 @@
   let rotorVolume;
   let soundEnabled = false;
 
+  // Vältä DOM-kirjoitusta, kun esimerkiksi HUDin sekuntilukema on ennallaan.
   function setText(element, value) {
     if (element.textContent !== value) element.textContent = value;
   }
 
+  // Asteikko jatkuu kumpaankin suuntaan yli 0°/360°-kohdan, jotta ikkunan reunat pysyvät täynnä.
   const compass = byId('compass-scale');
   for (let heading = -60; heading <= 420; heading += 5) {
     const tick = document.createElement('span');
@@ -109,6 +124,7 @@
     tank.z = (roadCenter ? roadCenter(tank.x) : centerZ) + radiusZ * Math.sin(angle);
     tank.y = surfaceHeight(tank.x, tank.z);
     const dx = -radiusX * Math.sin(angle);
+    // Yhdistä ellipsin tangentti tien paikalliseen kaltevuuteen, jotta runko osoittaa liikesuuntaan.
     const roadSlope = roadCenter ? (roadCenter(tank.x + 1) - roadCenter(tank.x - 1)) / 2 : 0;
     const dz = radiusZ * Math.cos(angle) + roadSlope * dx;
     tank.yaw = Math.atan2(dx, -dz);
@@ -127,6 +143,8 @@
     actor.pitch = 0;
   }
 
+  // Uusi lento aloittaa tehtävän alusta. Droonin korvaaminen kesken tehtävän
+  // käyttää spawnDronea ja säilyttää kentän, vihollistappiot sekä lentoajan.
   function resetFlight() {
     time = 0;
     nextAlly = Infinity;
@@ -155,6 +173,7 @@
     updateHud();
   }
 
+  // Tyhjennä ilmassa olevat laukaukset ja palauta runko, kun pelaaja saa uuden droonin.
   function spawnDrone() {
     camera = { ...base, y: surfaceHeight(base.x, base.z) + 5.3, yaw: 0, pitch: -.060, vx: 0, vy: 0, vz: 0 };
     respawnAt = Infinity;
@@ -169,6 +188,7 @@
     setText(hullLabel, String(value));
   }
 
+  // Sama tilamuutos ohjaa HTML-kerrosta, kosketusohjainten näkyvyyttä ja ääntä.
   function setPhase(next) {
     phase = next;
     viewport.dataset.state = next;
@@ -199,6 +219,7 @@
     redraw = true;
   }
 
+  // Keskeytys tai törmäys voi katkaista ohjauksen ennen näppäimen vapautustapahtumaa.
   function clearInput() {
     keys.clear();
     drag.id = null;
@@ -212,6 +233,8 @@
     eventUntil = time + duration;
   }
 
+  // Hiiren lukitus pyydetään käyttäjän aloitus- tai jatkamisklikkauksesta.
+  // Vetäminen ja nuolinäppäimet toimivat myös silloin, kun lukitusta ei saada.
   function requestMouse() {
     if (coarsePointer.matches || !canvas.requestPointerLock) return;
     try {
@@ -238,6 +261,8 @@
     if (phase === 'playing') setPhase('paused');
   }
 
+  // Vain toimivat tankit vaikuttavat tehtävän valmistumiseen.
+  // Lyhyt viive jättää viimeisen räjähdyksen näkyviin ennen tulosruutua.
   function updateCount() {
     const living = tanks.filter(tank => tank.destroyedAt === null).length;
     setText(byId('remaining'), pad(living) + ' / ' + pad(tanks.length));
@@ -261,6 +286,7 @@
     return nearest;
   }
 
+  // Tutka näyttää vaakasuoran etäisyyden pelaajaan ja kääntyy katsesuunnan mukana.
   function radarDraw() {
     const size = 256;
     const center = 128;
@@ -308,6 +334,7 @@
       const u = x * cosine + z * sine;
       const v = -x * sine + z * cosine;
       radar.fillStyle = color;
+      // Kaukaisen tankin suunta näkyy reunalla. Vain lähialueen kohteet saavat paikkamerkin.
       if (shape === 'arrow') {
         const dx = u / distance;
         const dy = v / distance;
@@ -356,6 +383,8 @@
     radar.restore();
   }
 
+  // Käännä säde yksikön koordinaatistoon ja skaalaa ellipsoidi yksikköpalloksi.
+  // Pienempi juuri on ensimmäinen osuma. Osumaetäisyys on 0, jos säde alkaa pallon sisältä.
   function actorImpact(actor, lift, radii, origin, direction, limit) {
     const [radiusX, radiusY, radiusZ] = radii;
     const sine = Math.sin(actor.yaw);
@@ -373,6 +402,8 @@
     return distance >= 0 && distance <= limit ? distance : Infinity;
   }
 
+  // Hylky jää osumakohteeksi. Törmäystarkastuksen leveämpi osuma-alue on käytössä
+  // vain lennettäessä, kun taas HUDin tähtäys käyttää laajentamatonta tilavuutta.
   function firstTankImpact(origin, direction, limit, padding = 0) {
     let nearest = null;
     for (const tank of tanks) {
@@ -394,6 +425,7 @@
     compass.style.transform = 'translateX(' + (-heading * 2.3) + 'px)';
     setText(byId('flight-time'), pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60));
     setText(byId('speed'), pad(Math.round(Math.hypot(camera.vx, camera.vy, camera.vz) * 3.6)));
+    // Mittaa korkeus alapuoliseen osumapintaan. Sillan alla lukema tulee esimerkiksi vedestä.
     const altitude = renderer.worldImpact([camera.x, camera.y, camera.z], [0, -1, 0], flightBounds.ceiling + 10);
     setText(byId('altitude'), pad(Math.round(altitude === Infinity ? 0 : altitude)));
     radarDraw();
@@ -407,6 +439,8 @@
     }
   }
 
+  // Tähtäimen lukitus tarkistaa näkölinjan. Reittimerkki antaa suunnan tavoitealueelle
+  // myös silloin, kun itse tankkia ei näe maaston takaa.
   function updateMarkers() {
     const origin = [camera.x, camera.y, camera.z];
     const aim = cameraAxes(camera).forward;
@@ -425,10 +459,12 @@
     placeMarker(allyMarker, ally && phase === 'playing' && renderer.project([ally.x, ally.y + .78, ally.z], camera));
   }
 
+  // Hiukkaset ovat visuaalisia. kind 0 on savu tai pöly ja kind 1 on kipinä tai välähdys.
   function particle(x, y, z, vx, vy, vz, color, size, life, kind, growth, alpha, gravity = 0) {
     particles.push({ x, y, z, vx, vy, vz, color, size, life, kind, growth, alpha, gravity, age: 0 });
   }
 
+  // Sama ehto estää uuden tulituksen ja pelaajan saamat osumat tukikohdassa sekä paluuviiveen aikana.
   function playerExposed() {
     return respawnAt === Infinity && finishAt === Infinity && Math.hypot(camera.x - base.x, camera.z - base.z) > baseSafeRadius;
   }
@@ -452,6 +488,7 @@
       if (kind === 'drone') actor.pitch = pitch;
     }
 
+    // Yhteinen tauko porrastaa sarjojen aloitukset. Sarjan sisällä vain yksikön oma laukaisuväli määrää tahdin.
     const continuing = actor.roundsLeft > 0;
     if (time < actor.nextShot || (!continuing && time < nextEnemyShot)) return;
     const { forward, right, up } = cameraAxes({ yaw, pitch });
@@ -459,6 +496,8 @@
       actor.roundsLeft = 0;
       return;
     }
+    // Lisää arcade-hajonta tähtäyksen sivu- ja pystysuunnassa. Normalisoi uusi suunta,
+    // jotta hajonta ei muuta luodin nopeutta eikä kantamaa.
     const across = random(-weapon.spread, weapon.spread);
     const vertical = random(-weapon.spread * .7, weapon.spread * .7);
     const aim = forward.map((value, axis) => value + right[axis] * across + up[axis] * vertical);
@@ -474,6 +513,8 @@
     playShot(distance, weapon.size);
   }
 
+  // Testaa luodin liike suhteessa pelaajan samanaikaiseen liikkeeseen.
+  // fraction lyhentää pelaajan askelta, jos luodin kantama loppuu kesken päivityksen.
   function projectileHit(shot, length, fraction, player) {
     const movement = [camera.x - player.x, camera.y - player.y, camera.z - player.z];
     const relative = shot.direction.map((value, axis) => value * length - movement[axis] * fraction);
@@ -485,6 +526,7 @@
     return distance * length / relativeLength;
   }
 
+  // Lyhyt suoja-aika estää vierekkäisiä osumia kuluttamasta koko runkoa samalla hetkellä.
   function damageDrone(source) {
     if (time < damageUntil) return;
     setHull(hull - 1);
@@ -503,6 +545,7 @@
       const length = Math.min(shot.remaining, step);
       const sceneryHit = renderer.worldImpact(position, direction, length);
       const playerHit = playerExposed() ? projectileHit(shot, length, length / step, player) : Infinity;
+      // Vain ensimmäinen osuma vaikuttaa. Samalla etäisyydellä este suojaa pelaajaa.
       const impact = Math.min(sceneryHit, playerHit);
       const hit = impact !== Infinity;
       const distance = hit ? Math.max(0, impact - .04) : length;
@@ -515,6 +558,7 @@
     });
   }
 
+  // Yhteinen tankin tuhoutumisreitti pitää hylkymallin, laskurin ja tulosruudun synkronissa.
   function blast(tank, byPlayer) {
     tank.destroyedAt = time;
     tank.nextSmoke = time;
@@ -531,6 +575,8 @@
     explosion(tank.x, tank.y + 1.8, tank.z);
   }
 
+  // Rakennetaan samaan kohtaan välähdys, kipinät ja pöly. Liikeasetusta
+  // kunnioitetaan himmentämällä kirkkaita efektejä.
   function explosion(x, y, z, scale = 1) {
     playBlast(Math.hypot(x - camera.x, z - camera.z));
     const lighter = reducedMotion.matches ? .63 : 1;
@@ -558,6 +604,8 @@
     }
   }
 
+  // Suosi lähitankkia, joka on pelaajan katselusuunnassa ja suoran näkölinjan päässä.
+  // Pieni satunnaisosa estää liittolaista valitsemasta aina samaa tasatilanteessa.
   function selectAllyTarget() {
     const forward = cameraAxes(camera).forward;
     const origin = [camera.x, camera.y, camera.z];
@@ -592,6 +640,8 @@
     ally = { x, y: Math.max(target.y, surfaceHeight(x, z)) + 15, z, yaw: 0, pitch: 0, target, nextTrail: time };
   }
 
+  // Ensimmäinen liittolainen aktivoituu, kun pelaaja lähestyy toimivaa tankkia.
+  // Korkeusraja pitää liittolaisen maaston yläpuolella sen seuratessa kohdetta.
   function moveAlly(dt) {
     if (nextAlly === Infinity) {
       const nearest = nearestTank();
@@ -619,6 +669,8 @@
     const z = ally.z + dz / distance * step;
     const y = Math.max(ally.y + dy / distance * step, surfaceHeight(x, z) + 1.05);
     if (respawnAt === Infinity) {
+      // Liittolainen voi osua paikallaan olevaan pelaajaan. Käännä tässä liike
+      // pelaajan näkökulmaan, jotta myös tämä puolisko päivityksestä tulee testattua.
       const backwards = [ally.x - x, ally.y - y, ally.z - z];
       const length = Math.hypot(...backwards);
       const player = [camera.x, camera.y, camera.z];
@@ -635,6 +687,7 @@
     }
   }
 
+  // Hylky savuaa vain rajallisen ajan. Liikkuvan tankin pölyä luodaan vain lähellä kameraa.
   function tankEffects(tank) {
     if (tank.destroyedAt !== null) {
       if (time >= tank.nextSmoke && time - tank.destroyedAt < 15) {
@@ -662,6 +715,8 @@
     camera.pitch = clamp(camera.pitch - dy, -1.22, 1.22);
   }
 
+  // Siirrä kamera irti osumapisteestä ja pysäytä ohjaus paluuviiveen ajaksi.
+  // Ympäristöosumassa käytä alkuperäistä kamerapaikkaa, jos uusi kuvakulma jää esteen taakse.
   function showImpact(point, tank, reason = 'Drooni tuhoutui') {
     const [impactX, impactY, impactZ] = point;
     const dx = impactX - camera.x;
@@ -709,6 +764,7 @@
     const strafe = held('KeyD') - held('KeyA') + touch.x;
     const vertical = Math.min(1, held('Space') + Number(touch.up)) -
       Number(keys.has('ShiftLeft') || keys.has('ShiftRight') || touch.down);
+    // Rajaa vaakasyötteiden yhteispituus ja lähesty tavoitenopeutta ajasta riippuvalla pehmennyksellä.
     const magnitude = Math.max(1, Math.hypot(forward, strafe));
     const speed = 19 / magnitude;
     const blend = 1 - Math.exp(-dt * 5.1);
@@ -720,6 +776,8 @@
     const nextX = clamp(camera.x + camera.vx * dt, flightBounds.minX, flightBounds.maxX);
     const nextZ = clamp(camera.z + camera.vz * dt, flightBounds.minZ, flightBounds.maxZ);
     const nextY = Math.min(camera.y + camera.vy * dt, flightBounds.ceiling);
+    // Testaa koko aiotun liikeaskeleen jana. Pelkkä loppupisteen tarkistus
+    // päästäisi droonin esimerkiksi ohuen kaiteen läpi hitaalla ruudunpäivityksellä.
     const origin = [camera.x, camera.y, camera.z];
     const delta = [nextX - camera.x, nextY - camera.y, nextZ - camera.z];
     const length = Math.hypot(...delta);
@@ -735,6 +793,7 @@
       struckHostile = actor;
     }
     const tankHit = firstTankImpact(origin, direction, Math.min(length, obstruction), .24);
+    // Tankin tai muun vihollisen saa osumalla vain, jos este tai toinen yksikkö ei ole lähempänä.
     if (tankHit && tankHit.distance < obstruction && tankHit.tank.destroyedAt === null) {
       const { tank } = tankHit;
       showImpact([tank.x, tank.y + 1.9, tank.z], tank);
@@ -760,6 +819,8 @@
     camera.z = nextZ;
   }
 
+  // Päivitä ensin partioiden paikat ja pelaajan liike, sitten laukaukset.
+  // Uudet laukaukset syntyvät vasta lopuksi, joten ne liikkuvat seuraavasta askeleesta alkaen.
   function update(dt) {
     time += dt;
     for (const tank of tanks) {
@@ -790,6 +851,8 @@
     });
     if (time >= eventUntil) eventLabel.hidden = true;
     if (time >= finishAt) setPhase('finished');
+    // Raskaammat HUD-päivitykset ja tutka noin 19 kertaa sekunnissa.
+    // Maailmaan sidotut HTML-merkinnät päivittyvät renderöinnin tahdissa.
     if (time >= nextHud) {
       updateHud();
       nextHud = time + .053;
@@ -802,6 +865,8 @@
     rotorVolume.gain.setTargetAtTime(gain, audio.currentTime, .1);
   }
 
+  // Luo Web Audio -yhteys ensimmäisestä käyttäjän klikkauksesta.
+  // Sama oskillaattori jatkaa roottoriääntä myöhemmin, vaikka voimakkuus käy nollassa.
   function toggleSound() {
     if (!audio) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -845,6 +910,7 @@
     sound.stop(now + .14);
   }
 
+  // Räjähdys syntyy suodatetusta kohinasta. Äänen vaimennus riippuu etäisyydestä kameraan.
   function playBlast(distance) {
     if (!audio || !soundEnabled) return;
     const now = audio.currentTime;
@@ -868,6 +934,8 @@
     noise.onended = () => gain.disconnect();
   }
 
+  // Kukin kosketusohjain varaa yhden osoittimen. Sauva ja katselu voivat toimia
+  // yhtä aikaa, ja lostpointercapture vapauttaa syötteen myös keskeytyksessä.
   function bindTouchDrag(element, onMove, onRelease = () => {}) {
     let active = null;
     element.addEventListener('pointerdown', event => {
@@ -913,6 +981,7 @@
     document.addEventListener('mousemove', event => {
       if (phase === 'playing' && document.pointerLockElement === canvas) look(event.movementX * .0026, event.movementY * .0026);
     });
+    // Pysäytä lento, kun käyttäjä vaihtaa välilehteä tai ikkunan kohdistus katoaa.
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) pause();
     });
@@ -959,6 +1028,8 @@
     }
   }
 
+  // Suuri väli renderöintien välillä ei muutu pitkäksi simulaatioaskeleeksi.
+  // Tauolla piirretään uudelleen vain tilamuutoksen tai ikkunan koon muutoksen jälkeen.
   function frame(now) {
     const dt = clamp((now - previousFrame) / 1000, .001, .075);
     previousFrame = now;
@@ -992,6 +1063,8 @@
       setText(overlayTitle, '3D-yhteys katkesi');
       setText(overlayDetail, 'Peli jatkuu, kun selain palauttaa 3D-yhteyden.');
     });
+    // WebGL-puskurit ovat palautuksen jälkeen kelvottomia. Rakenna renderöijä
+    // uudelleen säilyttäen pelitila ja anna käyttäjän jatkaa tauolta.
     canvas.addEventListener('webglcontextrestored', () => {
       try {
         renderer = new Renderer(canvas);

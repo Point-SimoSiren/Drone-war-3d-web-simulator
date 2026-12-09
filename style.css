@@ -1,3 +1,4 @@
+/* Yhteiset värit ja fontit työkalupalkille, lentonäkymälle ja HUDille. */
 :root {
   color-scheme: dark;
   --background: #101413;
@@ -17,6 +18,7 @@
 body { margin: 0; min-width: 290px; background: radial-gradient(ellipse at 70% 0, #1a241e 0, transparent 65%); }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
+/* Peli ohjaa merkintöjä ja ilmoituksia hidden-attribuutilla myös grid- ja flex-elementeissä. */
 [hidden] { display: none !important; }
 
 .shell { max-width: 1632px; padding: 0 clamp(16px, 3.2vw, 52px) 25px; margin: auto; }
@@ -40,6 +42,7 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 .sound-icon::after { content: ''; position: absolute; width: 7px; height: 1px; background: currentColor; top: 6px; right: 0; transform: rotate(-50deg); }
 [aria-pressed='true'] .sound-icon::after { width: 6px; height: 11px; top: 1px; border: 1px solid currentColor; border-left: none; border-top-right-radius: 100%; border-bottom-right-radius: 100%; background: transparent; transform: none; }
 
+/* Kentän nimi voi rivittyä. Oikealla oleva laskuri varaa oman leveytensä. */
 .mission-bar { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 52px; padding-block: 5px; }
 .mission, .mission-count { gap: 11px; min-width: 0; }
 .mission h2 { margin: 0; font: 700 14px/1.25 'Segoe UI', sans-serif; }
@@ -52,6 +55,7 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 .target-icon { width: 13px; height: 13px; border: 1px solid #788775; border-radius: 50%; display: grid; place-items: center; }
 .target-icon::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: #788775; }
 
+/* Näkymä rajaa 3D-kuvan ja sen päällä olevat kerrokset. touch-action varaa pyyhkäisyt lennolle. */
 .viewport { height: clamp(405px, calc(100svh - 225px), 830px); position: relative; isolation: isolate; overflow: hidden; border: 1px solid #525b46; border-radius: 7px; background: linear-gradient(#587274, #cfbc8d 51%, #706444 52%, #534d37); color: var(--hud); touch-action: none; }
 #scene, .film, .frame { position: absolute; inset: 0; width: 100%; height: 100%; }
 #scene { display: block; }
@@ -64,6 +68,7 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 .frame i:nth-child(2) { justify-self: end; transform: rotate(90deg); }
 .frame i:nth-child(3) { align-self: end; transform: rotate(-90deg); }
 .frame i:nth-child(4) { place-self: end; transform: rotate(180deg); }
+/* HUD-kerros ei saa viedä hiiren syötettä canvasilta tai kosketusta ohjaimilta. */
 .camera-hud, .flight-hud, .compass, .telemetry, .radar, .reticle, .waypoint, .ally-marker, .flight-event { position: absolute; pointer-events: none; text-shadow: 0 1px 4px #181d13; font-family: var(--mono); }
 .camera-hud { top: 25px; left: 27px; display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .1em; }
 .camera-hud b { font-weight: 400; opacity: .63; }
@@ -114,6 +119,7 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 .radar canvas { width: 112px; height: 112px; }
 .radar span { font-size: 9px; letter-spacing: .15em; }
 
+/* game.js asettaa data-state-arvon, joka vaihtaa aloitus-, tauko-, tulos- ja virhenäkymän. */
 .start-panel { position: absolute; bottom: clamp(75px, 13%, 108px); left: 50%; width: max-content; max-width: 90%; transform: translateX(-50%); text-align: center; }
 .viewport[data-state='playing'] .start-panel { display: none; }
 .viewport:is([data-state='paused'], [data-state='finished'], [data-state='error']) .start-panel { bottom: 50%; transform: translate(-50%, 50%); background: #151e17f2; border: 1px solid #aeb99579; border-radius: 7px; padding: 24px 28px; box-shadow: 0 12px 45px #0e150d80; }
@@ -133,6 +139,7 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 kbd { display: inline-grid; place-items: center; padding: 0 5px; min-width: 21px; min-height: 21px; border: 1px solid #404d42; border-bottom-width: 2px; border-radius: 4px; background: #232c25; color: #eff1e4; font: 11px/1 var(--mono); }
 .touch-controls, .touch-help { display: none; }
 
+/* Näytön leveys ohjaa HUDin asettelua. Ohjaustapa päätellään erikseen osoitintyypistä. */
 @media (max-width: 670px) {
   .topbar { min-height: 72px; }
   .brand { gap: 8px; }
@@ -160,6 +167,7 @@ kbd { display: inline-grid; place-items: center; padding: 0 5px; min-width: 21px
   .control-bar { align-items: flex-start; flex-direction: column; gap: 9px; }
 }
 
+/* Vain interaktiiviset kosketusalueet vastaanottavat osoitintapahtumia. */
 @media (pointer: coarse) {
   .viewport { height: clamp(340px, calc(100svh - 195px), 830px); }
   .viewport[data-state='playing'] .touch-controls { display: block; position: absolute; inset: 0; pointer-events: none; }
@@ -176,6 +184,7 @@ kbd { display: inline-grid; place-items: center; padding: 0 5px; min-width: 21px
   .touch-help { display: block; margin: 0; color: #c1cbbf; font-size: 12px; }
 }
 
+/* Matalassa vaakanäkymässä pienemmät yläpalkit jättävät tilaa lentonäkymälle. */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 550px) {
   .topbar { min-height: 52px; }
   .mission-bar { min-height: 37px; }
