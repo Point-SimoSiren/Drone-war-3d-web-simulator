@@ -1335,7 +1335,7 @@
       for (const attribute of ['aPosition', 'aColor', 'aEffect', 'aAlpha']) gl.disableVertexAttribArray(effects[attribute]);
     }
 
-    render(camera, tanks, ally, hostiles, particles, time, shots) {
+    render(camera, tanks, allies, hostiles, particles, time, shots) {
       this.resize();
       const { gl, sky, world } = this;
       const axes = cameraAxes(camera);
@@ -1399,7 +1399,7 @@
           this.drawTankTurret(tank.x, tank.y + tankModel.turretBaseY, tank.z, tank.turret, 0, tank.turretPitch, false);
         }
       }
-      if (ally) {
+      for (const ally of allies) {
         this.draw(this.drone, modelMatrix(ally.x, ally.y, ally.z, ally.yaw, 1, 1, 1, ally.pitch));
       }
       for (const actor of hostiles) {

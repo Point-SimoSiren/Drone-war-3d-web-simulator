@@ -1,6 +1,6 @@
 # Drone War 3D
 
-Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Lennä kuvitteellisessa kentässä **Abadan, Iran - Halukkaiden koalition operaatio**, etsi 12 tankkia ja tuhoa ne törmäämällä niihin omalla droonillasi. Osa tankeista partioi joen ja vuorijonon takana.
+Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Lennä kuvitteellisessa kentässä **Abadan, Iran - Halukkaiden koalition operaatio**, etsi 36 tankkia ja tuhoa ne yhdessä liittolaisdroonien kanssa. Osa tankeista partioi joen ja vuorijonon takana.
 
 ## Käynnistys
 
@@ -34,7 +34,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 - **Seuraa tutkaa.** Vaaleanoranssi neliö on tankki, punertava piste on miehistön jäsen, punertava vinoneliö on vihollisdrooni ja vihreä ympyrä on liittolainen. Tutkan reunanuoli osoittaa lähimpään jäljellä olevaan tankkiin, kun se on kantaman ulkopuolella.
 - **Hyödynnä maastoa.** Joen yli kulkee silta ja sen takana tie johtaa vuoristosolan kautta seuraavaan laaksoon. Rakennukset, sillan rakenteet ja rinteet pysäyttävät vihollisen laukaukset.
 - **Seuraa rungon kuntoa.** Drooni kestää kaksi osumaa. Kolmas osuma tai törmäys tuhoaa sen. Uusi drooni ilmestyy tukikohtaan 2,7 sekunnin kuluttua, ja tehtävä jatkuu samasta tilanteesta.
-- **Tuhoa tankit.** Törmäykset tuhoavat myös miehistön jäseniä ja vihollisdrooneja. Pelaajan ja liittolaisen tuhoamat tankit vähenevät samasta tehtävälaskurista.
+- **Tuhoa tankit.** Törmää tankkiin omalla droonillasi. Tankkialueella avuksi saapuu enintään kolme liittolaisdroonia kerrallaan, kukin eri kohteeseen. Kaikki tuhotut tankit vähenevät samasta tehtävälaskurista. Törmäykset tuhoavat myös miehistön jäseniä ja vihollisdrooneja.
 
 ## Tiedostot ja vastuut
 

@@ -19,7 +19,13 @@
   const eventLabel = byId('flight-event');
   const waypoint = byId('waypoint');
   const waypointDistance = byId('waypoint-distance');
-  const allyMarker = byId('ally-marker');
+  const maxAllies = 3;
+  const markerTemplate = byId('ally-marker-template');
+  const allyMarkers = Array.from({ length: maxAllies }, () => {
+    const marker = markerTemplate.content.firstElementChild.cloneNode(true);
+    viewport.append(marker);
+    return marker;
+  });
   const radar = byId('radar').getContext('2d');
   // Syötetapahtumat päivittävät tilan. moveCamera lukee sen kerran simulaatioaskelta kohti.
   const drag = { id: null, x: 0, y: 0 };
@@ -85,13 +91,26 @@
     [-151, -407, 25, 16, .15, 3.48],
     [13, -374, 28, 19, .14, 2.83],
     [177, -414, 26, 19, .16, .62],
-    [81, -486, 31, 24, .12, 4.65]
+    [81, -486, 31, 24, .12, 4.65],
+    // Lisäpartiot kulkevat omilla reiteillään molemmilla rannoilla ja vuorijonon takana.
+    [-61, 8, 12, 7, .19, .45], [61, 12, 12, 8, .18, 2.71],
+    [-97, -21, 14, 8, .16, 3.17], [107, -10, 14, 9, .16, 5.38],
+    [-140, -36, 16, 7, .16, 1.15], [143, -12, 11, 6, .20, 4.61],
+    [-196, -6, 14, 9, .16, 2.83], [203, -8, 14, 6, .17, .94],
+    [-189, 0, 29, 1.4, .11, .38, bankRoadCenter], [134, 0, 36, 1.5, .10, 3.95, bankRoadCenter],
+    [-70, -191, 10, 5, .20, 3.44], [-145, -177, 14, 7, .16, 2.09],
+    [-217, -172, 12, 6, .18, 5.13], [126, -184, 12, 5, .17, .74],
+    [210, -162, 13, 6, .17, 4.25], [73, -305, 8, 16, .15, 1.52],
+    [-210, -378, 15, 8, .15, 2.37], [-95, -378, 19, 10, .15, 5.48],
+    [-53, -429, 17, 12, .15, .81], [89, -388, 17, 10, .16, 3.21],
+    [230, -374, 16, 9, .15, 4.48], [-166, -470, 21, 12, .13, 1.64],
+    [-14, -497, 20, 12, .14, 4.89], [182, -487, 18, 10, .14, 2.54]
   ];
 
   // Infinity ajastimessa tarkoittaa, ettei kyseistä tapahtumaa ole vielä ajastettu.
   // Tankin destroyedAt === null merkitsee, että tankki on yhä toiminnassa.
   let renderer;
-  let camera, tanks, ally, hostiles, particles, shots, time, nextAlly, respawnAt, hitUntil, eventUntil, playerHits, finishAt;
+  let camera, tanks, allies, hostiles, particles, shots, time, nextAlly, respawnAt, hitUntil, eventUntil, playerHits, finishAt;
   let hull, damageUntil, nextEnemyShot;
   let phase = 'ready';
   let pointerWasLocked = false;
@@ -157,7 +176,7 @@
     eventUntil = 0;
     playerHits = 0;
     finishAt = Infinity;
-    ally = null;
+    allies = [];
     particles = [];
     spawnDrone();
     tanks = routes.map((route, index) => {
@@ -202,7 +221,7 @@
     overlayTitle.hidden = next === 'ready' || next === 'playing';
     overlayDetail.hidden = next === 'playing';
     start.hidden = next === 'error';
-    allyMarker.hidden = true;
+    for (const marker of allyMarkers) marker.hidden = true;
     if (next === 'paused') {
       setText(overlayTitle, 'Lento tauolla');
       setText(overlayDetail, 'Jatka samasta kohdasta.');
@@ -377,7 +396,7 @@
     const nearest = nearestTank();
     if (nearest && distanceToTank(nearest) > range) mark(nearest, '#f4c38e', 'arrow');
     for (const actor of hostiles) mark(actor, '#ff8975', actor.kind === 'drone' ? 'diamond' : 'dot');
-    if (ally) mark(ally, '#d6f69c', 'circle');
+    for (const ally of allies) mark(ally, '#d6f69c', 'circle');
     radar.fillStyle = '#eef2c8';
     radar.beginPath();
     radar.moveTo(center, center - 10);
@@ -463,7 +482,10 @@
     const zonePoint = showWaypoint && renderer.project([nearest.x, nearest.y + 6, nearest.z], camera);
     placeMarker(waypoint, zonePoint);
     if (zonePoint) setText(waypointDistance, Math.round(distance) + ' m');
-    placeMarker(allyMarker, ally && phase === 'playing' && renderer.project([ally.x, ally.y + .78, ally.z], camera));
+    allyMarkers.forEach((marker, index) => {
+      const ally = allies[index];
+      placeMarker(marker, ally && phase === 'playing' && renderer.project([ally.x, ally.y + .78, ally.z], camera));
+    });
   }
 
   // Hiukkaset ovat visuaalisia. kind 0 on savu tai pöly ja kind 1 on kipinä tai välähdys.
@@ -697,55 +719,48 @@
 
   // Suosi lähitankkia, joka on pelaajan katselusuunnassa ja suoran näkölinjan päässä.
   // Pieni satunnaisosa estää liittolaista valitsemasta aina samaa tasatilanteessa.
-  function selectAllyTarget() {
+  function sendAllies() {
     const forward = cameraAxes(camera).forward;
     const origin = [camera.x, camera.y, camera.z];
-    let best = -Infinity;
-    let selected = null;
+    const candidates = [];
     for (const tank of tanks) {
-      if (tank.destroyedAt !== null) continue;
+      if (tank.destroyedAt !== null || allies.some(ally => ally.target === tank)) continue;
       const offset = [tank.x - camera.x, tank.y + 2 - camera.y, tank.z - camera.z];
       const distance = Math.hypot(...offset);
-      if (distance > 110 || distance === 0 ||
-          renderer.worldImpact(origin, offset.map(value => value / distance), distance) !== Infinity) continue;
+      if (distance > 110 || distance === 0) continue;
       const ahead = dot(offset, forward) / (distance || 1);
       const score = (ahead > .72 ? 4 : 0) - Math.abs(distance - 38) / 63 + ahead + random(0, .28);
-      if (score <= best) continue;
-      best = score;
-      selected = tank;
+      candidates.push({ tank, offset, distance, score });
     }
-    return selected;
-  }
-
-  function sendAlly() {
-    const target = selectAllyTarget();
-    if (!target) {
-      nextAlly = time + 2;
-      return;
+    // Tarkista näkölinjat suosituimmasta kohteesta alkaen. Kukin drooni saa oman tankin.
+    candidates.sort((a, b) => b.score - a.score);
+    const startAngle = random(0, TAU);
+    let launched = 0;
+    for (const { tank, offset, distance } of candidates) {
+      if (renderer.worldImpact(origin, offset.map(value => value / distance), distance) !== Infinity) continue;
+      const angle = startAngle + launched * TAU / maxAllies;
+      const x = tank.x + Math.cos(angle) * 31, z = tank.z + Math.sin(angle) * 31;
+      allies.push({ x, y: Math.max(tank.y, surfaceHeight(x, z)) + 15, z, yaw: 0, pitch: 0, target: tank, nextTrail: time });
+      launched++;
+      if (allies.length === maxAllies) break;
     }
-    nextAlly = time + random(13, 21);
-    const { right, forward } = cameraAxes(camera);
-    const side = Math.random() < .5 ? -1 : 1;
-    const x = target.x + right[0] * 29 * side - forward[0] * 12;
-    const z = target.z + right[2] * 29 * side - forward[2] * 12;
-    ally = { x, y: Math.max(target.y, surfaceHeight(x, z)) + 15, z, yaw: 0, pitch: 0, target, nextTrail: time };
+    nextAlly = time + (launched ? random(13, 21) : 2);
   }
 
   // Ensimmäinen liittolainen aktivoituu, kun pelaaja lähestyy toimivaa tankkia.
   // Korkeusraja pitää liittolaisen maaston yläpuolella sen seuratessa kohdetta.
-  function moveAlly(dt) {
+  function moveAllies(dt) {
     if (nextAlly === Infinity) {
       const nearest = nearestTank();
       if (nearest && distanceToTank(nearest) <= arrivalDistance) nextAlly = time + 4.2;
     }
-    if (!ally && time >= nextAlly) sendAlly();
-    if (!ally) return;
+    if (allies.length < maxAllies && time >= nextAlly && finishAt === Infinity) sendAllies();
+    allies = allies.filter(ally => moveAlly(ally, dt));
+  }
+
+  function moveAlly(ally, dt) {
     const { target } = ally;
-    if (target.destroyedAt !== null) {
-      ally = null;
-      nextAlly = time + 5.5;
-      return;
-    }
+    if (target.destroyedAt !== null) return false;
     const dx = target.x - ally.x;
     const dy = target.y + 1.65 - ally.y;
     const dz = target.z - ally.z;
@@ -753,8 +768,7 @@
     const step = dt * 13.5;
     if (distance <= step + 1.2) {
       blast(target, false);
-      ally = null;
-      return;
+      return false;
     }
     const x = ally.x + dx / distance * step;
     const z = ally.z + dz / distance * step;
@@ -776,6 +790,7 @@
       ally.nextTrail = time + .045;
       particle(ally.x, ally.y, ally.z, 0, .12, 0, [.76, .93, .53], .38, .52, 1, .32, .59);
     }
+    return true;
   }
 
   // Hylky savuaa vain rajallisen ajan. Liikkuvan tankin pölyä luodaan vain lähellä kameraa.
@@ -874,7 +889,7 @@
     const length = Math.hypot(...delta);
     const direction = length > 0 ? delta.map(value => value / length) : axes.forward;
     let obstruction = renderer.worldImpact(origin, direction, length);
-    if (ally) obstruction = Math.min(obstruction, actorImpact(ally, 0, droneRadii, origin, direction, length));
+    for (const ally of allies) obstruction = Math.min(obstruction, actorImpact(ally, 0, droneRadii, origin, direction, length));
     for (const tank of tanks) {
       for (const part of tank.debris) {
         const hit = actorImpact(part, part.side ? 0 : .58, part.side ? looseTrackRadii : wreckTurretRadii, origin, direction, length);
@@ -928,7 +943,7 @@
     for (const actor of hostiles) positionHostile(actor);
     const player = { x: camera.x, y: camera.y, z: camera.z, yaw: 0 };
     moveCamera(dt);
-    moveAlly(dt);
+    moveAllies(dt);
     moveShots(dt, player);
     if (playerExposed()) {
       for (const actor of hostiles) engage(actor, actor.kind);
@@ -1137,7 +1152,7 @@
       redraw = true;
     }
     if (redraw) {
-      renderer.render(camera, tanks, ally, hostiles, particles, time, shots);
+      renderer.render(camera, tanks, allies, hostiles, particles, time, shots);
       updateMarkers();
       redraw = false;
     }

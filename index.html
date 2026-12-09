@@ -31,7 +31,7 @@
       <!-- Tankkilaskurin alkuarvo vastaa tehtävän oletusta. game.js päivittää sen pelitilasta. -->
       <div class="mission-bar">
         <div class="mission"><span class="map-icon" aria-hidden="true"></span><h2>Abadan, Iran <span>- Halukkaiden koalition operaatio</span></h2></div>
-        <div class="mission-count"><span class="target-icon" aria-hidden="true"></span><span>Tankkeja jäljellä</span><strong id="remaining">12 / 12</strong></div>
+        <div class="mission-count"><span class="target-icon" aria-hidden="true"></span><span>Tankkeja jäljellä</span><strong id="remaining">36 / 36</strong></div>
       </div>
 
       <section id="viewport" class="viewport" data-state="ready" aria-label="FPV-lentonäkymä">
@@ -46,7 +46,7 @@
 
         <div id="reticle" class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><small id="target-lock">KOHDE</small></div>
         <div id="waypoint" class="waypoint" aria-hidden="true" hidden><i></i><span>KOHDEALUE <b id="waypoint-distance"></b></span></div>
-        <div id="ally-marker" class="ally-marker" aria-hidden="true" hidden><i></i><span>LIITTOLAINEN</span></div>
+        <template id="ally-marker-template"><div class="ally-marker" aria-hidden="true" hidden><i></i><span>LIITTOLAINEN</span></div></template>
         <output id="flight-event" class="flight-event" role="status" hidden></output>
 
         <div class="telemetry">
