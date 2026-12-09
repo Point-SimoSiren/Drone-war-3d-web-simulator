@@ -3,7 +3,7 @@
 (() => {
   'use strict';
 
-  const { Renderer, TAU, bankRoadCenter, bridge, clamp, dot, flightBounds, surfaceHeight, cameraAxes } = window.Flight3D;
+  const { Renderer, TAU, bankRoadCenter, bridge, clamp, dot, flightBounds, surfaceHeight, cameraAxes, tankModel } = window.Flight3D;
   // HUD on HTML-kerros 3D-näkymän päällä. Tunnisteet vastaavat index.html:ää.
   const byId = id => document.getElementById(id);
   const viewport = byId('viewport');
@@ -38,8 +38,8 @@
   const hitRecovery = 1.05;
   const droneRadii = [1.32, .48, 1.06];
   const crewRadii = [.54, 1.03, .55];
-  const wreckTurretRadii = [1.37, .82, 1.54];
-  const looseTrackRadii = [.60, .70, 2.85];
+  const wreckTurretRadii = [1.54, .69, 1.56];
+  const looseTrackRadii = [.34, .58, tankModel.trackHalfLength];
   // Laukausasetukset ovat yhteiset käyttäytymiselle ja näkyville luotiviivoille.
   // rounds ja interval määrittävät sarjan. cooldown alkaa viimeisen laukauksen jälkeen.
   const weapons = {
@@ -48,7 +48,8 @@
       rounds: 3, interval: .13, tracer: 1.05, color: [1, .86, .32], source: 'Miehistön tulitus'
     },
     tank: {
-      range: 62, cooldown: 4.4, speed: 32, size: .56, lift: 2.30, muzzle: 4, spread: .11,
+      range: 62, cooldown: 4.4, speed: 32, size: .56, lift: tankModel.turretBaseY + tankModel.barrelPivotY,
+      muzzle: tankModel.barrelLength, spread: .11,
       tracer: 1.5, color: [1, .73, .26], source: 'Tankin tulitus'
     },
     drone: {
@@ -413,9 +414,9 @@
     let nearest = null;
     for (const tank of tanks) {
       const wreck = tank.destroyedAt !== null;
-      const lift = wreck ? 1 : 1.31;
-      const width = tank.detachedTracks === 3 ? 1.85 : 2.25;
-      const radii = [width + padding, lift + .11 + padding, 2.82 + padding];
+      const lift = wreck ? .79 : 1.22;
+      const width = tank.detachedTracks === 3 ? 1.43 : 1.82;
+      const radii = [width + padding, lift + .11 + padding, 3.32 + padding];
       const distance = actorImpact(tank, lift, radii, origin, direction, limit);
       if (distance === Infinity) continue;
       nearest = { tank, distance };
@@ -477,15 +478,24 @@
 
   function engage(actor, kind) {
     const weapon = weapons[kind];
+    const dx = camera.x - actor.x, dz = camera.z - actor.z;
+    const yaw = Math.atan2(dx, -dz);
+    // Lähtöpiste on tankilla tykin sarana. Näin suuliekki ja luotiviiva
+    // alkavat samasta kohdasta kuin piipun kärki myös putken noustessa.
     const origin = [actor.x, actor.y + weapon.lift, actor.z];
-    const offset = [camera.x - origin[0], camera.y - origin[1], camera.z - origin[2]];
-    const distance = Math.hypot(...offset);
+    let horizontal = Math.hypot(dx, dz);
+    if (kind === 'tank') {
+      origin[0] += Math.sin(yaw) * tankModel.barrelPivotForward;
+      origin[2] -= Math.cos(yaw) * tankModel.barrelPivotForward;
+      horizontal -= tankModel.barrelPivotForward;
+    }
+    const height = camera.y - origin[1];
+    const distance = Math.hypot(horizontal, height);
     if (distance > weapon.range || distance < weapon.muzzle + .5) {
       actor.roundsLeft = 0;
       return;
     }
-    const yaw = Math.atan2(offset[0], -offset[2]);
-    const pitch = Math.atan2(offset[1], Math.hypot(offset[0], offset[2]));
+    const pitch = Math.atan2(height, horizontal);
     if (kind === 'tank') {
       actor.turret = yaw;
       actor.turretPitch = pitch;
@@ -567,12 +577,12 @@
   function launchWreckPart(tank, bearing, side = 0) {
     // Nolla tarkoittaa tornia. Telaketjun merkki kertoo, kummalta puolelta se irtosi.
     const track = side !== 0;
-    const x = tank.x + side * 1.62 * Math.cos(tank.yaw);
-    const z = tank.z + side * 1.62 * Math.sin(tank.yaw);
-    const y = tank.y + (track ? .64 : 1.79);
+    const x = tank.x + side * tankModel.trackX * Math.cos(tank.yaw);
+    const z = tank.z + side * tankModel.trackX * Math.sin(tank.yaw);
+    const y = tank.y + (track ? tankModel.trackY : tankModel.turretBaseY);
     const yaw = track ? tank.yaw : tank.turret;
     const barrelPitch = track ? 0 : tank.turretPitch;
-    const clearance = track ? .60 : .05;
+    const clearance = track ? tankModel.trackY - .045 : .015;
     const range = track ? random(3.3, 5.2) : random(5.5, 8.0);
     let landing;
     let bestScore = Infinity;
@@ -622,8 +632,10 @@
       part.barrelPitch = start.barrelPitch * (1 - progress);
       const arc = 4 * part.lift * progress * (1 - progress);
       const ground = surfaceHeight(part.x, part.z);
-      const tiltedClearance = part.side ? Math.abs(Math.sin(part.pitch)) * 2.83 + .60 * Math.cos(part.pitch) :
-        -3.95 * Math.sin(part.pitch + part.barrelPitch) - .51 * Math.cos(part.pitch);
+      const sine = Math.sin(part.pitch), cosine = Math.cos(part.pitch);
+      const tiltedClearance = part.side ? Math.abs(sine) * tankModel.trackHalfLength + part.clearance * cosine :
+        Math.max(1.46 * sine, -tankModel.barrelLength * Math.sin(part.pitch + part.barrelPitch)
+          - tankModel.barrelPivotY * cosine - tankModel.barrelPivotForward * sine);
       part.y = Math.max(start.y + (landing.y - start.y) * progress + arc, ground + Math.max(part.clearance, tiltedClearance));
     }
   }

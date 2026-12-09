@@ -42,6 +42,8 @@ Lennettävä alue on noin 784 × 882 pelimetriä. Maasto jatkuu tämän alueen u
 
 Tankit ovat tehtävän etenemisen kannalta olennaiset kohteet. Miehistö ja vihollisdroonit muuttavat reitin riskejä ja tarjoavat pelaajalle vaihtoehdon poistaa tulittava uhka ennen tankin lähestymistä.
 
+Vaunujen ulkoasun esikuvana on T-72M1. Matalan, pyöristetyn tornin, viiston keulan ja pitkän tykinputken erottaa jo sivusiluetista. Ylhäältä näkyvät myös kaksi kattoluukkua, moottorikannen säleiköt ja perätynnyrit. [Parolan museovaunu](https://commons.wikimedia.org/wiki/File:T72_Parola_Finland_1.jpg)
+
 Miehistön tunnistaa ilmasta kypärän, repun ja kahdella kädellä kannetun kiväärin siluetista. Läheltä näkyvät maastokuvio, liivin taskut ja suojalasit, joita osa partiosta pitää kypärällä. Kävellessä polvet taipuvat ja saappaat nousevat vuorotellen maastosta.
 
 ## Taistelu ja tasapaino
