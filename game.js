@@ -168,7 +168,7 @@
       return tank;
     });
     hostiles = Object.entries(patrols).flatMap(([kind, patrolRoutes]) => patrolRoutes.map((route, index) => {
-      const actor = { kind, route, origin: .58 + index * 1.84, nextShot: 1 + (index % 4) * .45, roundsLeft: 0 };
+      const actor = { kind, route, index, origin: .58 + index * 1.84, nextShot: 1 + (index % 4) * .45, roundsLeft: 0 };
       positionHostile(actor);
       return actor;
     }));

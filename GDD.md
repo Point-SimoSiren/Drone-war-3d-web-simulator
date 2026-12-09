@@ -42,6 +42,8 @@ Lennettävä alue on noin 784 × 882 pelimetriä. Maasto jatkuu tämän alueen u
 
 Tankit ovat tehtävän etenemisen kannalta olennaiset kohteet. Miehistö ja vihollisdroonit muuttavat reitin riskejä ja tarjoavat pelaajalle vaihtoehdon poistaa tulittava uhka ennen tankin lähestymistä.
 
+Miehistön tunnistaa ilmasta kypärän, repun ja kahdella kädellä kannetun kiväärin siluetista. Läheltä näkyvät maastokuvio, liivin taskut ja suojalasit, joita osa partiosta pitää kypärällä. Kävellessä polvet taipuvat ja saappaat nousevat vuorotellen maastosta.
+
 ## Taistelu ja tasapaino
 
 - **Pelaajan osuma.** FPV-drooni tekee iskun törmäämällä kohteeseen. Ensimmäinen osuma matkan varrella ratkaisee, osuuko drooni ympäristöön, hylkyyn vai toimivaan viholliseen.
