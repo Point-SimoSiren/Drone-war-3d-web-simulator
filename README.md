@@ -34,7 +34,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 - **Seuraa tutkaa.** Vaaleanoranssi neliö on tankki, punertava piste on miehistön jäsen, punertava vinoneliö on vihollisdrooni ja vihreä ympyrä on liittolainen. Harmaat maayksiköt ovat reserviä. Reunanuoli osoittaa lähimpään hyökkääjään, jos se on tutkan kantaman ulkopuolella.
 - **Hyödynnä maastoa.** Joen yli kulkee silta ja sen takana tie johtaa vuoristosolan kautta seuraavaan laaksoon. Rakennukset, sillan rakenteet ja rinteet pysäyttävät vihollisen laukaukset.
 - **Seuraa rungon kuntoa.** Drooni kestää kaksi osumaa. Kolmas osuma tai törmäys tuhoaa sen. Uusi drooni ilmestyy tukikohtaan 2,7 sekunnin kuluttua, ja tehtävä jatkuu samasta tilanteesta.
-- **Puolusta porttia.** Torju oranssit tankit ja punertavat maajoukot. Jokainen portin läpäisevä yksikkö kuluttaa yhden pisteen tukikohdan kolmesta pisteestä. Jo sisään päässyt yksikkökin on vielä torjuttava. Saat lähialueelle avuksi jopa kolme liittolaisdroonia.
+- **Puolusta porttia.** Torju oranssit tankit ja punertavat maajoukot. Jokainen portin läpäisevä yksikkö kuluttaa yhden pisteen tukikohdan kolmesta pisteestä. Jo sisään päässyt yksikkökin on vielä torjuttava. Saat avuksi yhden liittolaisdroonin kerrallaan. Se antaa sinulle aikaa iskeä, kun tähtäät samaan lähitankkiin.
 
 - **Jatka toiseen tehtävään.** Puolustuksen onnistuttua avaa **Seuraava tehtävänanto**. Saat komennuksen tuhota Abadanin alueelle jääneet tankit. Tehtävä alkaa uudella droonilla tukikohdasta, ja aiemmat hylyt ovat yhä maastossa.
 

@@ -67,7 +67,7 @@
       dispatch: 'Esikunta droonitiimille. Vihollinen on aloittanut vetäytymisen. Loppujen vihollisjoukkojen eliminointitehtävä on keskeytetty.',
       closing: 'Peliin seuraa jatkoa pian. Tarkkaile tilannetta ajoittain uusia komennuksia varten ;)'
     },
-    ground, strength, maxAllies: 2,
+    ground, strength, maxAllies: 1,
     createObjective: units => window.MissionRules.defendBase(units, strength,
       { minX: -5.3, maxX: 5.3, minZ: 46, maxZ: 76 }),
     dronePatrols: [[18, -35, 18, 13, 16, .43], [41, -148, 21, 17, 18, .38],

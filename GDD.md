@@ -36,7 +36,7 @@ Lennettävä alue on noin 784 × 882 pelimetriä. Maasto jatkuu tämän alueen u
 | Tankki | 36 | Hyökkääjät etenevät määrättyjä reittejä, reservi odottaa asemissa. Torni ja piippu suuntautuvat pelaajaa kohti, kun tämä tulee kantamalle. Räjähdys sinkoaa tornin ja joskus yhden tai molemmat telaketjut. Runko ja irronneet osat jäävät esteiksi. |
 | Miehistön jäsen | 8 | Etenee portille tai odottaa reservissä, kääntyy droonia kohti ja ampuu kolmen laukauksen sarjoja. Törmäyksessä kukistettu jäsen poistuu kentältä. |
 | Vihollisdrooni | 4 | Partioi ilmassa. Lähestyvä pelaaja saa sen suuntautumaan ja ampumaan kohti omaa drooniaan. Törmäys poistaa vihollisdroonin kentältä. |
-| Liittolaisdrooni | Enintään kolme kerrallaan | Droonit saapuvat pelaajan lähestyessä tankkialuetta. Kukin lentää kohti eri näkyvää lähitankkia. Pelaaja voi törmätä myös liittolaisdrooniin. |
+| Liittolaisdrooni | Enintään yksi kerrallaan | Drooni saapuu pelaajan lähestyessä tankkialuetta ja valitsee näkyvän lähitankin. Jos pelaaja tähtää samaan tankkiin, drooni odottaa ennen iskua. Pelaaja voi törmätä myös liittolaisdrooniin. |
 
 Tehtävän ratkaisevat hyökkäykseen määrätyt tankit ja sotilaat. Vihollisdroonit häiritsevät puolustajaa ilmasta. Reservin tuhoaminen on vapaaehtoista.
 

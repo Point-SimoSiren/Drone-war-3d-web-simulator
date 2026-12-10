@@ -432,8 +432,7 @@
     return distance >= 0 && distance <= limit ? distance : Infinity;
   }
 
-  // Hylky jää osumakohteeksi. Törmäystarkastuksen leveämpi osuma-alue on käytössä
-  // vain lennettäessä, kun taas HUDin tähtäys käyttää laajentamatonta tilavuutta.
+  // Hylky jää osumakohteeksi. HUDin tähtäys käyttää laajentamatonta osuma-aluetta.
   function firstTankImpact(origin, direction, limit, padding = 0) {
     let nearest = null;
     for (const tank of tanks) {
@@ -447,6 +446,13 @@
       limit = distance;
     }
     return nearest;
+  }
+
+  function aimedTank(origin, aim, range, padding = 0) {
+    if (respawnAt !== Infinity) return null;
+    const target = firstTankImpact(origin, aim, range, padding);
+    if (!target || target.tank.destroyedAt !== null || renderer.worldImpact(origin, aim, target.distance) !== Infinity) return null;
+    return target.tank;
   }
 
   function updateHud() {
@@ -475,9 +481,7 @@
   function updateMarkers() {
     const origin = [camera.x, camera.y, camera.z];
     const aim = cameraAxes(camera).forward;
-    const target = respawnAt === Infinity && firstTankImpact(origin, aim, 170);
-    reticle.classList.toggle('locked', !!target && target.tank.destroyedAt === null &&
-      renderer.worldImpact(origin, aim, target.distance) === Infinity);
+    reticle.classList.toggle('locked', aimedTank(origin, aim, 170) !== null);
     reticle.classList.toggle('hit', time < hitUntil);
     viewport.classList.toggle('taking-fire', time + hitRecovery - .24 < damageUntil);
     setText(targetLock, time < hitUntil ? 'OSUMA' : 'KOHDE');
@@ -718,17 +722,15 @@
     }
   }
 
-  // Suosi lähitankkia, joka on pelaajan katselusuunnassa ja suoran näkölinjan päässä.
+  // Suosi näkyvää hyökkääjää ja jätä pelaajan tähtäämä tankki vapaaksi.
   // Pieni satunnaisosa estää liittolaista valitsemasta aina samaa tasatilanteessa.
-  function sendAllies() {
-    const forward = cameraAxes(camera).forward;
-    const origin = [camera.x, camera.y, camera.z];
+  function sendAllies(origin, forward, playerTarget) {
     const candidates = [];
     // Säilytä riittävästi vapaita tankkeja henkilökohtaista tavoitetta varten.
     let available = tanks.filter(tank => tank.destroyedAt === null && !allies.some(ally => ally.target === tank)).length;
     if (assignment !== mission) available -= assignment.quota - objective.personalKills;
     for (const tank of tanks) {
-      if (tank.destroyedAt !== null || allies.some(ally => ally.target === tank)) continue;
+      if (tank === playerTarget || tank.destroyedAt !== null || allies.some(ally => ally.target === tank)) continue;
       const offset = [tank.x - camera.x, tank.y + 2 - camera.y, tank.z - camera.z];
       const distance = Math.hypot(...offset);
       if (distance > 110 || distance === 0) continue;
@@ -759,18 +761,26 @@
       const nearest = nearestAttacker();
       if (nearest && distanceToUnit(nearest) <= arrivalDistance) nextAlly = time + 4.2;
     }
-    if (allies.length < maxAllies && time >= nextAlly) sendAllies();
-    allies = allies.filter(ally => moveAlly(ally, dt));
+    const canLaunch = allies.length < maxAllies && time >= nextAlly;
+    if (!canLaunch && allies.length === 0) return;
+    const origin = [camera.x, camera.y, camera.z];
+    const forward = cameraAxes(camera).forward;
+    // Pieni tähtäysvara antaa pelaajalle tilaa korjata lentolinjaa lähestyessään tankkia.
+    const playerTarget = aimedTank(origin, forward, 55) ?? aimedTank(origin, forward, 55, 1.5);
+    if (canLaunch) sendAllies(origin, forward, playerTarget);
+    allies = allies.filter(ally => moveAlly(ally, dt, playerTarget));
   }
 
-  function moveAlly(ally, dt) {
+  function moveAlly(ally, dt, playerTarget) {
     const { target } = ally;
     if (target.destroyedAt !== null) return false;
     const dx = target.x - ally.x;
     const dy = target.y + 1.65 - ally.y;
     const dz = target.z - ally.z;
     const distance = Math.hypot(dx, dy, dz);
-    const step = dt * 13.5;
+    // Jätä pelaajalle tilaa viimeiseen lähestymiseen myös, jos drooni on jo matkalla samaan kohteeseen.
+    const step = target === playerTarget ? Math.min(dt * 13.5, Math.max(0, distance - 10)) : dt * 13.5;
+    if (step === 0) return true;
     if (distance <= step + 1.2) {
       blast(target, false);
       return false;
