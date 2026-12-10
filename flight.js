@@ -11,9 +11,9 @@
   const FAR = 950;
   const GRID_STEP = 7;
   const GRID_X = -630;
-  const GRID_Z = -900;
+  const GRID_Z = -998;
   const GRID_COLUMNS = 181;
-  const GRID_ROWS = 194;
+  const GRID_ROWS = 208;
   const { flightBounds, waterLevel: WATER_LEVEL, roadOffset, roadHalfWidth, bridge, northRoad, hills, hangar, tower } = window.FlightLevel;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

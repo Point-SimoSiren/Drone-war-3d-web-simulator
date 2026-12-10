@@ -24,7 +24,7 @@ Viides pelaajan itse tuhoama tankki käynnistää radioviestin vihollisen vetäy
 
 ### 3. Tiedustelu vuorten takana
 
-Pelaaja lähtee tukikohdasta aseettomalla tiedusteludroonilla. Tutka ohjaa vuoristosolan takaiselle etsintäalueelle, jossa komentokeskus ja ammusvarasto sijaitsevat aiempia kohteita kauempana. Kumpikin rakennus tunnistetaan vuorollaan enintään 105 pelimetrin päästä. Tunnistus valmistuu, kun kohde on ollut tähtäimessä esteettömässä näköyhteydessä noin 1,15 sekuntia. Katkos nollaa keskeneräisen tunnistuksen, ja valmis tunnistus säilyy droonin vaihtuessa.
+Pelaaja lähtee tukikohdasta aseettomalla tiedusteludroonilla. Tutka ohjaa viimeisen pohjoisen harjanteen yli vuorten väliseen laaksoon. Komentokeskuksen ympärille asettuu kahdeksan vartijaa, jotka tulittavat kantamalle lentävää droonia. Kumpikin rakennus tunnistetaan vuorollaan enintään 105 pelimetrin päästä. Tunnistus valmistuu, kun kohde on ollut tähtäimessä esteettömässä näköyhteydessä noin 1,15 sekuntia. Katkos nollaa keskeneräisen tunnistuksen, ja valmis tunnistus säilyy droonin vaihtuessa.
 
 Molempien tunnistusten valmistuttua kamera siirtyy näyttämään iskua. Omien joukkojen ohjus osuu ammusvarastoon, ja hetkeä myöhemmin ketjuräjähdys tuhoaa komentokeskuksen. Rakennukset vaihtuvat raunioiksi, minkä jälkeen esikunnan radioviesti **Abadanin operaatio päättynyt** päättää tehtäväketjun.
 
@@ -46,16 +46,16 @@ Tehtävät 2 ja 3 kirjataan selaimen `localStorage`-tallennustilaan heti, kun ed
 | Silta | Yhdistää joen rannat ja on yhden hyökkääjäryhmän kulkureitillä. Kansi, kaiteet ja tuet ovat osumapintoja. Avoimesta välistä voi lentää sillan ali. |
 | Vuorijono ja sola | Vuoret katkaisevat näkölinjoja ja tarjoavat suojaa. Tie jatkuu sillalta solaan, jonka kautta pääsee laaksoon lentämättä vuorenhuipun yli. |
 | Vuorijonon takainen laakso | Reservitankkeja, maajoukkoja ja vihollisdroonien partioalueita. |
-| Kauimmaisen laakson etsintäalue | Kolmannen tehtävän komentokeskus ja ammusvarasto ovat aiempia kohteita kauempana. Ehjillä rakennuksilla ja raunioilla on omat osumapintansa. |
+| Kauimmaisen laakson etsintäalue | Komentokeskus ja ammusvarasto sijaitsevat pohjoisen harjanteen takana vuorten välissä. Ehjillä rakennuksilla ja raunioilla on omat osumapintansa. |
 
-Lennettävä alue on noin 784 × 882 pelimetriä ja lentokatto on 195 pelimetrissä. Maasto jatkuu lentorajojen ulkopuolelle, jotta näkymän horisontti näyttää yhtenäiseltä.
+Lennettävä alue on noin 784 × 1 016 pelimetriä ja lentokatto on 195 pelimetrissä. Maasto jatkuu lentorajojen ulkopuolelle, jotta näkymän horisontti näyttää yhtenäiseltä.
 
 ## Yksiköt
 
 | Yksikkö | Määrä alussa | Käyttäytyminen |
 | --- | --- | --- |
 | Tankki | 36, joista 12 hyökkää | Hyökkääjät etenevät reittejään ja reservi pysyy asemissa. Levossa piippu osoittaa vaakasuoraan rungon suuntaan. Kantamalla torni ja piippu kääntyvät vähitellen kohti pelaajan droonia. Tankki voi ampua, kun piippu osoittaa kohteeseen. Räjähdys sinkoaa tornin ja joskus telaketjuja, ja runko sekä irronneet osat jäävät esteiksi. |
-| Miehistön jäsen | 8, joista 4 hyökkää | Etenee portille tai odottaa reservissä. Kantamalla se kääntyy droonia kohti ja ampuu enintään seitsemän laukauksen sarjan. |
+| Miehistön jäsen | 8 operaation alussa, joista 4 hyökkää | Etenee portille tai odottaa reservissä. Kolmannessa tehtävässä kentälle tulee kahdeksan vartijaa komentokeskuksen ympärille. Kantamalla miehistö kääntyy droonia kohti ja ampuu enintään seitsemän laukauksen sarjan. |
 | Vihollisdrooni | 4 | Partioi ilmassa, suuntautuu kantamalla pelaajan droonia kohti ja ampuu yksittäisiä laukauksia. |
 | Liittolaisdrooni | Enintään yksi kerrallaan | Ensimmäisissä kahdessa tehtävässä liittolainen voi saapua ja valita näkyvän tankin. Pelaajan tähtäämä lähitankki jää pelaajalle. Jo matkalla samaan kohteeseen oleva liittolainen jää odottamaan ennen iskua. Pelaaja voi törmätä liittolaisdrooniin. |
 
@@ -81,7 +81,7 @@ Säädöt tukevat väistettävää arcade-tulitusta. Miehistö luo lähialueella
 | Palaute | Mitä pelaaja voi päätellä |
 | --- | --- |
 | Kompassi ja telemetria | Katsesuunta, lentoaika, hetkellinen nopeus, korkeus lähimmästä alapuolisesta pinnasta ja rungon kunto |
-| Tutka | Tankkikohteet ovat vaaleanoransseja neliöitä, hyökkäävä miehistö punertavia pisteitä, vihollisdroonit punertavia vinoneliöitä ja liittolainen vihreä ympyrä. Harmaa merkki tarkoittaa reserviä. Kolmannessa tehtävässä etsintäalue näkyy vaaleansinisenä ympyränä ja tunnistetut rakennukset vaaleansinisinä neliöinä. Reunanuoli ilmaisee tehtävän kohteen suunnan tutkan kantaman ulkopuolella. |
+| Tutka | Tankkikohteet ovat vaaleanoransseja neliöitä, hyökkäävä miehistö ja vartijat punertavia pisteitä, vihollisdroonit punertavia vinoneliöitä ja liittolainen vihreä ympyrä. Harmaa merkki tarkoittaa reserviä. Kolmannessa tehtävässä etsintäalue näkyy vaaleansinisenä ympyränä ja tunnistetut rakennukset vaaleansinisinä neliöinä. Reunanuoli ilmaisee tehtävän kohteen suunnan tutkan kantaman ulkopuolella. |
 | Tähtäin ja kohdealuemerkki | Kahdessa ensimmäisessä tehtävässä tähtäimen lukitus kertoo avoimesta näkölinjasta tankkiin. Kolmannessa tehtävässä tähtäin näyttää rakennuksen tunnistusprosentin. Kohdealuemerkki ohjaa kohti tehtävän kohdetta, kun suunta mahtuu näkökenttään. |
 | Lyhyet keltaiset luotiviivat | Laukauksen suunta ja ohitus näkyvät ilman suurta hehkua, joka peittäisi kohteen tai ympäristön. |
 | Osuma- ja tuhoutumisilmoitus | Rungon pienenevä lukema ja lyhyt värikorostus kertovat osumasta. Tehoste ja paluuilmoitus näyttävät, milloin drooni menetettiin. |

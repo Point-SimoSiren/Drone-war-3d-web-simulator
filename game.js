@@ -15,7 +15,7 @@
   const command = reconSites.find(site => site.id === 'command');
   const searchArea = reconArea && { ...reconArea.search, y: surfaceHeight(reconArea.search.x, reconArea.search.z) };
   const stations = mission.ground.filter(order => order.station).map(order => order.station)
-    .concat(mission.followUp?.reinforcements ?? []);
+    .concat(mission.followUp?.reinforcements ?? [], mission.recon?.guards ?? []);
   const routes = mission.ground.filter(order => order.path).map(order => order.path);
   const keepRouteClear = (x, z, radius) => routes.some(path => nearPath(path, x, z, radius)) ||
     stations.some(([sx, sz]) => Math.hypot(sx - x, sz - z) <= radius) ||
@@ -179,11 +179,7 @@
     tanks = mission.ground.filter(order => order.kind === 'tank').map(createTank);
     const soldiers = mission.ground.filter(order => order.kind === 'crew').map(order => ({ kind: 'crew', order }));
     const drones = mission.dronePatrols.map(route => ({ kind: 'drone', route }));
-    hostiles = [...soldiers, ...drones].map((unit, index) => {
-      const actor = { ...unit, index, origin: .58 + index * 1.84, destroyedAt: null, nextShot: 1 + (index % 4) * .45, roundsLeft: 0 };
-      positionHostile(actor);
-      return actor;
-    });
+    hostiles = [...soldiers, ...drones].map(createHostile);
     objective = mission.createObjective([...tanks, ...hostiles.filter(actor => actor.order)]);
     updateCount();
     eventLabel.hidden = true;
@@ -199,6 +195,13 @@
     positionGround(tank, time, surfaceHeight);
     tank.turret = tank.yaw;
     return tank;
+  }
+
+  function createHostile(unit, index) {
+    const actor = { ...unit, index, origin: .58 + index * 1.84, destroyedAt: null,
+      nextShot: time + 1 + (index % 4) * .45, roundsLeft: 0 };
+    positionHostile(actor);
+    return actor;
   }
 
   function prepareFollowUp() {
@@ -222,6 +225,11 @@
   function prepareRecon() {
     assignment = mission.recon;
     objective = reconAndStrike(reconSites);
+    for (const station of assignment.guards ?? []) {
+      const [x, z] = station;
+      const order = { station, yaw: Math.atan2(base.x - x, z - base.z) };
+      hostiles.push(createHostile({ kind: 'crew', order, guard: true }, hostiles.length));
+    }
     setText(byId('operation'), '– Tehtävä 3 · ' + assignment.title);
     allies = [];
     spawnDrone();
@@ -481,7 +489,10 @@
     } else if (target && distanceToUnit(target) > range) {
       mark(target, '#f4c38e', 'arrow');
     }
-    for (const actor of hostiles) mark(actor, actor.order && !actor.order.path ? '#93968a' : '#ff8975', actor.kind === 'drone' ? 'diamond' : 'dot');
+    for (const actor of hostiles) {
+      const reserve = actor.order && !actor.order.path && !actor.guard;
+      mark(actor, reserve ? '#93968a' : '#ff8975', actor.kind === 'drone' ? 'diamond' : 'dot');
+    }
     for (const ally of allies) mark(ally, '#d6f69c', 'circle');
     radar.fillStyle = '#eef2c8';
     radar.beginPath();
@@ -877,11 +888,11 @@
     if (time < objective.impactAt) {
       // Ohjus on ennalta animoitu tehoste. Se katoaa varaston mallin kohdalla.
       const remaining = (objective.impactAt - time) / (objective.impactAt - objective.launchAt);
-      const x = depot.x + 55 * remaining;
+      const x = depot.x - 20 * remaining;
       const y = depot.y + 4 + 86 * remaining;
       const z = depot.z + 35 * remaining;
       particle(x, y, z, 0, 0, 0, [1, .82, .42], 2.8, .14, 1, .18, .95);
-      particle(x + 1, y + 1.6, z + .6, 0, 1.8, 0, [.69, .66, .56], 2.2, 1.25, 0, 2.3, .64);
+      particle(x - .4, y + 1.6, z + .6, 0, 1.8, 0, [.69, .66, .56], 2.2, 1.25, 0, 2.3, .64);
     } else if (depot.destroyedAt === null) {
       destroyReconSite(depot, 4.1);
       notice('Osuma ammusvarastoon', 1.3);

@@ -69,9 +69,10 @@
     },
     recon: {
       title: 'Tiedustelu vuorten takana',
-      briefing: 'Esikunta droonitiimille. Vuoristosolan takana, aiempia kohteita kauempana, on vihollisen komentokeskus ja ammusvarasto. Lennätte tällä kertaa aseettomalla tiedusteludroonilla.',
-      objectiveText: 'Seuraa tutkaa kauimmaiseen laaksoon. Lähesty rakennuksia ja pidä kumpikin vuorollaan tähtäimen keskellä, kunnes tunnistus valmistuu. Omat joukot hoitavat iskun.',
+      briefing: 'Esikunta droonitiimille. Pohjoisen vuorijonon takana on vuorten välinen laakso. Siellä on ammusvarasto ja vahvasti vartioitu komentokeskus. Lennätte tällä kertaa aseettomalla tiedusteludroonilla.',
+      objectiveText: 'Seuraa tutkaa viimeisen harjanteen yli laaksoon. Pidä kumpikin rakennus vuorollaan tähtäimen keskellä, kunnes tunnistus valmistuu. Omat joukot hoitavat iskun.',
       startLabel: 'Aloita tiedustelulento',
+      guards: [[-37, -727], [-21, -724], [-3, -728], [-37, -741], [-35, -755], [-18, -754], [-2, -747], [1, -762]],
       victory: 'Abadanin operaatio päättynyt',
       dispatch: 'Esikunta droonitiimille. Osuma ammusvarastoon vahvistettu. Ketjuräjähdys tuhosi myös komentokeskuksen. Kaikki tehtävät Abadanissa on suoritettu.',
       closing: 'Hyvää työtä kaverit! Pelin jatkokehitys on työn alla. Palatkaa ajoittain takaisin uusia komennuksia varten.'

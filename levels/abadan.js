@@ -2,18 +2,18 @@
 (() => {
   'use strict';
   // Korkeusverkko jatkuu lentorajojen ulkopuolelle, jotta näkymä ei pääty pelialueen laitaan.
-  const flightBounds = { minX: -392, maxX: 392, minZ: -686, maxZ: 196, ceiling: 195 };
+  const flightBounds = { minX: -392, maxX: 392, minZ: -820, maxZ: 196, ceiling: 195 };
   const WATER_LEVEL = -1.4;
   const roadOffset = 42;
   const roadHalfWidth = 5.4;
   const bridge = { x: 0, z: -112.5, halfWidth: 6.4, halfLength: 31.5, deck: 2.6 };
   const northRoad = { bendStart: -147, bendEnd: -222, passX: 72, end: -348 };
   const reconArea = {
-    search: { x: 83, z: -480 },
-    view: { x: 113, y: 37, z: -427 },
+    search: { x: -4, z: -716 },
+    view: { x: -2, y: 84, z: -666 },
     sites: [
-      { id: 'command', name: 'Komentokeskus', x: 98, z: -519 },
-      { id: 'depot', name: 'Ammusvarasto', x: 127, z: -535 }
+      { id: 'command', name: 'Komentokeskus', x: -19, z: -742 },
+      { id: 'depot', name: 'Ammusvarasto', x: 16, z: -757 }
     ]
   };
   // Kukkulan tiedot ovat [keskipiste X, keskipiste Z, säde X, säde Z, korkeuskerroin].
@@ -27,6 +27,7 @@
     [-333, -405, 102, 135, 162], [-268, -487, 108, 135, 127], [335, -430, 116, 151, 129],
     [-200, -590, 134, 98, 128], [-91, -640, 118, 102, 171], [21, -613, 141, 103, 146],
     [137, -655, 143, 111, 208], [256, -587, 139, 105, 149],
+    [-145, -778, 105, 78, 118], [132, -797, 97, 94, 135], [-14, -866, 146, 70, 105],
     [175, 53, 90, 91, 35], [-145, 66, 91, 122, 39], [19, 179, 130, 77, 41],
     [-310, 49, 128, 113, 70], [323, 65, 123, 131, 81]
   ];

@@ -39,7 +39,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | --- | --- |
 | **1. Tukikohdan puolustus** | Torju 12 hyökkäävää tankkia ja neljä sotilasta. Jokainen portin läpäisevä yksikkö kuluttaa yhden pisteen tukikohdan kolmesta pisteestä ja kuuluu edelleen tavoitteeseen. |
 | **2. Alueelle jääneet tankit** | Tuhoa itse viisi tankkia. Viides oma osuma käynnistää radioviestin vihollisen vetäytymisestä. |
-| **3. Tiedustelu vuorten takana** | Seuraa tutkaa etsintäalueelle aseettomalla tiedusteludroonilla. Tunnista komentokeskus ja ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Katso omien joukkojen ohjusisku, ketjuräjähdys ja operaation päättävä radioviesti. |
+| **3. Tiedustelu vuorten takana** | Seuraa tutkaa aseettomalla tiedusteludroonilla pohjoisen harjanteen yli laaksoon. Varo komentokeskuksen vartijoita ja tunnista komentokeskus sekä ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Ohjusisku ja ketjuräjähdys johtavat operaation päättävään radioviestiin. |
 
 **Seuraava tehtävänanto** avaa seuraavan tehtävän puolustuksen onnistuttua tai vetäytymisviestin jälkeen. Kun etenet tällä tavalla saman pelikerran aikana, aiemmat tankkihylyt jäävät maastoon.
 
