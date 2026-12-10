@@ -55,6 +55,8 @@
   const crewImpactRadius = 3;
   const wreckTurretRadii = [1.54, .69, 1.56];
   const looseTrackRadii = [.34, .58, tankModel.trackHalfLength];
+  const turretTurnRate = 1.8;
+  const barrelPitchRate = 1.2;
   // Laukausasetukset ovat yhteiset käyttäytymiselle ja näkyville luotiviivoille.
   // rounds ja interval määrittävät sarjan. cooldown alkaa viimeisen laukauksen jälkeen.
   const weapons = {
@@ -103,12 +105,6 @@
     tick.style.left = heading * 2.3 + 'px';
     if (heading % 15 === 0) tick.textContent = label || pad(wrapped, 3);
     compass.append(tick);
-  }
-
-  function positionTank(tank) {
-    positionGround(tank, time, surfaceHeight);
-    tank.turret = tank.yaw;
-    tank.turretPitch = 1;
   }
 
   function positionHostile(actor) {
@@ -161,10 +157,11 @@
 
   function createTank(order, index) {
     const tank = {
-      order, index, destroyedAt: null, detachedTracks: 0, debris: [],
+      order, index, destroyedAt: null, detachedTracks: 0, debris: [], turretPitch: 0,
       nextDust: time + index * .026, nextSmoke: 0, nextShot: time + 1.4 + (index % 4) * .5
     };
-    positionTank(tank);
+    positionGround(tank, time, surfaceHeight);
+    tank.turret = tank.yaw;
     return tank;
   }
 
@@ -507,7 +504,20 @@
     return respawnAt === Infinity && Math.hypot(camera.x - base.x, camera.z - base.z) > baseSafeRadius;
   }
 
-  function engage(actor, kind) {
+  function turnTankTurret(tank, yaw, pitch, dt) {
+    // Kierrä lyhintä reittiä myös silloin, kun kulma ylittää ±π:n rajan.
+    const yawDelta = yaw - tank.turret;
+    const turn = Math.atan2(Math.sin(yawDelta), Math.cos(yawDelta));
+    const tilt = pitch - tank.turretPitch;
+    const yawStep = turretTurnRate * dt;
+    const pitchStep = barrelPitchRate * dt;
+    const yawAligned = Math.abs(turn) <= yawStep;
+    tank.turret = yawAligned ? yaw : tank.turret + Math.sign(turn) * yawStep;
+    tank.turretPitch += clamp(tilt, -pitchStep, pitchStep);
+    return yawAligned && Math.abs(tilt) <= pitchStep;
+  }
+
+  function engage(actor, kind, dt) {
     const weapon = weapons[kind];
     const dx = camera.x - actor.x, dz = camera.z - actor.z;
     const yaw = Math.atan2(dx, -dz);
@@ -524,12 +534,13 @@
     const distance = Math.hypot(horizontal, height);
     if (distance > weapon.range || distance < weapon.muzzle + .5) {
       actor.roundsLeft = 0;
+      if (kind === 'tank') turnTankTurret(actor, actor.yaw, 0, dt);
       return;
     }
     const pitch = Math.atan2(height, horizontal);
     if (kind === 'tank') {
-      actor.turret = yaw;
-      actor.turretPitch = pitch;
+      // Laukaus lähtee piipun kärjestä vasta, kun torni ja piippu ovat kääntyneet kohteeseen.
+      if (!turnTankTurret(actor, yaw, pitch, dt)) return;
     } else {
       actor.yaw = yaw;
       if (kind === 'drone') actor.pitch = pitch;
@@ -969,7 +980,7 @@
   function update(dt) {
     time += dt;
     for (const tank of tanks) {
-      if (tank.destroyedAt === null) positionTank(tank);
+      if (tank.destroyedAt === null) positionGround(tank, time, surfaceHeight);
       else moveWreckParts(tank);
       tankEffects(tank);
     }
@@ -978,13 +989,16 @@
     moveCamera(dt);
     moveAllies(dt);
     moveShots(dt, player);
-    if (playerExposed()) {
-      for (const actor of hostiles) engage(actor, actor.kind);
-      for (const tank of tanks) {
-        if (tank.destroyedAt === null) engage(tank, 'tank');
-      }
+    const exposed = playerExposed();
+    if (exposed) {
+      for (const actor of hostiles) engage(actor, actor.kind, dt);
     } else {
       for (const actor of hostiles) actor.roundsLeft = 0;
+    }
+    for (const tank of tanks) {
+      if (tank.destroyedAt !== null) continue;
+      if (exposed) engage(tank, 'tank', dt);
+      else turnTankTurret(tank, tank.yaw, 0, dt);
     }
     particles = particles.filter(item => {
       item.age += dt;
