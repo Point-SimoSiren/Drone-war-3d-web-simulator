@@ -48,26 +48,26 @@
   window.FlightMission = {
     location: 'Abadan, Iran', operation: 'Halukkaiden koalition operaatio',
     title: 'Tukikohdan puolustus',
-    briefing: 'Droonitiiminne on komennettu Halukkaiden koalition tukikohtaan Abadaniin. Vartiotorni ilmoittaa panssarivaunuista ja jalkaväestä portin edustalla. Joen takana odottaa lisää joukkoja.',
+    briefing: 'Droonitiiminne on komennettu Halukkaiden koalition tukikohtaan Abadaniin. Vahtitorni ilmoittaa panssarivaunuista ja jalkaväestä portin edustalla. Tiedustelun mukaan joen takana odottaa lisää joukkoja.',
     objectiveText: 'Torju hyökkääjät ennen kuin kolme yksikköä läpäisee portin. Tutkan harmaat merkit ovat reserviä, jonka voit jättää asemiinsa.',
-    victory: 'Hyökkäys torjuttu', victoryDetail: 'Vartiotorni ilmoittaa portin olevan jälleen hallinnassa. Tukikohta piti.',
-    defeat: 'Tukikohta menetetty', defeatDetail: 'Kolmas vihollisyksikkö läpäisi portin. Droonitiimi on määrätty vetäytymään.',
+    victory: 'Hyökkäys torjuttu', victoryDetail: 'Hyökkäys on torjuttu. Hyvää työtä kaverit!',
+    defeat: 'Tukikohta menetetty', defeatDetail: 'Vihollisyksikkö sai tukikohdan hallintaansa. Droonitiimi on määrätty vetäytymään.',
     startLabel: 'Aloita puolustus',
     followUp: {
       title: 'Alueelle jääneet tankit',
-      briefing: 'Portti on hallinnassa. Vartiotorni on havainnut vihollisen panssarivaunuja yhä alueella. Droonitiimille on uusi komennus.',
-      objectiveText: 'Tuhoa alueelle jääneet vihollistankit. Tutkan oranssit neliöt näyttävät vaunujen sijainnit.',
+      briefing: 'Hyökkäys on torjuttu. Tiedusteludroonit ovat havainneet vihollisen panssarivaunuja yhä alueella. Droonitiimille on uusi komennus.',
+      objectiveText: 'Tuhoa alueelle jääneet vihollistankit. Voit hyödyntää tutkaa niiden löytämisessä',
       startLabel: 'Aloita toinen tehtävä',
       quota: 5,
-      crewReminder: 'Tehtäväsi on tuhota vain tankkeja.',
+      crewReminder: 'Tehtävänäsi on nyt tuhota vain tankkeja!',
       // Jos reservi on jo kärsinyt poikkeuksellisen suuret tappiot, täydennys
       // saapuu uusista asemista. Aiemman taistelun hylyt jäävät paikoilleen.
       reinforcements: [[-90, -34], [77, -39], [-118, -15], [112, -5], [56, -27]],
       interrupted: 'Tehtävä keskeytetty',
       dispatch: 'Esikunta droonitiimille. Vihollinen on aloittanut vetäytymisen. Loppujen vihollisjoukkojen eliminointitehtävä on keskeytetty.',
-      closing: 'Peliin seuraa jatkoa pian. Pysy valmiudessa uusia komennuksia varten.'
+      closing: 'Peliin seuraa jatkoa pian. Tarkkaile tilannetta ajoittain uusia komennuksia varten ;)'
     },
-    ground, strength, maxAllies: 3,
+    ground, strength, maxAllies: 2,
     createObjective: units => window.MissionRules.defendBase(units, strength,
       { minX: -5.3, maxX: 5.3, minZ: 46, maxZ: 76 }),
     dronePatrols: [[18, -35, 18, 13, 16, .43], [41, -148, 21, 17, 18, .38],

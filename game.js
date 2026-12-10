@@ -59,11 +59,11 @@
   // rounds ja interval määrittävät sarjan. cooldown alkaa viimeisen laukauksen jälkeen.
   const weapons = {
     crew: {
-      range: 37, cooldown: 3.2, speed: 25, size: .31, lift: 1.20, muzzle: .85, spread: .14,
-      rounds: 3, interval: .13, tracer: 1.05, color: [1, .86, .32], source: 'Miehistön tulitus'
+      range: 37, cooldown: 3.2, speed: 40, size: .31, lift: 1.20, muzzle: .85, spread: .14,
+      rounds: 7, interval: .13, tracer: 1.05, color: [1, .86, .32], source: 'Miehistön tulitus'
     },
     tank: {
-      range: 62, cooldown: 4.4, speed: 32, size: .56, lift: tankModel.turretBaseY + tankModel.barrelPivotY,
+      range: 62, cooldown: 4.4, speed: 50, size: .80, lift: tankModel.turretBaseY + tankModel.barrelPivotY,
       muzzle: tankModel.barrelLength, spread: .11,
       tracer: 1.5, color: [1, .73, .26], source: 'Tankin tulitus'
     },
@@ -98,7 +98,7 @@
   for (let heading = -60; heading <= 420; heading += 5) {
     const tick = document.createElement('span');
     const wrapped = (heading + 360) % 360;
-    const label = { 0: 'P', 90: 'I', 180: 'E', 270: 'L' }[wrapped];
+    const label = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' }[wrapped];
     tick.className = 'compass-tick' + (heading % 15 === 0 ? ' major' : '');
     tick.style.left = heading * 2.3 + 'px';
     if (heading % 15 === 0) tick.textContent = label || pad(wrapped, 3);
@@ -108,13 +108,13 @@
   function positionTank(tank) {
     positionGround(tank, time, surfaceHeight);
     tank.turret = tank.yaw;
-    tank.turretPitch = 0;
+    tank.turretPitch = 1;
   }
 
   function positionHostile(actor) {
     if (actor.order) {
       positionGround(actor, time, surfaceHeight);
-      actor.pitch = 0;
+      actor.pitch = 1;
       return;
     }
     const [centerX, centerZ, radiusX, radiusZ, clearance, rate] = actor.route;
