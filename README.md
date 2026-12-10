@@ -36,6 +36,8 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 - **Seuraa rungon kuntoa.** Drooni kestää kaksi osumaa. Kolmas osuma tai törmäys tuhoaa sen. Uusi drooni ilmestyy tukikohtaan 2,7 sekunnin kuluttua, ja tehtävä jatkuu samasta tilanteesta.
 - **Puolusta porttia.** Torju oranssit tankit ja punertavat maajoukot. Jokainen portin läpäisevä yksikkö kuluttaa yhden pisteen tukikohdan kolmesta pisteestä. Jo sisään päässyt yksikkökin on vielä torjuttava. Saat lähialueelle avuksi jopa kolme liittolaisdroonia.
 
+- **Jatka toiseen tehtävään.** Puolustuksen onnistuttua avaa **Seuraava tehtävänanto**. Saat komennuksen tuhota Abadanin alueelle jääneet tankit. Tehtävä alkaa uudella droonilla tukikohdasta, ja aiemmat hylyt ovat yhä maastossa.
+
 ## Tiedostot ja vastuut
 
 | Tiedosto | Vastuu |

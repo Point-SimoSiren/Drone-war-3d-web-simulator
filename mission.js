@@ -65,5 +65,19 @@
     };
   }
 
-  window.MissionRules = { nearPath, positionGround, defendBase };
+  // Tankkiosumien kokonaismäärä kasvaa vain blast()-kutsussa pelaajan omasta
+  // tuhosta. Lähtölukema sitoo laskurin tehtävän vaihtumiseen, ei droonin vaihtoon.
+  function clearArmor(tanks, initialPlayerHits, quota) {
+    return {
+      targets: tanks.filter(tank => tank.destroyedAt === null),
+      personalKills: 0, remaining: 0, outcome: null,
+      update(playerHits) {
+        this.remaining = this.targets.filter(tank => tank.destroyedAt === null).length;
+        this.personalKills = playerHits - initialPlayerHits;
+        if (this.personalKills >= quota) this.outcome = 'withdrawal';
+      }
+    };
+  }
+
+  window.MissionRules = { nearPath, positionGround, defendBase, clearArmor };
 })();

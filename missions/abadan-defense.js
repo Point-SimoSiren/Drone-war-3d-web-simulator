@@ -52,6 +52,20 @@
     objectiveText: 'Torju hyökkääjät ennen kuin kolme yksikköä läpäisee portin. Tutkan harmaat merkit ovat reserviä, jonka voit jättää asemiinsa.',
     victory: 'Hyökkäys torjuttu', victoryDetail: 'Vartiotorni ilmoittaa portin olevan jälleen hallinnassa. Tukikohta piti.',
     defeat: 'Tukikohta menetetty', defeatDetail: 'Kolmas vihollisyksikkö läpäisi portin. Droonitiimi on määrätty vetäytymään.',
+    startLabel: 'Aloita puolustus',
+    followUp: {
+      title: 'Alueelle jääneet tankit',
+      briefing: 'Portti on hallinnassa. Vartiotorni on havainnut vihollisen panssarivaunuja yhä alueella. Droonitiimille on uusi komennus.',
+      objectiveText: 'Tuhoa alueelle jääneet vihollistankit. Tutkan oranssit neliöt näyttävät vaunujen sijainnit.',
+      startLabel: 'Aloita toinen tehtävä',
+      quota: 5,
+      // Jos reservi on jo kärsinyt poikkeuksellisen suuret tappiot, täydennys
+      // saapuu uusista asemista. Aiemman taistelun hylyt jäävät paikoilleen.
+      reinforcements: [[-90, -34], [77, -39], [-118, -15], [112, -5], [56, -27]],
+      interrupted: 'Tehtävä keskeytetty',
+      dispatch: 'Esikunta droonitiimille. Vihollinen on aloittanut vetäytymisen. Loppujen vihollisjoukkojen eliminointitehtävä on keskeytetty.',
+      closing: 'Peliin seuraa jatkoa pian. Pysy valmiudessa uusia komennuksia varten.'
+    },
     ground, strength, maxAllies: 3,
     createObjective: units => window.MissionRules.defendBase(units, strength,
       { minX: -5.3, maxX: 5.3, minZ: 46, maxZ: 76 }),

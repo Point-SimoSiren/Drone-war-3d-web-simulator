@@ -12,6 +12,25 @@ for (const file of ['levels/abadan.js', 'mission.js', 'missions/abadan-defense.j
 const { positionGround } = window.MissionRules;
 const mission = window.FlightMission;
 
+test('Vetäytyminen alkaa vasta jatkotehtävän viidennestä omasta tankkituhoamisesta', () => {
+  const tanks = Array.from({ length: 10 }, () => ({ destroyedAt: null }));
+  tanks[0].destroyedAt = 0;
+  const objective = window.MissionRules.clearArmor(tanks, 8, mission.followUp.quota);
+  objective.update(8);
+  assert.equal(objective.remaining, 9);
+  assert.equal(objective.personalKills, 0);
+  tanks[1].destroyedAt = 1; // Liittolaisen osuma.
+  objective.update(8);
+  assert.equal(objective.remaining, 8);
+  assert.equal(objective.personalKills, 0);
+  for (let hits = 1; hits <= 5; hits++) {
+    tanks[hits + 1].destroyedAt = 1 + hits;
+    objective.update(8 + hits);
+    assert.equal(objective.personalKills, hits);
+    assert.equal(objective.outcome, hits === 5 ? 'withdrawal' : null);
+  }
+});
+
 test('Maayksikkö odottaa lähtöään, kulkee mutkan ja pysähtyy reitin päähän', () => {
   const unit = { order: { start: 5, speed: 2, path: [[0, 0], [4, 0], [4, 6]] } };
   const height = (x, z) => x + z;

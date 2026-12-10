@@ -103,7 +103,7 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 .reticle:is(.locked, .hit) small { display: block; }
 .waypoint { display: grid; justify-items: center; gap: 5px; transform: translate(-50%, -50%); color: var(--lime); white-space: nowrap; letter-spacing: .06em; font-size: 10px; }
 .waypoint i { width: 11px; height: 11px; border: 1px solid currentColor; transform: rotate(45deg); box-shadow: 0 0 6px #24301980; }
-.waypoint span { padding: 3px 6px; border: 1px solid #d3ef9b59; border-radius: 2px; background: #152119a6; }
+.waypoint > span { padding: 3px 6px; border: 1px solid #d3ef9b59; border-radius: 2px; background: #152119a6; }
 .waypoint b { font-weight: 400; color: var(--hud); }
 .ally-marker { white-space: nowrap; font-size: 9px; font-weight: 700; color: #e6ffa8; transform: translate(-50%, -100%); display: grid; justify-items: center; gap: 4px; }
 .ally-marker i { width: 9px; height: 9px; border: 1px solid currentColor; transform: rotate(45deg); }
@@ -124,6 +124,8 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 .viewport[data-state='playing'] .start-panel { display: none; }
 .briefing-label { display: none; }
 .viewport[data-state='ready'] { touch-action: pan-y; }
+.viewport[data-state='finished'] { touch-action: pan-y; }
+.viewport[data-state='finished'] .start-panel { max-height: 94%; overflow-y: auto; touch-action: pan-y; }
 .viewport[data-state='ready'] .start-panel {
   bottom: 50%; transform: translate(-50%, 50%); width: min(460px, 94%); max-height: 94%; overflow: auto;
   padding: clamp(14px, 2.4vw, 28px); background: #152019f5; border: 1px solid #83917c; border-radius: 7px;

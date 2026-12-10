@@ -74,6 +74,8 @@ Maasto ja yksiköt ovat kulmikkaita ja värimaailma on hiekan, kiven ja tummanvi
 - Hyökkääjän tuhoaminen vähentää hyökkääjälaskuria. Törmäys miehistöön tai vihollisdrooniin poistaa kyseisen yksikön.
 - Droonin menetys palauttaa pelaajan tukikohtaan ja säilyttää saavutetun etenemisen. Tukikohdan vauriot säilyvät myös droonin vaihtuessa.
 
-## Kampanjan jatkoidea
+## Toinen tehtävä ja vetäytyminen
 
-Sama droonitiimi voisi yhdistää eri kenttien tarinat. Abadanin puolustuksen jälkeen radiosta voisi kuulua joen toiselle puolelle jääneen huoltoryhmän kutsu. Seuraavan tehtävän jännite syntyisi ryhmän löytämisestä ennen yhteyden katkeamista. Myöhemmin sama tutuksi tullut ryhmä voisi pyytää saattajaa paluumatkalleen. Tehtävänanto kertoisi aina, kuka pyytää apua ja mistä onnistumisen tunnistaa. Nämä ovat jatkoideoita.
+Onnistuneen puolustuksen jälkeen esikunta käskee droonitiimiä tuhoamaan alueelle jääneet tankit. Kenttä ja hylyt säilyvät. Jos taistelukelpoisia vaunuja on alle viisi, puuttuvat vaunut saapuvat täydennyksenä. Tutka osoittaa jäljellä olevat tankit, ja pelaajan omien tankkituhoamisten laskuri alkaa nollasta.
+
+Viides pelaajan itse tuhoama tankki käynnistää radioviestin vihollisen vetäytymisestä. Toisen tehtävän pelaaminen päättyy keskeytysilmoitukseen ja kehotukseen pysyä valmiudessa uusia komennuksia varten.

@@ -33,7 +33,7 @@
     <main>
       <div class="mission-bar">
         <div class="mission"><span class="map-icon" aria-hidden="true"></span><h2><b id="location"></b> <span id="operation"></span></h2></div>
-        <div class="mission-count"><span>Tukikohta <strong id="base-strength">–</strong></span><span>Hyökkääjiä <strong id="remaining">–</strong></span></div>
+        <div class="mission-count"><span><span id="status-label">Tukikohta</span> <strong id="base-strength">–</strong></span><span><span id="remaining-label">Hyökkääjiä</span> <strong id="remaining">–</strong></span></div>
       </div>
 
       <section id="viewport" class="viewport" data-state="ready" aria-label="FPV-lentonäkymä">
@@ -47,7 +47,7 @@
         <div class="flight-hud"><span id="flight-state" class="flight-state"><i></i><span>VALMIINA</span></span><time id="flight-time" aria-label="Lentoaika">00:00</time></div>
 
         <div id="reticle" class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><small id="target-lock">KOHDE</small></div>
-        <div id="waypoint" class="waypoint" aria-hidden="true" hidden><i></i><span>HYÖKKÄÄJÄ <b id="waypoint-distance"></b></span></div>
+        <div id="waypoint" class="waypoint" aria-hidden="true" hidden><i></i><span><span id="waypoint-label">HYÖKKÄÄJÄ</span> <b id="waypoint-distance"></b></span></div>
         <template id="ally-marker-template"><div class="ally-marker" aria-hidden="true" hidden><i></i><span>LIITTOLAINEN</span></div></template>
         <output id="flight-event" class="flight-event" role="status" hidden></output>
 

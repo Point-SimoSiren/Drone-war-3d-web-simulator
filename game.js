@@ -5,10 +5,13 @@
 
   const { Renderer, TAU, clamp, dot, flightBounds, surfaceHeight, cameraAxes, tankModel } = window.Flight3D;
   const mission = window.FlightMission;
+  let assignment = mission;
   const { positionGround, nearPath } = window.MissionRules;
-  const keepRouteClear = (x, z, radius) => mission.ground.some(order => order.path
-    ? nearPath(order.path, x, z, radius)
-    : Math.hypot(order.station[0] - x, order.station[1] - z) <= radius);
+  const stations = mission.ground.filter(order => order.station).map(order => order.station)
+    .concat(mission.followUp?.reinforcements ?? []);
+  const routes = mission.ground.filter(order => order.path).map(order => order.path);
+  const keepRouteClear = (x, z, radius) => routes.some(path => nearPath(path, x, z, radius)) ||
+    stations.some(([sx, sz]) => Math.hypot(sx - x, sz - z) <= radius);
   // HUD on HTML-kerros 3D-näkymän päällä. Tunnisteet vastaavat index.html:ää.
   const byId = id => document.getElementById(id);
   const viewport = byId('viewport');
@@ -125,6 +128,7 @@
   // Uusi lento aloittaa tehtävän alusta. Droonin korvaaminen kesken tehtävän
   // käyttää spawnDronea ja säilyttää kentän, vihollistappiot sekä lentoajan.
   function resetFlight() {
+    assignment = mission;
     time = 0;
     nextAlly = Infinity;
     nextEnemyShot = 0;
@@ -137,14 +141,7 @@
     allies = [];
     particles = [];
     spawnDrone();
-    tanks = mission.ground.filter(order => order.kind === 'tank').map((order, index) => {
-      const tank = {
-        order, index, destroyedAt: null, detachedTracks: 0, debris: [],
-        nextDust: index * .026, nextSmoke: 0, nextShot: 1.4 + (index % 4) * .5
-      };
-      positionTank(tank);
-      return tank;
-    });
+    tanks = mission.ground.filter(order => order.kind === 'tank').map(createTank);
     const soldiers = mission.ground.filter(order => order.kind === 'crew').map(order => ({ kind: 'crew', order }));
     const drones = mission.dronePatrols.map(route => ({ kind: 'drone', route }));
     hostiles = [...soldiers, ...drones].map((unit, index) => {
@@ -155,6 +152,33 @@
     objective = mission.createObjective([...tanks, ...hostiles.filter(actor => actor.order)]);
     updateCount();
     eventLabel.hidden = true;
+    setPhase('ready');
+    updateHud();
+  }
+
+  function createTank(order, index) {
+    const tank = {
+      order, index, destroyedAt: null, detachedTracks: 0, debris: [],
+      nextDust: time + index * .026, nextSmoke: 0, nextShot: time + 1.4 + (index % 4) * .5
+    };
+    positionTank(tank);
+    return tank;
+  }
+
+  function prepareFollowUp() {
+    assignment = mission.followUp;
+    setText(byId('operation'), '– Tehtävä 2 · ' + assignment.title);
+    const missing = Math.max(0, assignment.quota - tanks.filter(tank => tank.destroyedAt === null).length);
+    for (const station of assignment.reinforcements.slice(0, missing)) {
+      tanks.push(createTank({ kind: 'tank', station, yaw: Math.atan2(base.x - station[0], station[1] - base.z) }, tanks.length));
+    }
+    objective = window.MissionRules.clearArmor(tanks, playerHits, assignment.quota);
+    objective.update(playerHits);
+    allies = [];
+    nextAlly = Infinity;
+    spawnDrone();
+    eventLabel.hidden = true;
+    updateCount();
     setPhase('ready');
     updateHud();
   }
@@ -178,9 +202,11 @@
   function setPhase(next) {
     phase = next;
     viewport.dataset.state = next;
-    setText(flightState, { ready: 'VALMIINA', playing: 'LENNOSSA', paused: 'TAUOLLA', finished: objective?.outcome === 'lost' ? 'MENETETTY' : 'SUORITETTU', error: 'EI YHTEYTTÄ' }[next]);
+    const resultLabel = { lost: 'MENETETTY', won: 'SUORITETTU', withdrawal: 'KESKEYTETTY' };
+    setText(flightState, { ready: 'VALMIINA', playing: 'LENNOSSA', paused: 'TAUOLLA', finished: resultLabel[objective?.outcome], error: 'EI YHTEYTTÄ' }[next]);
     overlayTitle.hidden = next === 'playing';
-    byId('briefing-objective').hidden = next !== 'ready';
+    const withdrawal = next === 'finished' && objective.outcome === 'withdrawal';
+    byId('briefing-objective').hidden = next !== 'ready' && !withdrawal;
     overlayDetail.hidden = next === 'playing';
     start.hidden = next === 'error';
     for (const marker of allyMarkers) marker.hidden = true;
@@ -188,17 +214,23 @@
       setText(overlayTitle, 'Lento tauolla');
       setText(overlayDetail, 'Jatka samasta kohdasta.');
       setText(startLabel, 'Jatka lentoa');
+    } else if (withdrawal) {
+      setText(overlayTitle, assignment.interrupted);
+      setText(overlayDetail, assignment.dispatch);
+      setText(byId('briefing-objective'), assignment.closing);
+      setText(startLabel, 'Aloita peli alusta');
+      eventLabel.hidden = true;
     } else if (next === 'finished') {
       const won = objective.outcome === 'won';
       setText(overlayTitle, won ? mission.victory : mission.defeat);
       setText(overlayDetail, (won ? mission.victoryDetail : mission.defeatDetail) + ' Omat tankkiosumat ' + playerHits + '.');
-      setText(startLabel, 'Palaa tehtävänantoon');
+      setText(startLabel, won && mission.followUp ? 'Seuraava tehtävänanto' : 'Palaa tehtävänantoon');
       eventLabel.hidden = true;
     } else if (next === 'ready') {
-      setText(overlayTitle, mission.title);
-      setText(overlayDetail, mission.briefing);
-      setText(byId('briefing-objective'), mission.objectiveText);
-      setText(startLabel, 'Aloita puolustus');
+      setText(overlayTitle, assignment.title);
+      setText(overlayDetail, assignment.briefing);
+      setText(byId('briefing-objective'), assignment.objectiveText);
+      setText(startLabel, assignment.startLabel);
     }
     if (next !== 'playing') {
       clearInput();
@@ -239,7 +271,8 @@
 
   function startFlight() {
     if (phase === 'finished') {
-      resetFlight();
+      if (objective.outcome === 'won' && mission.followUp) prepareFollowUp();
+      else resetFlight();
       return;
     }
     if (phase !== 'ready' && phase !== 'paused') return;
@@ -254,8 +287,12 @@
   }
 
   function updateCount() {
+    const clearing = assignment !== mission;
+    setText(byId('status-label'), clearing ? 'Omat tankkituhoamiset' : 'Tukikohta');
+    setText(byId('remaining-label'), clearing ? 'Tankkeja' : 'Hyökkääjiä');
+    setText(byId('waypoint-label'), clearing ? 'TANKKI' : 'HYÖKKÄÄJÄ');
     setText(byId('remaining'), String(objective.remaining));
-    setText(byId('base-strength'), objective.strength + ' / ' + mission.strength);
+    setText(byId('base-strength'), clearing ? String(objective.personalKills) : objective.strength + ' / ' + mission.strength);
   }
 
   function distanceToUnit(unit) {
@@ -355,7 +392,7 @@
       }
     };
     for (const tank of tanks) {
-      if (tank.destroyedAt === null) mark(tank, tank.order.path ? '#f4c38e' : '#93968a', 'square');
+      if (tank.destroyedAt === null) mark(tank, assignment !== mission || tank.order.path ? '#f4c38e' : '#93968a', 'square');
     }
     const nearest = nearestAttacker();
     if (nearest && distanceToUnit(nearest) > range) mark(nearest, '#f4c38e', 'arrow');
@@ -642,8 +679,6 @@
     if (byPlayer) {
       playerHits++;
       hitUntil = time + .38;
-    }
-    if (byPlayer) {
       notice('Osuma tankkiin · Paluu tukikohtaan', respawnDelay);
     } else if (respawnAt === Infinity) {
       notice('Liittolaisdroonin osuma tankkiin');
@@ -686,6 +721,9 @@
     const forward = cameraAxes(camera).forward;
     const origin = [camera.x, camera.y, camera.z];
     const candidates = [];
+    // Säilytä riittävästi vapaita tankkeja henkilökohtaista tavoitetta varten.
+    let available = tanks.filter(tank => tank.destroyedAt === null && !allies.some(ally => ally.target === tank)).length;
+    if (assignment !== mission) available -= assignment.quota - objective.personalKills;
     for (const tank of tanks) {
       if (tank.destroyedAt !== null || allies.some(ally => ally.target === tank)) continue;
       const offset = [tank.x - camera.x, tank.y + 2 - camera.y, tank.z - camera.z];
@@ -700,6 +738,7 @@
     const startAngle = random(0, TAU);
     let launched = 0;
     for (const { tank, offset, distance } of candidates) {
+      if (launched >= available) break;
       if (renderer.worldImpact(origin, offset.map(value => value / distance), distance) !== Infinity) continue;
       const angle = startAngle + launched * TAU / maxAllies;
       const x = tank.x + Math.cos(angle) * 31, z = tank.z + Math.sin(angle) * 31;
@@ -928,7 +967,7 @@
     });
     if (time >= eventUntil) eventLabel.hidden = true;
     const previousStrength = objective.strength;
-    objective.update();
+    objective.update(playerHits);
     updateCount();
     if (objective.outcome) setPhase('finished');
     else if (objective.strength < previousStrength) notice('Portti murrettu · Tukikohta ' + objective.strength + ' / ' + mission.strength);
