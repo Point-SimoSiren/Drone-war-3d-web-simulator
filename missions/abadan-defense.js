@@ -59,6 +59,7 @@
       objectiveText: 'Tuhoa alueelle jääneet vihollistankit. Tutkan oranssit neliöt näyttävät vaunujen sijainnit.',
       startLabel: 'Aloita toinen tehtävä',
       quota: 5,
+      crewReminder: 'Tehtäväsi on tuhota vain tankkeja.',
       // Jos reservi on jo kärsinyt poikkeuksellisen suuret tappiot, täydennys
       // saapuu uusista asemista. Aiemman taistelun hylyt jäävät paikoilleen.
       reinforcements: [[-90, -34], [77, -39], [-118, -15], [112, -5], [56, -27]],

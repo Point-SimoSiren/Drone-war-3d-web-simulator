@@ -52,6 +52,7 @@
   const hitRecovery = 1.05;
   const droneRadii = [1.32, .48, 1.06];
   const crewRadii = [.54, 1.03, .55];
+  const crewImpactRadius = 3;
   const wreckTurretRadii = [1.54, .69, 1.56];
   const looseTrackRadii = [.34, .58, tankModel.trackHalfLength];
   // Laukausasetukset ovat yhteiset käyttäytymiselle ja näkyville luotiviivoille.
@@ -77,6 +78,7 @@
   let camera, tanks, allies, hostiles, particles, shots, time, nextAlly, respawnAt, hitUntil, eventUntil, playerHits, objective;
   let hull, damageUntil, nextEnemyShot;
   let phase = 'ready';
+  let lastCrewHit = -Infinity;
   let pointerWasLocked = false;
   let previousFrame = performance.now();
   let redraw = true;
@@ -128,6 +130,7 @@
   // Uusi lento aloittaa tehtävän alusta. Droonin korvaaminen kesken tehtävän
   // käyttää spawnDronea ja säilyttää kentän, vihollistappiot sekä lentoajan.
   function resetFlight() {
+    lastCrewHit = -Infinity;
     assignment = mission;
     time = 0;
     nextAlly = Infinity;
@@ -216,7 +219,8 @@
       setText(startLabel, 'Jatka lentoa');
     } else if (withdrawal) {
       setText(overlayTitle, assignment.interrupted);
-      setText(overlayDetail, assignment.dispatch);
+      const reminder = lastCrewHit === time ? ' ' + assignment.crewReminder : '';
+      setText(overlayDetail, assignment.dispatch + reminder);
       setText(byId('briefing-objective'), assignment.closing);
       setText(startLabel, 'Aloita peli alusta');
       eventLabel.hidden = true;
@@ -679,7 +683,6 @@
     if (byPlayer) {
       playerHits++;
       hitUntil = time + .38;
-      notice('Osuma tankkiin · Paluu tukikohtaan', respawnDelay);
     } else if (respawnAt === Infinity) {
       notice('Liittolaisdroonin osuma tankkiin');
     }
@@ -782,7 +785,7 @@
       const length = Math.hypot(...backwards);
       const player = [camera.x, camera.y, camera.z];
       if (length > 0 && actorImpact(ally, 0, droneRadii, player, backwards.map(value => value / length), length) !== Infinity) {
-        showImpact(player);
+        collideAt(player);
       }
     }
     Object.assign(ally, { x, y, z });
@@ -823,6 +826,34 @@
     camera.pitch = clamp(camera.pitch - dy, -1.22, 1.22);
   }
 
+  // Vain pelaajan törmäys aiheuttaa lähiosuman. Mittaa etäisyys osumapisteestä
+  // sotilaan jalkojen ja pään väliseen janaan, jotta myös korkeusero vaikuttaa.
+  function collideAt(point, tank = null, directHit = null) {
+    const [x, y, z] = point;
+    let crewHits = 0;
+    hostiles = hostiles.filter(actor => {
+      if (actor.kind === 'crew') {
+        const nearestY = clamp(y, actor.y, actor.y + 1 + crewRadii[1]);
+        if (actor !== directHit && Math.hypot(x - actor.x, y - nearestY, z - actor.z) > crewImpactRadius) return true;
+        crewHits++;
+      } else if (actor !== directHit) {
+        return true;
+      }
+      actor.destroyedAt = time;
+      return false;
+    });
+
+    const messages = [];
+    if (tank) messages.push('Osuma tankkiin');
+    if (directHit?.kind === 'drone') messages.push('Vihollisdrooni tuhoutui');
+    if (crewHits) {
+      lastCrewHit = time;
+      messages.push(assignment.crewReminder || (crewHits === 1 ? 'Sotilas kukistettu' : crewHits + ' sotilasta kukistettu'));
+    }
+    if (directHit || crewHits) hitUntil = time + .38;
+    showImpact(point, tank, messages.join(' · ') || 'Drooni tuhoutui');
+  }
+
   // Siirrä kamera irti osumapisteestä ja pysäytä ohjaus paluuviiveen ajaksi.
   // Ympäristöosumassa käytä alkuperäistä kamerapaikkaa, jos uusi kuvakulma jää esteen taakse.
   function showImpact(point, tank, reason = 'Drooni tuhoutui') {
@@ -853,8 +884,8 @@
       blast(tank, true);
     } else {
       explosion(impactX, impactY, impactZ, .55);
-      notice(reason + ' · Paluu tukikohtaan', respawnDelay);
     }
+    notice(reason + ' · Paluu tukikohtaan', respawnDelay);
   }
 
   function moveCamera(dt) {
@@ -908,22 +939,11 @@
     }
     const tankHit = firstTankImpact(origin, direction, Math.min(length, obstruction), .24);
     // Tankin tai muun vihollisen saa osumalla vain, jos este tai toinen yksikkö ei ole lähempänä.
-    if (tankHit && tankHit.distance < obstruction && tankHit.tank.destroyedAt === null) {
-      const { tank } = tankHit;
-      showImpact([tank.x, tank.y + 1.9, tank.z], tank);
-      return;
-    }
     const impact = Math.min(obstruction, tankHit ? tankHit.distance : Infinity);
     if (impact !== Infinity) {
-      const point = origin.map((value, axis) => value + direction[axis] * Math.max(0, impact - .12));
-      let reason;
-      if (struckHostile && (!tankHit || obstruction < tankHit.distance)) {
-        struckHostile.destroyedAt = time;
-        hostiles = hostiles.filter(actor => actor !== struckHostile);
-        hitUntil = time + .38;
-        reason = struckHostile.kind === 'drone' ? 'Vihollisdrooni tuhoutui' : 'Miehistön jäsen kukistettu';
-      }
-      showImpact(point, null, reason);
+      const point = origin.map((value, axis) => value + direction[axis] * impact);
+      const tank = tankHit && tankHit.distance < obstruction && tankHit.tank.destroyedAt === null ? tankHit.tank : null;
+      collideAt(point, tank, obstruction < (tankHit?.distance ?? Infinity) ? struckHostile : null);
       return;
     }
     camera.vx = (nextX - camera.x) / dt;

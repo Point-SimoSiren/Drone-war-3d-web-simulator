@@ -47,6 +47,7 @@ Miehistön tunnistaa ilmasta kypärän, repun ja kahdella kädellä kannetun kiv
 ## Taistelu ja tasapaino
 
 - **Pelaajan osuma.** FPV-drooni tekee iskun törmäämällä kohteeseen. Ensimmäinen osuma matkan varrella ratkaisee, osuuko drooni ympäristöön, hylkyyn vai toimivaan viholliseen.
+- **Sotilaan lähiosuma.** Pelaajan törmäyspisteestä enintään kolmen pelimetrin päässä olevat sotilaat kukistuvat kummassakin tehtävässä. Toisessa tehtävässä sotilaan kukistamisesta tulee muistutus tankkitavoitteesta. Vain pelaajan tuhoamat tankit kerryttävät viiden vaunun laskuria.
 - **Vihollisen laukaus.** Tulitus vaatii kantaman ja avoimen näkölinjan. Laukaus saa hajontaa ja lentää rajallisen matkan. Pelaaja voi väistää sitä, ja ensimmäinen tiellä oleva kiinteä pinta pysäyttää sen.
 - **Tulituksen rytmi.** Miehistö ampuu lyhyitä kolmen laukauksen sarjoja. Tankit ja vihollisdroonit ampuvat yksittäisiä laukauksia. Vihollisten tulenavausten välissä on yhteinen viive, joka vähentää kaikkien yksiköiden ampumista samaan aikaan.
 - **Vauriot.** Pelaajan rungossa on kolme kuntopistettä. Osuma vie yhden pisteen ja lyhyt osumasuoja estää peräkkäisiä laukauksia kuluttamasta runkoa samassa hetkessä. Ympäristötörmäys tuhoaa droonin heti.
