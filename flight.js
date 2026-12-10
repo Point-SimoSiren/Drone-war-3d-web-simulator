@@ -457,6 +457,53 @@
     return mesh;
   }
 
+  function reconStructure(site, ruined, colliders) {
+    const mesh = new Mesh(colliders);
+    const { x, y, z } = site;
+    const command = site.id === 'command';
+    const concrete = [.54, .49, .39];
+    const steel = [.28, .34, .30];
+    const glass = [.13, .22, .24];
+    const width = command ? 15 : 19;
+    const length = command ? 13 : 16;
+    mesh.box(x, y - .42, z, width + 1.4, 1.7, length + 1.4, ruined ? [.26, .23, .20] : concrete, .6);
+    if (ruined) {
+      const random = randomFrom(command ? 41 : 117);
+      for (let i = 0; i < 10; i++) {
+        const dx = (random() - .5) * width;
+        const dz = (random() - .5) * length;
+        mesh.rock(x + dx, Math.max(y + .36, groundHeight(x + dx, z + dz)), z + dz,
+          1.8 + random() * 2.4, .55 + random() * 2.7, 1.6 + random() * 2, [.32, .27, .23], random);
+      }
+      return mesh;
+    }
+
+    if (command) {
+      mesh.box(x, y + 3.35, z, width, 6, length, steel, .42);
+      mesh.box(x, y + 6.56, z, width + .5, .65, length + .5, concrete, .55);
+      mesh.box(x + 2, y + 7.38, z - 1.9, 6.2, 1.1, 4.1, steel, .21);
+      mesh.box(x, y + 1.66, z + 6.53, 2.5, 2.5, .22, concrete, .16);
+      for (const dx of [-5, -2.5, 0, 2.5, 5]) {
+        mesh.box(x + dx, y + 4.22, z + 6.53, 2.04, 1, .17, glass, .09);
+      }
+      mesh.cylinder(x + 2, y + 10.1, z - 1.9, .16, 4.5, steel, 'y', 8);
+      mesh.box(x + 2, y + 11.6, z - 1.9, 4.5, .16, .21, steel);
+      mesh.box(x + 2, y + 12.35, z - 1.9, .26, .24, .26, [.82, .37, .19]);
+    } else {
+      mesh.box(x, y + 2.48, z, width, 4.3, length, concrete, .42);
+      mesh.box(x, y + 5.08, z, width + .55, 1.2, length + .6, steel, .66, .84);
+      mesh.box(x, y + 2.09, z + 8.04, 8.2, 3.45, .2, [.25, .26, .23], .12);
+      for (const side of [-1, 1]) {
+        mesh.box(x + side * 4.55, y + 2.12, z + 8.14, .33, 3.31, .12, [.78, .54, .26]);
+        mesh.box(x + side * 7.5, y + 3.45, z + 8.08, 1.05, .32, .16, steel);
+      }
+      for (let i = 1; i < 7; i++) {
+        mesh.box(x, y + .44 + i * .45, z + 8.16, 8.05, .058, .07, steel);
+      }
+    }
+    return mesh;
+  }
+
   // Pelimallin kiinnityspisteet. Myös game.js käyttää näitä irtoavien osien ja suuliekin paikoitukseen.
   const tankModel = {
     trackX: 1.42, trackY: .61, trackHalfLength: 3.14,
@@ -1076,7 +1123,7 @@
   }
 
   class Renderer {
-    constructor(canvas, keepRouteClear = () => false) {
+    constructor(canvas, keepRouteClear = () => false, reconSites = []) {
       this.canvas = canvas;
       const gl = canvas.getContext('webgl', { alpha: false, antialias: true, depth: true });
       if (!gl) throw new Error('WebGL ei ole käytettävissä.');
@@ -1114,6 +1161,15 @@
         return { buffer, count: mesh.data.length / 9 };
       };
       for (const [name, mesh] of Object.entries(meshes)) this[name] = upload(mesh);
+      this.reconStructures = reconSites.map(site => {
+        const build = ruined => {
+          const colliders = [];
+          const model = upload(reconStructure(site, ruined, colliders));
+          for (const collider of colliders) this.colliders.push({ ...collider, site, ruined });
+          return model;
+        };
+        return { site, intact: build(false), ruins: build(true) };
+      });
       this.crewBodies = [0, 1, 2].map(variant => upload(crewBody(variant)));
       this.wreckHulls = [0, 1, 2, 3].map(mask => upload(tank(true, mask)));
       this.identity = modelMatrix(0, 0, 0, 0, 1, 1, 1, 0);
@@ -1122,7 +1178,7 @@
 
     // Palauta lähimmän staattisen pinnan etäisyys normalisoitua suuntaa pitkin.
     // Infinity merkitsee vapaata väliä. game.js vertaa tulosta yksiköiden osumaetäisyyksiin.
-    worldImpact(origin, direction, length) {
+    worldImpact(origin, direction, length, ignoreSite) {
       if (length <= 0) return Infinity;
       const end = origin.map((value, axis) => value + direction[axis] * length);
       const low = origin.map((value, axis) => Math.min(value, end[axis]));
@@ -1138,7 +1194,8 @@
       }
       // Vertaa rajauslaatikoita ennen kalliimpia kolmiotestejä.
       for (const collider of this.colliders) {
-        const { low: min, high: max, points } = collider;
+        const { low: min, high: max, points, site, ruined } = collider;
+        if (site && (site === ignoreSite || ruined !== (site.destroyedAt !== null))) continue;
         if (high[0] < min[0] || low[0] > max[0] || high[2] < min[2] || low[2] > max[2] ||
             high[1] < min[1] || low[1] > max[1]) continue;
         for (let i = 0; i < points.length; i += 3) {
@@ -1354,6 +1411,9 @@
       this.draw(this.bridgeRoad, this.identity, 5);
       this.draw(this.scenery, this.identity);
       this.draw(this.base, this.identity);
+      for (const { site, intact, ruins } of this.reconStructures) {
+        if (inView(site.x, site.y + 4, site.z, 17)) this.draw(site.destroyedAt === null ? intact : ruins, this.identity);
+      }
 
       // Varjot ja hiukkaset lukevat syvyyttä kirjoittamatta sitä. Muuten läpinäkyvä
       // varjo voisi peittää myöhemmin piirrettävän mallin tai hiukkasen.

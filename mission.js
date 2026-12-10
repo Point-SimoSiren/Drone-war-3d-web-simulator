@@ -79,5 +79,32 @@
     };
   }
 
-  window.MissionRules = { nearPath, positionGround, defendBase, clearArmor };
+  function reconAndStrike(sites) {
+    const scanSeconds = 1.15;
+    return {
+      located: new Set(), scanning: null, scanProgress: 0, launchAt: null, impactAt: null, outcome: null,
+      update(time, dt, target) {
+        if (this.launchAt !== null) {
+          if (time >= this.impactAt + 4.8) this.outcome = 'won';
+          return;
+        }
+        if (target !== this.scanning) {
+          this.scanning = target;
+          this.scanProgress = 0;
+        }
+        if (!target || !sites.includes(target) || this.located.has(target)) return;
+        this.scanProgress = Math.min(1, this.scanProgress + dt / scanSeconds);
+        if (this.scanProgress < 1) return;
+        this.located.add(target);
+        this.scanning = null;
+        this.scanProgress = 0;
+        if (this.located.size === sites.length) {
+          this.launchAt = time;
+          this.impactAt = time + 2.8;
+        }
+      }
+    };
+  }
+
+  window.MissionRules = { nearPath, positionGround, defendBase, clearArmor, reconAndStrike };
 })();

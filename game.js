@@ -5,19 +5,28 @@
 
   const { Renderer, TAU, clamp, dot, flightBounds, surfaceHeight, cameraAxes, tankModel } = window.Flight3D;
   const mission = window.FlightMission;
+  const missionSavePrefix = 'dronewar3d.abadan.mission.';
+  const savedMission = readSavedMission();
   let assignment = mission;
-  const { positionGround, nearPath } = window.MissionRules;
+  const { positionGround, nearPath, clearArmor, reconAndStrike } = window.MissionRules;
+  const { base, reconArea } = window.FlightLevel;
+  const reconSites = (reconArea?.sites ?? []).map(site => ({ ...site, y: surfaceHeight(site.x, site.z), destroyedAt: null }));
+  const depot = reconSites.find(site => site.id === 'depot');
+  const command = reconSites.find(site => site.id === 'command');
+  const searchArea = reconArea && { ...reconArea.search, y: surfaceHeight(reconArea.search.x, reconArea.search.z) };
   const stations = mission.ground.filter(order => order.station).map(order => order.station)
     .concat(mission.followUp?.reinforcements ?? []);
   const routes = mission.ground.filter(order => order.path).map(order => order.path);
   const keepRouteClear = (x, z, radius) => routes.some(path => nearPath(path, x, z, radius)) ||
-    stations.some(([sx, sz]) => Math.hypot(sx - x, sz - z) <= radius);
+    stations.some(([sx, sz]) => Math.hypot(sx - x, sz - z) <= radius) ||
+    reconSites.some(site => Math.hypot(site.x - x, site.z - z) <= radius + 14);
   // HUD on HTML-kerros 3D-näkymän päällä. Tunnisteet vastaavat index.html:ää.
   const byId = id => document.getElementById(id);
   const viewport = byId('viewport');
   const canvas = byId('scene');
   const start = byId('start');
   const startLabel = start.querySelector('span');
+  const restartCampaign = byId('restart-campaign');
   const overlayTitle = byId('overlay-title');
   const overlayDetail = byId('overlay-detail');
   const flightState = byId('flight-state').lastElementChild;
@@ -44,7 +53,6 @@
   const pad = (value, digits = 2) => String(value).padStart(digits, '0');
   const random = (low, high) => low + Math.random() * (high - low);
   // Etäisyydet ovat pelimetrejä ja ajastukset simulaation sekunteja.
-  const base = window.FlightLevel.base;
   const baseSafeRadius = 32;
   const arrivalDistance = 36;
   const respawnDelay = 2.7;
@@ -123,7 +131,34 @@
     actor.pitch = 0;
   }
 
-  // Uusi lento aloittaa tehtävän alusta. Droonin korvaaminen kesken tehtävän
+  function readSavedMission() {
+    try {
+      const storage = window.localStorage;
+      if (mission.recon && storage.getItem(missionSavePrefix + '3') === '3') return 3;
+      if (mission.followUp && storage.getItem(missionSavePrefix + '2') === '2') return 2;
+    } catch {
+      return 1;
+    }
+    return 1;
+  }
+
+  function nextMissionNumber() {
+    if (assignment === mission && objective.outcome === 'won' && mission.followUp) return 2;
+    if (assignment === mission.followUp && objective.outcome === 'withdrawal' && mission.recon) return 3;
+    return 0;
+  }
+
+  function saveMission(number) {
+    if (number < 2) return;
+    try {
+      // Tehtäväkohtaiset merkinnät säilyttävät etenemisen myös eri välilehdillä.
+      window.localStorage.setItem(missionSavePrefix + number, String(number));
+    } catch {
+      // Estetty tai täynnä oleva tallennustila ei estä pelaamista.
+    }
+  }
+
+  // Uusi lento aloittaa operaation alusta. Droonin korvaaminen kesken tehtävän
   // käyttää spawnDronea ja säilyttää kentän, vihollistappiot sekä lentoajan.
   function resetFlight() {
     lastCrewHit = -Infinity;
@@ -135,6 +170,7 @@
     hitUntil = 0;
     eventUntil = 0;
     playerHits = 0;
+    for (const site of reconSites) site.destroyedAt = null;
     setText(byId('location'), mission.location);
     setText(byId('operation'), '- ' + mission.operation);
     allies = [];
@@ -172,10 +208,22 @@
     for (const station of assignment.reinforcements.slice(0, missing)) {
       tanks.push(createTank({ kind: 'tank', station, yaw: Math.atan2(base.x - station[0], station[1] - base.z) }, tanks.length));
     }
-    objective = window.MissionRules.clearArmor(tanks, playerHits, assignment.quota);
+    objective = clearArmor(tanks, playerHits, assignment.quota);
     objective.update(playerHits);
     allies = [];
     nextAlly = Infinity;
+    spawnDrone();
+    eventLabel.hidden = true;
+    updateCount();
+    setPhase('ready');
+    updateHud();
+  }
+
+  function prepareRecon() {
+    assignment = mission.recon;
+    objective = reconAndStrike(reconSites);
+    setText(byId('operation'), '– Tehtävä 3 · ' + assignment.title);
+    allies = [];
     spawnDrone();
     eventLabel.hidden = true;
     updateCount();
@@ -203,29 +251,37 @@
     phase = next;
     viewport.dataset.state = next;
     const resultLabel = { lost: 'MENETETTY', won: 'SUORITETTU', withdrawal: 'KESKEYTETTY' };
-    setText(flightState, { ready: 'VALMIINA', playing: 'LENNOSSA', paused: 'TAUOLLA', finished: resultLabel[objective?.outcome], error: 'EI YHTEYTTÄ' }[next]);
+    setText(flightState, { ready: 'VALMIINA', resume: 'VALMIINA', playing: 'LENNOSSA', paused: 'TAUOLLA', finished: resultLabel[objective?.outcome], error: 'EI YHTEYTTÄ' }[next]);
     overlayTitle.hidden = next === 'playing';
     const withdrawal = next === 'finished' && objective.outcome === 'withdrawal';
-    byId('briefing-objective').hidden = next !== 'ready' && !withdrawal;
+    const operationComplete = next === 'finished' && assignment === mission.recon;
+    byId('briefing-objective').hidden = next !== 'ready' && !withdrawal && !operationComplete;
     overlayDetail.hidden = next === 'playing';
     start.hidden = next === 'error';
+    restartCampaign.hidden = next !== 'resume';
+    const advances = next === 'finished' && nextMissionNumber() > 0;
     for (const marker of allyMarkers) marker.hidden = true;
-    if (next === 'paused') {
+    if (next === 'resume') {
+      const savedAssignment = savedMission === 2 ? mission.followUp : mission.recon;
+      setText(overlayTitle, 'Jatka operaatiota');
+      setText(overlayDetail, savedAssignment.title);
+      setText(startLabel, 'Jatka tehtävästä ' + savedMission);
+    } else if (next === 'paused') {
       setText(overlayTitle, 'Lento tauolla');
       setText(overlayDetail, 'Jatka samasta kohdasta.');
       setText(startLabel, 'Jatka lentoa');
-    } else if (withdrawal) {
-      setText(overlayTitle, assignment.interrupted);
-      const reminder = lastCrewHit === time ? ' ' + assignment.crewReminder : '';
+    } else if (withdrawal || operationComplete) {
+      setText(overlayTitle, withdrawal ? assignment.interrupted : assignment.victory);
+      const reminder = withdrawal && lastCrewHit === time ? ' ' + assignment.crewReminder : '';
       setText(overlayDetail, assignment.dispatch + reminder);
       setText(byId('briefing-objective'), assignment.closing);
-      setText(startLabel, 'Aloita peli alusta');
+      setText(startLabel, advances ? 'Seuraava tehtävänanto' : 'Aloita peli alusta');
       eventLabel.hidden = true;
     } else if (next === 'finished') {
       const won = objective.outcome === 'won';
       setText(overlayTitle, won ? mission.victory : mission.defeat);
       setText(overlayDetail, (won ? mission.victoryDetail : mission.defeatDetail) + ' Omat tankkiosumat ' + playerHits + '.');
-      setText(startLabel, won && mission.followUp ? 'Seuraava tehtävänanto' : 'Palaa tehtävänantoon');
+      setText(startLabel, advances ? 'Seuraava tehtävänanto' : 'Palaa tehtävänantoon');
       eventLabel.hidden = true;
     } else if (next === 'ready') {
       setText(overlayTitle, assignment.title);
@@ -271,8 +327,17 @@
   }
 
   function startFlight() {
-    if (phase === 'finished') {
-      if (objective.outcome === 'won' && mission.followUp) prepareFollowUp();
+    if (phase === 'resume' || phase === 'finished') {
+      const fromSave = phase === 'resume';
+      const number = fromSave ? savedMission : nextMissionNumber();
+      if (fromSave) {
+        // Tallennus sisältää vain tehtävän numeron. Aloita vastaavasta reservistä.
+        const cleared = number === 3 ? mission.followUp.quota : 0;
+        tanks = tanks.filter(tank => !tank.order.path).slice(cleared);
+        hostiles = hostiles.filter(actor => !actor.order?.path);
+      }
+      if (number === 2) prepareFollowUp();
+      else if (number === 3) prepareRecon();
       else resetFlight();
       return;
     }
@@ -288,7 +353,16 @@
   }
 
   function updateCount() {
-    const clearing = assignment !== mission;
+    if (assignment === mission.recon) {
+      setText(byId('status-label'), 'Tunnistettu');
+      setText(byId('base-strength'), objective.located.size + ' / ' + reconSites.length);
+      setText(byId('remaining-label'), 'Vaihe');
+      const impact = depot.destroyedAt !== null;
+      setText(byId('remaining'), impact ? 'Osuma' : objective.launchAt === null ? 'Etsintä' : 'Ohjus matkalla');
+      setText(byId('waypoint-label'), objective.launchAt === null ? 'ETSINTÄALUE' : 'ISKUKOHDE');
+      return;
+    }
+    const clearing = assignment === mission.followUp;
     setText(byId('status-label'), clearing ? 'Omat tankkituhoamiset' : 'Tukikohta');
     setText(byId('remaining-label'), clearing ? 'Tankkeja' : 'Hyökkääjiä');
     setText(byId('waypoint-label'), clearing ? 'TANKKI' : 'HYÖKKÄÄJÄ');
@@ -311,6 +385,11 @@
       distance = current;
     }
     return nearest;
+  }
+
+  function waypointTarget() {
+    if (assignment !== mission.recon) return nearestAttacker();
+    return objective.launchAt === null ? searchArea : depot;
   }
 
   // Tutka näyttää vaakasuoran etäisyyden pelaajaan ja kääntyy katsesuunnan mukana.
@@ -393,10 +472,15 @@
       }
     };
     for (const tank of tanks) {
-      if (tank.destroyedAt === null) mark(tank, assignment !== mission || tank.order.path ? '#f4c38e' : '#93968a', 'square');
+      if (tank.destroyedAt === null) mark(tank, assignment === mission.followUp || tank.order.path ? '#f4c38e' : '#93968a', 'square');
     }
-    const nearest = nearestAttacker();
-    if (nearest && distanceToUnit(nearest) > range) mark(nearest, '#f4c38e', 'arrow');
+    const target = waypointTarget();
+    if (assignment === mission.recon) {
+      mark(target, '#a3e6ee', distanceToUnit(target) > range ? 'arrow' : 'circle');
+      for (const site of objective.located) mark(site, '#a3e6ee', 'square');
+    } else if (target && distanceToUnit(target) > range) {
+      mark(target, '#f4c38e', 'arrow');
+    }
     for (const actor of hostiles) mark(actor, actor.order && !actor.order.path ? '#93968a' : '#ff8975', actor.kind === 'drone' ? 'diamond' : 'dot');
     for (const ally of allies) mark(ally, '#d6f69c', 'circle');
     radar.fillStyle = '#eef2c8';
@@ -476,15 +560,17 @@
   // Tähtäimen lukitus tarkistaa näkölinjan. Reittimerkki antaa suunnan tavoitealueelle
   // myös silloin, kun itse tankkia ei näe maaston takaa.
   function updateMarkers() {
-    const origin = [camera.x, camera.y, camera.z];
-    const aim = cameraAxes(camera).forward;
-    reticle.classList.toggle('locked', aimedTank(origin, aim, 170) !== null);
-    reticle.classList.toggle('hit', time < hitUntil);
+    const recon = assignment === mission.recon;
+    const scanning = recon && objective.scanning !== null;
+    reticle.hidden = recon && objective.launchAt !== null;
+    reticle.classList.toggle('locked', recon ? scanning : aimedTank([camera.x, camera.y, camera.z], cameraAxes(camera).forward, 170) !== null);
+    reticle.classList.toggle('hit', !recon && time < hitUntil);
     viewport.classList.toggle('taking-fire', time + hitRecovery - .24 < damageUntil);
-    setText(targetLock, time < hitUntil ? 'OSUMA' : 'KOHDE');
-    const nearest = nearestAttacker();
+    setText(targetLock, scanning ? 'TUNNISTUS ' + Math.floor(objective.scanProgress * 100) + ' %' : time < hitUntil ? 'OSUMA' : 'KOHDE');
+    const nearest = waypointTarget();
     const distance = nearest && distanceToUnit(nearest);
-    const showWaypoint = respawnAt === Infinity && distance > 8 && phase === 'playing';
+    const showWaypoint = respawnAt === Infinity && phase === 'playing' &&
+      (recon ? objective.launchAt === null && distance > 33 : distance > 8);
     const zonePoint = showWaypoint && renderer.project([nearest.x, nearest.y + 6, nearest.z], camera);
     placeMarker(waypoint, zonePoint);
     if (zonePoint) setText(waypointDistance, Math.round(distance) + ' m');
@@ -733,13 +819,86 @@
     }
   }
 
+  function reconTarget() {
+    if (respawnAt !== Infinity) return null;
+    const origin = [camera.x, camera.y, camera.z];
+    const forward = cameraAxes(camera).forward;
+    let bestAlignment = .985;
+    let target = null;
+    for (const site of reconSites) {
+      if (objective.located.has(site)) continue;
+      const offset = [site.x - camera.x, site.y + 3.5 - camera.y, site.z - camera.z];
+      const distance = Math.hypot(...offset);
+      if (distance < 1 || distance > 105) continue;
+      const direction = offset.map(value => value / distance);
+      const alignment = dot(direction, forward);
+      if (alignment <= bestAlignment || renderer.worldImpact(origin, direction, distance, site) !== Infinity) continue;
+      bestAlignment = alignment;
+      target = site;
+    }
+    return target;
+  }
+
+  function startStrikeView() {
+    const { x, y, z } = reconArea.view;
+    const dx = (command.x + depot.x) / 2 - x;
+    const dz = (command.z + depot.z) / 2 - z;
+    const dy = (command.y + depot.y) / 2 + 11 - y;
+    camera = { x, y, z, yaw: Math.atan2(dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)), vx: 0, vy: 0, vz: 0 };
+    shots = [];
+    damageUntil = 0;
+    clearInput();
+    notice('Kohteet tunnistettu · Omien joukkojen ohjus matkalla', 2.8);
+  }
+
+  function destroyReconSite(site, scale) {
+    site.destroyedAt = time;
+    explosion(site.x, site.y + 3, site.z, scale);
+    const flash = reducedMotion.matches ? .4 : .82;
+    particle(site.x, site.y + 5, site.z, 0, 7, 0, [1, .77, .39], 8 * scale, .67, 1, 1.65, flash);
+    for (let i = 0; i < 14; i++) {
+      const angle = random(0, TAU);
+      const speed = random(.7, 4.2);
+      particle(site.x + 5 * Math.sin(angle), site.y + 2, site.z + 5 * Math.cos(angle),
+        Math.sin(angle) * speed, random(3, 10), Math.cos(angle) * speed,
+        [.30, .27, .23], random(8, 15), random(3.9, 6), 0, 1.7, .82);
+    }
+  }
+
+  function updateRecon(dt) {
+    const target = objective.launchAt === null ? reconTarget() : null;
+    const located = objective.located.size;
+    objective.update(time, dt, target);
+    if (objective.located.size > located) {
+      if (objective.launchAt !== null) startStrikeView();
+      else notice(target.name + ' tunnistettu · Etsi toinen rakennus', 3.4);
+    }
+    if (objective.launchAt === null) return;
+    if (time < objective.impactAt) {
+      // Ohjus on ennalta animoitu tehoste. Se katoaa varaston mallin kohdalla.
+      const remaining = (objective.impactAt - time) / (objective.impactAt - objective.launchAt);
+      const x = depot.x + 55 * remaining;
+      const y = depot.y + 4 + 86 * remaining;
+      const z = depot.z + 35 * remaining;
+      particle(x, y, z, 0, 0, 0, [1, .82, .42], 2.8, .14, 1, .18, .95);
+      particle(x + 1, y + 1.6, z + .6, 0, 1.8, 0, [.69, .66, .56], 2.2, 1.25, 0, 2.3, .64);
+    } else if (depot.destroyedAt === null) {
+      destroyReconSite(depot, 4.1);
+      notice('Osuma ammusvarastoon', 1.3);
+    }
+    if (time >= objective.impactAt + .62 && command.destroyedAt === null) {
+      destroyReconSite(command, 3.2);
+      notice('Ketjuräjähdys · Komentokeskus ja ammusvarasto tuhottu', 4.2);
+    }
+  }
+
   // Suosi näkyvää hyökkääjää ja jätä pelaajan tähtäämä tankki vapaaksi.
   // Pieni satunnaisosa estää liittolaista valitsemasta aina samaa tasatilanteessa.
   function sendAllies(origin, forward, playerTarget) {
     const candidates = [];
     // Säilytä riittävästi vapaita tankkeja henkilökohtaista tavoitetta varten.
     let available = tanks.filter(tank => tank.destroyedAt === null && !allies.some(ally => ally.target === tank)).length;
-    if (assignment !== mission) available -= assignment.quota - objective.personalKills;
+    if (assignment === mission.followUp) available -= assignment.quota - objective.personalKills;
     for (const tank of tanks) {
       if (tank === playerTarget || tank.destroyedAt !== null || allies.some(ally => ally.target === tank)) continue;
       const offset = [tank.x - camera.x, tank.y + 2 - camera.y, tank.z - camera.z];
@@ -842,7 +1001,7 @@
   }
 
   function look(dx, dy) {
-    if (respawnAt !== Infinity) return;
+    if (respawnAt !== Infinity || (assignment === mission.recon && objective.launchAt !== null)) return;
     camera.yaw = (camera.yaw + dx + TAU) % TAU;
     camera.pitch = clamp(camera.pitch - dy, -1.22, 1.22);
   }
@@ -850,6 +1009,10 @@
   // Vain pelaajan törmäys aiheuttaa lähiosuman. Mittaa etäisyys osumapisteestä
   // sotilaan jalkojen ja pään väliseen janaan, jotta myös korkeusero vaikuttaa.
   function collideAt(point, tank = null, directHit = null) {
+    if (assignment === mission.recon) {
+      showImpact(point, null);
+      return;
+    }
     const [x, y, z] = point;
     let crewHits = 0;
     hostiles = hostiles.filter(actor => {
@@ -903,6 +1066,8 @@
     updateAudio();
     if (tank) {
       blast(tank, true);
+    } else if (assignment === mission.recon) {
+      particle(...point, 0, 2, 0, [.62, .60, .51], 1.2, .75, 0, 1.6, .75);
     } else {
       explosion(impactX, impactY, impactZ, .55);
     }
@@ -975,19 +1140,10 @@
     camera.z = nextZ;
   }
 
-  // Päivitä ensin partioiden paikat ja pelaajan liike, sitten laukaukset.
-  // Uudet laukaukset syntyvät vasta lopuksi, joten ne liikkuvat seuraavasta askeleesta alkaen.
-  function update(dt) {
-    time += dt;
-    for (const tank of tanks) {
-      if (tank.destroyedAt === null) positionGround(tank, time, surfaceHeight);
-      else moveWreckParts(tank);
-      tankEffects(tank);
-    }
-    for (const actor of hostiles) positionHostile(actor);
+  function updateFlight(dt) {
     const player = { x: camera.x, y: camera.y, z: camera.z, yaw: 0 };
     moveCamera(dt);
-    moveAllies(dt);
+    if (assignment !== mission.recon) moveAllies(dt);
     moveShots(dt, player);
     const exposed = playerExposed();
     if (exposed) {
@@ -1000,6 +1156,22 @@
       if (exposed) engage(tank, 'tank', dt);
       else turnTankTurret(tank, tank.yaw, 0, dt);
     }
+  }
+
+  // Uudet laukaukset syntyvät liikkeen päivityksen jälkeen ja liikkuvat seuraavalla askeleella.
+  function update(dt) {
+    time += dt;
+    for (const tank of tanks) {
+      if (tank.destroyedAt === null) positionGround(tank, time, surfaceHeight);
+      else moveWreckParts(tank);
+      tankEffects(tank);
+    }
+    for (const actor of hostiles) positionHostile(actor);
+    const recon = assignment === mission.recon;
+    if (!recon || objective.launchAt === null) updateFlight(dt);
+    const previousStrength = objective.strength;
+    if (recon) updateRecon(dt);
+    else objective.update(playerHits);
     particles = particles.filter(item => {
       item.age += dt;
       if (item.age >= item.life) return false;
@@ -1010,11 +1182,13 @@
       return true;
     });
     if (time >= eventUntil) eventLabel.hidden = true;
-    const previousStrength = objective.strength;
-    objective.update(playerHits);
     updateCount();
-    if (objective.outcome) setPhase('finished');
-    else if (objective.strength < previousStrength) notice('Portti murrettu · Tukikohta ' + objective.strength + ' / ' + mission.strength);
+    if (objective.outcome) {
+      saveMission(nextMissionNumber());
+      setPhase('finished');
+    } else if (objective.strength < previousStrength) {
+      notice('Portti murrettu · Tukikohta ' + objective.strength + ' / ' + mission.strength);
+    }
     // Raskaammat HUD-päivitykset ja tutka noin 19 kertaa sekunnissa.
     // Maailmaan sidotut HTML-merkinnät päivittyvät renderöinnin tahdissa.
     if (time >= nextHud) {
@@ -1120,6 +1294,7 @@
 
   function attachControls() {
     start.addEventListener('click', startFlight);
+    restartCampaign.addEventListener('click', resetFlight);
     byId('sound').addEventListener('click', toggleSound);
     byId('reset').addEventListener('click', resetFlight);
     byId('touch-pause').addEventListener('click', pause);
@@ -1218,8 +1393,9 @@
   }
 
   try {
-    renderer = new Renderer(canvas, keepRouteClear);
+    renderer = new Renderer(canvas, keepRouteClear, reconSites);
     resetFlight();
+    if (savedMission > 1) setPhase('resume');
     attachControls();
     let phaseBeforeLoss;
     canvas.addEventListener('webglcontextlost', event => {
@@ -1233,7 +1409,7 @@
     // uudelleen säilyttäen pelitila ja anna käyttäjän jatkaa tauolta.
     canvas.addEventListener('webglcontextrestored', () => {
       try {
-        renderer = new Renderer(canvas, keepRouteClear);
+        renderer = new Renderer(canvas, keepRouteClear, reconSites);
         setPhase(phaseBeforeLoss === 'playing' ? 'paused' : phaseBeforeLoss);
       } catch (error) {
         renderError(error);

@@ -65,7 +65,16 @@
       reinforcements: [[-90, -34], [77, -39], [-118, -15], [112, -5], [56, -27]],
       interrupted: 'Tehtävä keskeytetty',
       dispatch: 'Esikunta droonitiimille. Vihollinen on aloittanut vetäytymisen. Loppujen vihollisjoukkojen eliminointitehtävä on keskeytetty.',
-      closing: 'Peliin seuraa jatkoa pian. Tarkkaile tilannetta ajoittain uusia komennuksia varten ;)'
+      closing: 'Pysy valmiudessa. Esikunta valmistelee tiedustelulentoa kauimmaiseen laaksoon.'
+    },
+    recon: {
+      title: 'Tiedustelu vuorten takana',
+      briefing: 'Esikunta droonitiimille. Vuoristosolan takana, aiempia kohteita kauempana, on vihollisen komentokeskus ja ammusvarasto. Lennätte tällä kertaa aseettomalla tiedusteludroonilla.',
+      objectiveText: 'Seuraa tutkaa kauimmaiseen laaksoon. Lähesty rakennuksia ja pidä kumpikin vuorollaan tähtäimen keskellä, kunnes tunnistus valmistuu. Omat joukot hoitavat iskun.',
+      startLabel: 'Aloita tiedustelulento',
+      victory: 'Abadanin operaatio päättynyt',
+      dispatch: 'Esikunta droonitiimille. Osuma ammusvarastoon vahvistettu. Ketjuräjähdys tuhosi myös komentokeskuksen. Kaikki tehtävät Abadanissa on suoritettu.',
+      closing: 'Hyvää työtä kaverit! Pelin jatkokehitys on työn alla. Palatkaa ajoittain takaisin uusia komennuksia varten.'
     },
     ground, strength, maxAllies: 1,
     createObjective: units => window.MissionRules.defendBase(units, strength,

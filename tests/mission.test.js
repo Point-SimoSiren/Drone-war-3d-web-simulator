@@ -31,6 +31,31 @@ test('Vetäytyminen alkaa vasta jatkotehtävän viidennestä omasta tankkituhoam
   }
 });
 
+test('Tiedustelu vaatii yhtäjaksoisen havainnon kummastakin rakennuksesta', () => {
+  const [command, depot] = window.FlightLevel.reconArea.sites;
+  const objective = window.MissionRules.reconAndStrike([command, depot]);
+  objective.update(.7, .7, command);
+  assert.ok(objective.scanProgress > 0);
+  objective.update(.8, .1, null);
+  assert.equal(objective.scanProgress, 0);
+  objective.update(1.5, .7, command);
+  objective.update(2.2, .7, depot);
+  assert.equal(objective.located.size, 0);
+  objective.update(2.8, .6, depot);
+  assert.ok(objective.located.has(depot));
+  assert.equal(objective.launchAt, null);
+  objective.update(4, 1.2, depot);
+  assert.equal(objective.located.size, 1);
+  objective.update(5.2, 1.2, command);
+  assert.equal(objective.located.size, 2);
+  assert.equal(objective.launchAt, 5.2);
+  assert.equal(objective.impactAt, 8);
+  objective.update(12.7, .1, null);
+  assert.equal(objective.outcome, null);
+  objective.update(12.9, .2, null);
+  assert.equal(objective.outcome, 'won');
+});
+
 test('Maayksikkö odottaa lähtöään, kulkee mutkan ja pysähtyy reitin päähän', () => {
   const unit = { order: { start: 5, speed: 2, path: [[0, 0], [4, 0], [4, 6]] } };
   const height = (x, z) => x + z;

@@ -8,6 +8,14 @@
   const roadHalfWidth = 5.4;
   const bridge = { x: 0, z: -112.5, halfWidth: 6.4, halfLength: 31.5, deck: 2.6 };
   const northRoad = { bendStart: -147, bendEnd: -222, passX: 72, end: -348 };
+  const reconArea = {
+    search: { x: 83, z: -480 },
+    view: { x: 113, y: 37, z: -427 },
+    sites: [
+      { id: 'command', name: 'Komentokeskus', x: 98, z: -519 },
+      { id: 'depot', name: 'Ammusvarasto', x: 127, z: -535 }
+    ]
+  };
   // Kukkulan tiedot ovat [keskipiste X, keskipiste Z, säde X, säde Z, korkeuskerroin].
   // Vierekkäisten kukkuloiden muodot summautuvat vuorijonoiksi ja niitä erottaviksi soliksi.
   const hills = [
@@ -23,6 +31,6 @@
     [-310, 49, 128, 113, 70], [323, 65, 123, 131, 81]
   ];
 
-  window.FlightLevel = { flightBounds, waterLevel: WATER_LEVEL, roadOffset, roadHalfWidth, bridge, northRoad, hills,
+  window.FlightLevel = { flightBounds, waterLevel: WATER_LEVEL, roadOffset, roadHalfWidth, bridge, northRoad, hills, reconArea,
     base: { x: 0, z: 77 }, hangar: { x: -15, z: 57 }, tower: { x: 15.7, z: 53.6 } };
 })();

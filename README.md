@@ -7,6 +7,8 @@ Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kuvitteellisessa A
 1. Avaa [index.html](index.html) WebGL:ää tukevassa selaimessa.
 2. Lue tehtävänanto ja valitse **Aloita puolustus**. Voit kytkeä peliäänet päälle työkalupalkista.
 
+Selain muistaa viimeisimmän avatun tehtävän. Kun lataat sivun uudelleen, voit valita **Jatka tehtävästä 2** tai **Jatka tehtävästä 3** ja aloittaa kyseisen tehtävän alusta. **Aloita peli alusta** käynnistää ensimmäisen tehtävän uudelleen ja säilyttää aiemmin avatun tehtävän valittavana.
+
 Peli toimii staattisena sivuna. Maasto, 3D-mallit, efektit ja äänet muodostetaan selaimessa, joten käynnistys ei vaadi käännösvaihetta, npm-asennusta tai ulkoisia aineistoja.
 
 Jos haluat ajaa pelin paikallisen HTTP-palvelimen kautta, suorita projektikansiossa seuraava komento. Se edellyttää Python 3:a.
@@ -25,7 +27,7 @@ Avaa pelisivu selaimessa. [Peli osoitteessa 127.0.0.1:8000](http://127.0.0.1:800
 | Katso | Liikuta hiirtä tai käytä nuolinäppäimiä | Pyyhkäise lentonäkymän oikealla puolella |
 | Nouse ja laskeudu | `Välilyönti` ja `Shift` | `↑` ja `↓` |
 | Tauko | `Esc` tai `P` | Taukopainike |
-| Aloita tehtävä alusta | **Uusi lento** työkalupalkissa | **Uusi lento** työkalupalkissa |
+| Aloita peli alusta | **Uusi lento** työkalupalkissa | **Uusi lento** työkalupalkissa |
 
 Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä hiiren vasen painike pohjassa tai käytä nuolinäppäimiä. Voit jatkaa keskeytettyä lentoa valitsemalla **Jatka lentoa**.
 
@@ -37,6 +39,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 - **Puolusta porttia.** Torju oranssit tankit ja punertavat maajoukot. Jokainen portin läpäisevä yksikkö kuluttaa yhden pisteen tukikohdan kolmesta pisteestä. Jo sisään päässyt yksikkökin on vielä torjuttava. Saat avuksi yhden liittolaisdroonin kerrallaan. Se antaa sinulle aikaa iskeä, kun tähtäät samaan lähitankkiin.
 
 - **Jatka toiseen tehtävään.** Puolustuksen onnistuttua avaa **Seuraava tehtävänanto**. Saat komennuksen tuhota Abadanin alueelle jääneet tankit. Tehtävä alkaa uudella droonilla tukikohdasta, ja aiemmat hylyt ovat yhä maastossa.
+- **Paikanna komentokeskus ja ammusvarasto.** Viidennen oman tankkituhoamisen jälkeen avaa jälleen **Seuraava tehtävänanto**. Lennä aseettomalla tiedusteludroonilla tutkan osoittamaan laaksoon ja pidä kumpikin rakennus hetken tähtäimen keskellä. Omien joukkojen ohjus osuu ammusvarastoon, ja ketjuräjähdyksen jälkeen saat esikunnan loppuviestin.
 
 ## Tiedostot ja vastuut
 

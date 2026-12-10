@@ -97,7 +97,7 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 .reticle i:nth-child(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
 .reticle b { left: 50%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); background: linear-gradient(currentColor, currentColor) center / 20px 1px, linear-gradient(currentColor, currentColor) center / 1px 20px; background-repeat: no-repeat; }
 .reticle b::after { content: ''; position: absolute; width: 4px; height: 4px; left: 8px; top: 8px; background: currentColor; border-radius: 50%; }
-.reticle small { display: none; position: absolute; top: calc(100% + 6px); width: 100%; text-align: center; font-size: 9px; letter-spacing: .11em; }
+.reticle small { display: none; position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 9px; letter-spacing: .11em; }
 .reticle.locked { color: #fdea9a; }
 .reticle.hit { color: #fff3ac; transform: translate(-50%, -50%) scale(1.09); }
 .reticle:is(.locked, .hit) small { display: block; }
@@ -119,14 +119,14 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 .radar canvas { width: 112px; height: 112px; }
 .radar span { font-size: 9px; letter-spacing: .15em; }
 
-/* game.js asettaa data-state-arvon, joka vaihtaa aloitus-, tauko-, tulos- ja virhenäkymän. */
+/* game.js vaihtaa näkymää data-state-arvolla. */
 .start-panel { position: absolute; bottom: clamp(75px, 13%, 108px); left: 50%; width: max-content; max-width: 90%; transform: translateX(-50%); text-align: center; }
 .viewport[data-state='playing'] .start-panel { display: none; }
 .briefing-label { display: none; }
-.viewport[data-state='ready'] { touch-action: pan-y; }
+.viewport:is([data-state='ready'], [data-state='resume']) { touch-action: pan-y; }
 .viewport[data-state='finished'] { touch-action: pan-y; }
 .viewport[data-state='finished'] .start-panel { max-height: 94%; overflow-y: auto; touch-action: pan-y; }
-.viewport[data-state='ready'] .start-panel {
+.viewport:is([data-state='ready'], [data-state='resume']) .start-panel {
   bottom: 50%; transform: translate(-50%, 50%); width: min(460px, 94%); max-height: 94%; overflow: auto;
   padding: clamp(14px, 2.4vw, 28px); background: #152019f5; border: 1px solid #83917c; border-radius: 7px;
   text-align: left; box-shadow: 0 12px 45px #0e150d80; touch-action: pan-y;
@@ -136,8 +136,10 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 .start-panel h3 { margin: 0 0 7px; font-size: 23px; line-height: 1.15; }
 .start-panel p { margin: 0 0 17px; font-size: 13px; max-width: 35ch; color: #c2cbb8; }
 .start-panel p:last-of-type { margin-inline: auto; }
-.viewport[data-state='ready'] .start-panel p { max-width: none; margin: 10px 0 14px; line-height: 1.45; color: var(--hud); }
+.viewport:is([data-state='ready'], [data-state='resume']) .start-panel p { max-width: none; margin: 10px 0 14px; line-height: 1.45; color: var(--hud); }
 .viewport[data-state='ready'] #briefing-objective { border-left: 2px solid var(--lime); padding-left: 10px; }
+.briefing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.viewport:is([data-state='ready'], [data-state='resume']) .briefing-actions { justify-content: flex-start; }
 .start-button { display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 48px; padding: 0 20px; border: 1px solid #eefcc8; border-radius: 5px; font-weight: 750; color: #1c2716; background: var(--lime); box-shadow: 0 5px 18px #131c13a3; }
 .start-button i { width: 0; height: 0; border-left: 9px solid currentColor; border-block: 5px solid transparent; }
 .start-button:hover { background: #e3fab6; }
