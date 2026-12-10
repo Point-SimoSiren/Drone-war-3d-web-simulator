@@ -4,17 +4,15 @@ Tämä dokumentti kuvaa nykyisen pelin tavoitteen, säännöt ja kentän rakente
 
 ## Pelin idea
 
-**Abadan, Iran - Halukkaiden koalition operaatio** on kuvitteellinen yhden pelaajan FPV-kenttä. Pelaaja lentää matalalla maaston suojassa, paikantaa liikkuvia tankkeja ja käyttää droonia törmäysiskuihin. Joki, silta ja vuorijono luovat reittivalintoja, kun taas vihollistulitus tekee avoimen alueen ylittämisestä riskin.
-
-Pelin tuntuma perustuu kolmeen toistuvaan päätökseen. Pelaaja valitsee lähestymissuunnan, säätää korkeutta esteiden ja tulituksen mukaan ja päättää, milloin suuntaa suoraan kohti kohdetta.
+**Abadan, Iran - Halukkaiden koalition operaatio** alkaa droonitiimin saavuttua tukikohtaan. Pelaajan avatessa lentoyhteyden ensimmäiset vihollisen maajoukot ovat jo lähestymässä. Vartiotornin ilmoitus kertoo suunnan, mutta tutkaa on seurattava myös ensimmäisen hyökkäyksen jälkeen.
 
 ## Pelikierros ja tavoite
 
-1. **Lähtö tukikohdasta.** Pelaaja aloittaa ehjällä droonilla ja näkee ilmansuunnan, lentoajan, nopeuden, korkeuden, rungon kunnon ja jäljellä olevien tankkien määrän.
-2. **Kohteen haku.** Tutkasta näkee lähialueen yksiköt. Kaukainen suuntanuoli ja näkökenttään osuva kohdealuemerkki auttavat löytämään seuraavan tankin.
-3. **Lähestyminen.** Pelaaja voi nousta esteen yli, lentää solan kautta tai käyttää maastoa ja rakennuksia tulisuojana.
-4. **Törmäys ja uusi drooni.** Onnistunut törmäys tuhoaa kohteen ja pelaajan droonin. Törmäys ympäristöön tai viimeinen runko-osuma johtaa samanlaiseen paluuseen tukikohtaan. Tuhotut viholliset pysyvät poissa paluun jälkeen.
-5. **Tehtävän päätös.** Tehtävä päättyy, kun kaikki 36 tankkia on tuhottu. Viimeisen tankin räjähdys jää hetkeksi näkyviin ennen tulosruutua, joka kertoo pelaajan omat tankkiosumat.
+1. **Tehtävänanto.** Pelaaja lukee vartiotornin tilannekuvan ja puolustustavoitteen. Simulaatio alkaa vasta pelaajan painaessa aloituspainiketta.
+2. **Lähtö tukikohdasta.** Tukikohdalla on kolme kestopistettä. Hyökkääjälaskuri näyttää kaikki tehtävän 16 hyökkääjää, myös myöhemmin liikkeelle lähtevät.
+3. **Puolustus.** Tankit ja sotilaat lähestyvät porttia porrastetusti. Osa vaunuista ylittää joen sillalla. Kauemmas ryhmittyneet reservit jäävät asemiinsa ja näkyvät tutkassa harmaina.
+4. **Törmäys ja uusi drooni.** Pelaajan ja liittolaisen torjumat hyökkääjät vähentävät samaa laskuria. Korvaava pelaajadrooni lähtee tukikohdasta. Hyökkäys jatkuu paluuviiveen aikana.
+5. **Ratkaisu.** Portin läpäissyt yksikkö vie yhden kestopisteen ja jää pihaan. Kolmas eri tunkeutuja ratkaisee tehtävän tappioksi. Kun viimeinen hyökkääjä on torjuttu ja pisteitä on jäljellä, vartiotorni ilmoittaa tukikohdan olevan jälleen hallinnassa.
 
 **Tauko** pysäyttää simulaatioajan. **Uusi lento** palauttaa koko tehtävän, yksiköt ja laskurit alkutilaan. Tavallinen droonin menetys jatkaa samaa tehtävää.
 
@@ -24,10 +22,10 @@ Pelin tuntuma perustuu kolmeen toistuvaan päätökseen. Pelaaja valitsee lähes
 | --- | --- |
 | Tukikohta | Lähtö- ja paluupaikka. Pelaaja voi harjoitella ohjausta ilman vihollistulitusta tukikohdan suojavyöhykkeellä. |
 | Ensimmäinen laakso | Lähimmät tankit näkyvät nopeasti. Avoin alue tekee katsesuunnasta, sivulennosta ja esteiden käytöstä tärkeitä. |
-| Joki ja rantatie | Joki katkaisee matalan lähestymisen. Rantatie auttaa suunnistamaan ja toimii yhden tankin partioreittinä. |
-| Silta | Yhdistää joen rannat ja kuuluu yhden tankin partioreittiin. Kansi, kaiteet ja tuet ovat osumapintoja. Avoimesta välistä voi lentää sillan ali. |
+| Joki ja rantatie | Joki katkaisee matalan lähestymisen. Rantatie auttaa suunnistamaan ja erottaa lähtöalueita toisistaan. |
+| Silta | Yhdistää joen rannat ja on yhden hyökkääjäryhmän kulkureitillä. Kansi, kaiteet ja tuet ovat osumapintoja. Avoimesta välistä voi lentää sillan ali. |
 | Vuorijono ja sola | Vuoret katkaisevat näkölinjoja ja tarjoavat suojaa. Tie jatkuu sillalta solaan, jonka kautta pääsee laaksoon lentämättä vuorenhuipun yli. |
-| Vuorijonon takainen laakso | Laaksossa partioi 12 tankkia. Maapartioita ja vihollisdrooneja on myös kauempana tukikohdasta. |
+| Vuorijonon takainen laakso | Laaksossa odottaa 12 reservitankkia. Maapartioita ja vihollisdrooneja on myös kauempana tukikohdasta. |
 
 Lennettävä alue on noin 784 × 882 pelimetriä. Maasto jatkuu tämän alueen ulkopuolelle, jotta näkymän horisontti näyttää yhtenäiseltä.
 
@@ -35,12 +33,12 @@ Lennettävä alue on noin 784 × 882 pelimetriä. Maasto jatkuu tämän alueen u
 
 | Yksikkö | Määrä | Käyttäytyminen |
 | --- | --- | --- |
-| Tankki | 36 | Kiertää määrättyä reittiä. Torni ja piippu suuntautuvat pelaajaa kohti, kun tämä tulee kantamalle. Räjähdys sinkoaa tornin ja joskus yhden tai molemmat telaketjut. Runko ja irronneet osat jäävät esteiksi. |
-| Miehistön jäsen | 8 | Kävelee lyhyttä partioreittiä, kääntyy droonia kohti ja ampuu kolmen laukauksen sarjoja. Törmäyksessä kukistettu jäsen poistuu kentältä. |
+| Tankki | 36 | Hyökkääjät etenevät määrättyjä reittejä, reservi odottaa asemissa. Torni ja piippu suuntautuvat pelaajaa kohti, kun tämä tulee kantamalle. Räjähdys sinkoaa tornin ja joskus yhden tai molemmat telaketjut. Runko ja irronneet osat jäävät esteiksi. |
+| Miehistön jäsen | 8 | Etenee portille tai odottaa reservissä, kääntyy droonia kohti ja ampuu kolmen laukauksen sarjoja. Törmäyksessä kukistettu jäsen poistuu kentältä. |
 | Vihollisdrooni | 4 | Partioi ilmassa. Lähestyvä pelaaja saa sen suuntautumaan ja ampumaan kohti omaa drooniaan. Törmäys poistaa vihollisdroonin kentältä. |
 | Liittolaisdrooni | Enintään kolme kerrallaan | Droonit saapuvat pelaajan lähestyessä tankkialuetta. Kukin lentää kohti eri näkyvää lähitankkia. Pelaaja voi törmätä myös liittolaisdrooniin. |
 
-Tankit ovat tehtävän etenemisen kannalta olennaiset kohteet. Miehistö ja vihollisdroonit muuttavat reitin riskejä ja tarjoavat pelaajalle vaihtoehdon poistaa tulittava uhka ennen tankin lähestymistä.
+Tehtävän ratkaisevat hyökkäykseen määrätyt tankit ja sotilaat. Vihollisdroonit häiritsevät puolustajaa ilmasta. Reservin tuhoaminen on vapaaehtoista.
 
 Vaunujen ulkoasun esikuvana on T-72M1. Matalan, pyöristetyn tornin, viiston keulan ja pitkän tykinputken erottaa jo sivusiluetista. Ylhäältä näkyvät myös kaksi kattoluukkua, moottorikannen säleiköt ja perätynnyrit. [Parolan museovaunu](https://commons.wikimedia.org/wiki/File:T72_Parola_Finland_1.jpg)
 
@@ -61,7 +59,7 @@ Säädöt tukevat väistettävää arcade-tulitusta. Miehistö luo lähialueella
 | Palaute | Mitä pelaaja voi päätellä |
 | --- | --- |
 | Kompassi ja telemetria | Katsesuunta, lentoaika, hetkellinen nopeus, korkeus lähimmästä alapuolisesta pinnasta ja rungon kunto |
-| Tutka | Tankit ovat vaaleanoransseja neliöitä, miehistö punertavia pisteitä, vihollisdroonit punertavia vinoneliöitä ja liittolainen vihreä ympyrä. Reunanuoli osoittaa lähimpään kaukaiseen tankkiin. |
+| Tutka | Hyökkäävät tankit ovat vaaleanoransseja neliöitä, miehistö punertavia pisteitä, vihollisdroonit punertavia vinoneliöitä ja liittolainen vihreä ympyrä. Harmaa merkki tarkoittaa reserviä. Reunanuoli osoittaa lähimpään kantaman ulkopuoliseen hyökkääjään. |
 | Tähtäin ja kohdealuemerkki | Lukittuva tähtäin vahvistaa suoran näkölinjan tankkiin. Kohdealuemerkki ohjaa lähemmäs seuraavaa kohdetta, kun suunta mahtuu näkökenttään. |
 | Lyhyet keltaiset luotiviivat | Laukauksen suunta ja ohitus näkyvät ilman suurta hehkua, joka peittäisi kohteen tai ympäristön. |
 | Osuma- ja tuhoutumisilmoitus | Rungon pienenevä lukema ja lyhyt värikorostus kertovat osumasta. Räjähdys ja paluuilmoitus näyttävät, milloin drooni menetettiin. |
@@ -73,5 +71,9 @@ Maasto ja yksiköt ovat kulmikkaita ja värimaailma on hiekan, kiven ja tummanvi
 - Pelaaja löytää lähitankin tutkasta ja pääsee vuorijonon taakse joko solan kautta tai nousemalla.
 - Silta toimii tankin reittinä, ja drooni voi lentää avoimesta välistä tai törmätä rakenteisiin.
 - Miehistön kolmen laukauksen sarjat erottuvat. Laukauksen voi väistää tai pysäyttää kiinteään esteeseen.
-- Pelaajan tankkiosuma vähentää tankkilaskuria. Törmäys miehistöön tai vihollisdrooniin poistaa kyseisen yksikön.
-- Droonin menetys palauttaa pelaajan tukikohtaan ja säilyttää saavutetun etenemisen. Tehtävä päättyy vasta viimeisen tankin tuhouduttua.
+- Hyökkääjän tuhoaminen vähentää hyökkääjälaskuria. Törmäys miehistöön tai vihollisdrooniin poistaa kyseisen yksikön.
+- Droonin menetys palauttaa pelaajan tukikohtaan ja säilyttää saavutetun etenemisen. Tukikohdan vauriot säilyvät myös droonin vaihtuessa.
+
+## Kampanjan jatkoidea
+
+Sama droonitiimi voisi yhdistää eri kenttien tarinat. Abadanin puolustuksen jälkeen radiosta voisi kuulua joen toiselle puolelle jääneen huoltoryhmän kutsu. Seuraavan tehtävän jännite syntyisi ryhmän löytämisestä ennen yhteyden katkeamista. Myöhemmin sama tutuksi tullut ryhmä voisi pyytää saattajaa paluumatkalleen. Tehtävänanto kertoisi aina, kuka pyytää apua ja mistä onnistumisen tunnistaa. Nämä ovat jatkoideoita.

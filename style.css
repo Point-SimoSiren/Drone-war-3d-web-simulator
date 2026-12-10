@@ -122,11 +122,20 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 /* game.js asettaa data-state-arvon, joka vaihtaa aloitus-, tauko-, tulos- ja virhenäkymän. */
 .start-panel { position: absolute; bottom: clamp(75px, 13%, 108px); left: 50%; width: max-content; max-width: 90%; transform: translateX(-50%); text-align: center; }
 .viewport[data-state='playing'] .start-panel { display: none; }
+.briefing-label { display: none; }
+.viewport[data-state='ready'] { touch-action: pan-y; }
+.viewport[data-state='ready'] .start-panel {
+  bottom: 50%; transform: translate(-50%, 50%); width: min(460px, 94%); max-height: 94%; overflow: auto;
+  padding: clamp(14px, 2.4vw, 28px); background: #152019f5; border: 1px solid #83917c; border-radius: 7px;
+  text-align: left; box-shadow: 0 12px 45px #0e150d80; touch-action: pan-y;
+}
+.viewport[data-state='ready'] .briefing-label { display: block; margin-bottom: 8px; color: var(--lime); font: 700 10px var(--mono); letter-spacing: .13em; }
 .viewport:is([data-state='paused'], [data-state='finished'], [data-state='error']) .start-panel { bottom: 50%; transform: translate(-50%, 50%); background: #151e17f2; border: 1px solid #aeb99579; border-radius: 7px; padding: 24px 28px; box-shadow: 0 12px 45px #0e150d80; }
 .start-panel h3 { margin: 0 0 7px; font-size: 23px; line-height: 1.15; }
 .start-panel p { margin: 0 0 17px; font-size: 13px; max-width: 35ch; color: #c2cbb8; }
 .start-panel p:last-of-type { margin-inline: auto; }
-.viewport[data-state='ready'] .start-panel p { margin-bottom: 10px; color: var(--hud); text-shadow: 0 1px 5px #12190d, 0 1px 12px #12190d; font-weight: 600; }
+.viewport[data-state='ready'] .start-panel p { max-width: none; margin: 10px 0 14px; line-height: 1.45; color: var(--hud); }
+.viewport[data-state='ready'] #briefing-objective { border-left: 2px solid var(--lime); padding-left: 10px; }
 .start-button { display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 48px; padding: 0 20px; border: 1px solid #eefcc8; border-radius: 5px; font-weight: 750; color: #1c2716; background: var(--lime); box-shadow: 0 5px 18px #131c13a3; }
 .start-button i { width: 0; height: 0; border-left: 9px solid currentColor; border-block: 5px solid transparent; }
 .start-button:hover { background: #e3fab6; }
@@ -149,7 +158,7 @@ kbd { display: inline-grid; place-items: center; padding: 0 5px; min-width: 21px
   .actions { gap: 5px; }
   .toolbar-button { width: 33px; min-height: 33px; padding: 0; }
   .toolbar-button span:last-child { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
-  .mission-bar { min-height: 45px; }
+  .mission-bar { min-height: 45px; flex-wrap: wrap; gap: 4px 12px; }
   .mission, .mission-count { gap: 6px; }
   .mission h2 { font-size: 12px; }
   .mission-count { font-size: 10px; }

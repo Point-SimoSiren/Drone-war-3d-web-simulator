@@ -14,13 +14,7 @@
   const GRID_Z = -900;
   const GRID_COLUMNS = 181;
   const GRID_ROWS = 194;
-  // Korkeusverkko jatkuu lentorajojen ulkopuolelle, jotta näkymä ei pääty pelialueen laitaan.
-  const flightBounds = { minX: -392, maxX: 392, minZ: -686, maxZ: 196, ceiling: 195 };
-  const WATER_LEVEL = -1.4;
-  const roadOffset = 42;
-  const roadHalfWidth = 5.4;
-  const bridge = { x: 0, z: -112.5, halfWidth: 6.4, halfLength: 31.5, deck: 2.6 };
-  const northRoad = { bendStart: -147, bendEnd: -222, passX: 72, end: -348 };
+  const { flightBounds, waterLevel: WATER_LEVEL, roadOffset, roadHalfWidth, bridge, northRoad, hills, hangar, tower } = window.FlightLevel;
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -38,21 +32,6 @@
       return seed / 4294967296;
     };
   }
-
-  // Kukkulan tiedot ovat [keskipiste X, keskipiste Z, säde X, säde Z, korkeuskerroin].
-  // Vierekkäisten kukkuloiden muodot summautuvat vuorijonoiksi ja niitä erottaviksi soliksi.
-  const hills = [
-    [-84, -89, 49, 56, 23], [-121, -116, 72, 46, 31], [-68, -137, 42, 44, 26],
-    [82, -102, 52, 60, 22], [124, -146, 73, 60, 33], [170, -106, 75, 96, 25],
-    [-313, -280, 125, 97, 122], [-226, -251, 138, 106, 178], [-158, -277, 112, 101, 182],
-    [-84, -238, 98, 91, 166], [-17, -264, 90, 98, 141],
-    [153, -246, 85, 100, 131], [218, -281, 107, 108, 199], [298, -237, 135, 125, 154],
-    [-333, -405, 102, 135, 162], [-268, -487, 108, 135, 127], [335, -430, 116, 151, 129],
-    [-200, -590, 134, 98, 128], [-91, -640, 118, 102, 171], [21, -613, 141, 103, 146],
-    [137, -655, 143, 111, 208], [256, -587, 139, 105, 149],
-    [175, 53, 90, 91, 35], [-145, 66, 91, 122, 39], [19, 179, 130, 77, 41],
-    [-310, 49, 128, 113, 70], [323, 65, 123, 131, 81]
-  ];
 
   // worldFragment laskee samat jokiuoman ja tien linjat. Päivitä sen kaavat samalla,
   // jos muutat uoman muotoa tai sillan pohjoispuolisen tien kaarretta.
@@ -388,13 +367,14 @@
   }
 
   // Sijoita kasvillisuus ja kivet deterministisesti uoman, ajoratojen ja lähtöalueen ulkopuolelle.
-  function decorate(colliders) {
+  function decorate(colliders, keepRouteClear) {
     const mesh = new Mesh(colliders);
     const random = randomFrom(481);
     const scatter = (x, z, size, kind) => {
       const y = groundHeight(x, z);
       const offset = z - riverCenter(x);
-      if (Math.abs(offset) < riverHalfWidth(x) + size + 8 ||
+      if (keepRouteClear(x, z, size * 2 + 2.2) ||
+          Math.abs(offset) < riverHalfWidth(x) + size + 8 ||
           Math.abs(offset - roadOffset) < roadHalfWidth + size + 2 ||
           (Math.abs(x - approachCenter(z)) < bridge.halfWidth + size + 2 && z > northRoad.end && offset < roadOffset)) return;
       const stone = kind < .54;
@@ -432,8 +412,7 @@
     const window = [.17, .27, .29];
     const paint = [.79, .84, .54];
     const wall = [.42, .48, .43];
-    const hangarX = -15;
-    const hangarZ = 57;
+    const { x: hangarX, z: hangarZ } = hangar;
     const hangarY = groundHeight(hangarX, hangarZ);
     mesh.box(hangarX, hangarY + .15, hangarZ, 12.6, .38, 13.4, concrete, .55);
     mesh.box(hangarX, hangarY + 2.25, hangarZ, 11.4, 4.5, 12.2, wall, .35);
@@ -449,8 +428,7 @@
       mesh.box(hangarX + 5.72, hangarY + 2.87, z, .11, .84, 2.41, window, .052);
     }
 
-    const towerX = 15.7;
-    const towerZ = 53.6;
+    const { x: towerX, z: towerZ } = tower;
     const towerY = groundHeight(towerX, towerZ);
     mesh.box(towerX, towerY + .13, towerZ, 8.6, .36, 8.9, concrete, .48);
     mesh.box(towerX, towerY + 2.1, towerZ, 4.7, 4.5, 5.0, metal, .27);
@@ -1098,7 +1076,7 @@
   }
 
   class Renderer {
-    constructor(canvas) {
+    constructor(canvas, keepRouteClear = () => false) {
       this.canvas = canvas;
       const gl = canvas.getContext('webgl', { alpha: false, antialias: true, depth: true });
       if (!gl) throw new Error('WebGL ei ole käytettävissä.');
@@ -1124,7 +1102,7 @@
       this.colliders = [];
       const { structure, pavement } = crossing(this.colliders);
       const meshes = {
-        terrain: terrain(), water: river(), bridge: structure, bridgeRoad: pavement, scenery: decorate(this.colliders),
+        terrain: terrain(), water: river(), bridge: structure, bridgeRoad: pavement, scenery: decorate(this.colliders, keepRouteClear),
         base: outpost(this.colliders), hull: tank(false), turret: turret(), barrel: barrel(),
         wreckTurret: scorched(turret()), wreckBarrel: scorched(barrel()), looseTrack: looseTrack(),
         drone: drone(), hostileDrone: drone(true), crewThigh: crewThigh(), crewShin: crewShin(), crewBoot: crewBoot(), shadow
@@ -1248,14 +1226,14 @@
       const { x, y, z, yaw } = actor;
       const sinYaw = Math.sin(yaw), cosYaw = Math.cos(yaw);
       const phase = time * 6 + actor.origin;
-      let hipY = y + .91 + .014 * Math.cos(phase) ** 2;
+      let hipY = y + .91 + (actor.moving ? .014 * Math.cos(phase) ** 2 : 0);
       // Valitse ensin kummankin kengän paikka maastosta. Laske lantiota alamäessä
       // tarvittaessa sen verran, että molemmat jalat yltävät askelensa päätepisteeseen.
       const feet = [-1, 1].map(side => {
         const hipX = x + side * .116 * cosYaw, hipZ = z + side * .116 * sinYaw;
-        const stride = side * .23 * Math.sin(phase);
+        const stride = actor.moving ? side * .23 * Math.sin(phase) : .08 * side;
         const footX = hipX + stride * sinYaw, footZ = hipZ - stride * cosYaw;
-        const lift = .115 * Math.max(0, side * Math.cos(phase)) ** 2;
+        const lift = actor.moving ? .115 * Math.max(0, side * Math.cos(phase)) ** 2 : 0;
         const ankleY = surfaceHeight(footX, footZ) + .10 + lift;
         hipY = Math.min(hipY, ankleY + Math.sqrt((2 * crewLimbLength) ** 2 - stride ** 2));
         return { side, hipX, hipZ, footX, footZ, ankleY, stride };

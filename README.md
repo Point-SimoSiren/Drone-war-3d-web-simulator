@@ -1,11 +1,11 @@
 # Drone War 3D
 
-Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Lennä kuvitteellisessa kentässä **Abadan, Iran - Halukkaiden koalition operaatio**, etsi 36 tankkia ja tuhoa ne yhdessä liittolaisdroonien kanssa. Osa tankeista partioi joen ja vuorijonon takana.
+Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kuvitteellisessa Abadanin operaatiossa droonitiimi puolustaa Halukkaiden koalition tukikohtaa. Kentällä on 36 tankkia ja kahdeksan sotilasta. Niistä 12 tankkia ja neljä sotilasta etenee kohti porttia, muut pysyvät reservissä.
 
 ## Käynnistys
 
 1. Avaa [index.html](index.html) WebGL:ää tukevassa selaimessa.
-2. Valitse **Aloita lento**. Voit kytkeä peliäänet päälle työkalupalkista.
+2. Lue tehtävänanto ja valitse **Aloita puolustus**. Voit kytkeä peliäänet päälle työkalupalkista.
 
 Peli toimii staattisena sivuna. Maasto, 3D-mallit, efektit ja äänet muodostetaan selaimessa, joten käynnistys ei vaadi käännösvaihetta, npm-asennusta tai ulkoisia aineistoja.
 
@@ -31,10 +31,10 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 
 ## Pelaaminen
 
-- **Seuraa tutkaa.** Vaaleanoranssi neliö on tankki, punertava piste on miehistön jäsen, punertava vinoneliö on vihollisdrooni ja vihreä ympyrä on liittolainen. Tutkan reunanuoli osoittaa lähimpään jäljellä olevaan tankkiin, kun se on kantaman ulkopuolella.
+- **Seuraa tutkaa.** Vaaleanoranssi neliö on tankki, punertava piste on miehistön jäsen, punertava vinoneliö on vihollisdrooni ja vihreä ympyrä on liittolainen. Harmaat maayksiköt ovat reserviä. Reunanuoli osoittaa lähimpään hyökkääjään, jos se on tutkan kantaman ulkopuolella.
 - **Hyödynnä maastoa.** Joen yli kulkee silta ja sen takana tie johtaa vuoristosolan kautta seuraavaan laaksoon. Rakennukset, sillan rakenteet ja rinteet pysäyttävät vihollisen laukaukset.
 - **Seuraa rungon kuntoa.** Drooni kestää kaksi osumaa. Kolmas osuma tai törmäys tuhoaa sen. Uusi drooni ilmestyy tukikohtaan 2,7 sekunnin kuluttua, ja tehtävä jatkuu samasta tilanteesta.
-- **Tuhoa tankit.** Törmää tankkiin omalla droonillasi. Tankkialueella avuksi saapuu enintään kolme liittolaisdroonia kerrallaan, kukin eri kohteeseen. Kaikki tuhotut tankit vähenevät samasta tehtävälaskurista. Törmäykset tuhoavat myös miehistön jäseniä ja vihollisdrooneja.
+- **Puolusta porttia.** Torju oranssit tankit ja punertavat maajoukot. Jokainen portin läpäisevä yksikkö kuluttaa yhden pisteen tukikohdan kolmesta pisteestä. Jo sisään päässyt yksikkökin on vielä torjuttava. Saat lähialueelle avuksi jopa kolme liittolaisdroonia.
 
 ## Tiedostot ja vastuut
 
@@ -42,18 +42,21 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | --- | --- |
 | [index.html](index.html) | Pelisivu, WebGL-canvas, HUD, tutka, painikkeet ja skriptien latausjärjestys |
 | [style.css](style.css) | Ulkoasu, HUDin kerrokset, pienet näytöt ja kosketusohjainten asettelu |
+| [levels/abadan.js](levels/abadan.js) | Kentän lentorajat, pinnanmuodot, silta ja tukikohdan sijainti |
+| [missions/abadan-defense.js](missions/abadan-defense.js) | Tehtävänanto, hyökkääjien lähtöajat ja reitit, reservi ja tulostekstit |
+| [mission.js](mission.js) | Reitin eteneminen peliajalla sekä puolustuskohteen murron, voiton ja tappion säännöt |
 | [flight.js](flight.js) | Korkeusverkko, 3D-mallit, WebGL-shaderit, ympäristön osumatestit ja HUD-projektio |
 | [game.js](game.js) | Ohjaus, pelisilmukka, partioiden ja liittolaisen toiminta, laukaukset, vauriot ja Web Audio -äänet |
 | [GDD.md](GDD.md) | Pelisuunnitelma, kentän kulku, taistelusäännöt ja käyttöliittymän palaute |
 
-`flight.js` ladataan ennen `game.js`:ää. Pelisilmukka käyttää `window.Flight3D`-rajapintaa maailman piirtämiseen ja staattisten osumien kyselyyn. Liikkuvien yksiköiden törmäysten ratkaisu, ajastukset ja tehtävän eteneminen ovat `game.js`:ssä.
+Valitse kenttä ja tehtävä lataamalla niiden skriptit `index.html`:ssä. Saman maaston seuraava puolustustehtävä voi määritellä omat tekstinsä, yksikkönsä ja reittinsä sekä käyttää samaa `MissionRules.defendBase`-sääntöä. Erilaiselle tavoitteelle voi kirjoittaa oman `createObjective`-toteutuksen ja sovittaa HUDin sen palautteeseen. Nykyisen maiseman rakennukset, jokiuoman muoto ja materiaalit piirretään edelleen `flight.js`:ssä.
 
 ### Tavalliset muutokset
 
 | Kun muutat | Tarkista myös |
 | --- | --- |
-| Joen mutkia, tietä tai sillan sijaintia | Pidä `terrainHeight`, `worldFragment` ja sillan näkyvä geometria linjassa. Tarkista sillan partio ja rantatien `bankRoadCenter`-reitti. |
-| Tankkeja tai partioita | Muokkaa `game.js`:n `routes`- ja `patrols`-taulukoita. Lennä reitti läpi ja tarkista, että yksiköt pysyvät kuivalla maalla, kannella tai niille tarkoitetussa ilmatilassa. Päivitä tankkimäärän HTML-alkuarvo tarvittaessa. |
+| Joen mutkia, tietä tai sillan sijaintia | Pidä `terrainHeight`, `worldFragment` ja sillan näkyvä geometria linjassa. Tarkista sillan yli kulkevan hyökkääjäryhmän reitti. |
+| Tankkeja tai partioita | Muokkaa tehtävätiedoston hyökkäysreittejä, reservin asemapisteitä tai ilmapartioita. Lennä reitti läpi ja tarkista, että yksiköt pysyvät kuivalla maalla, kannella tai niille tarkoitetussa ilmatilassa. |
 | Vihollistulitusta | Säädä `weapons`-asetuksia. Tarkista näkyvät luotiviivat, maaston suoja, sarjan laukaisuväli ja väistämiseen jäävä aika. |
 | HUDia tai ohjaimia | Pidä HTML:n tunnisteet ja `game.js`:n elementtihaut yhteensopivina. Tarkista sekä hiiri- että kosketusasettelu. |
 
@@ -62,8 +65,12 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 Node.js:llä voi tarkistaa skriptien syntaksin ja Gitillä muutosten välilyönnit.
 
 ```sh
+node --check levels/abadan.js
+node --check mission.js
+node --check missions/abadan-defense.js
 node --check flight.js
 node --check game.js
+node --test tests/mission.test.js
 git diff --check
 ```
 
@@ -73,7 +80,8 @@ Tee myös lyhyt pelikierros selaimessa.
 2. Lennä joelle ja sillalle. Kokeile osumaa veteen tai kaiteeseen ja varmista paluu tukikohtaan.
 3. Etsi tankkeja vuorijonon takaa. Varmista, että lähialueen kohteet ja kaukainen suuntanuoli erottuvat tutkassa.
 4. Tarkkaile tulitusta. Miehistön sarjassa näkyy kolme lyhyttä luotiviivaa, ja kiinteä este pysäyttää laukaukset.
-5. Törmää tankkiin sekä miehistön jäseneen tai vihollisdrooniin. Tarkista tankkilaskuri ja varmista, että tuhoutunut vihollinen pysyy poissa uuden droonin ilmestyessä. Tankin irronneen tornin ja mahdollisten irronneiden telaketjujen pitäisi jäädä hylyn lähelle.
-6. Valitse **Uusi lento** ja tarkista aloitustilanne. Kokeile samalla pienellä näytöllä sauvaa, katselupyyhkäisyä ja korkeuspainikkeita.
+5. Törmää tankkiin sekä miehistön jäseneen tai vihollisdrooniin. Tarkista hyökkääjälaskuri ja varmista, että tuhoutunut vihollinen pysyy poissa uuden droonin ilmestyessä. Tankin irronneen tornin ja mahdollisten irronneiden telaketjujen pitäisi jäädä hylyn lähelle.
+6. Päästä sama yksikkö portista sisään ja varmista, että tukikohta menettää vain yhden pisteen. Kolmas eri tunkeutuja päättää tehtävän tappioon.
+7. Valitse **Uusi lento** ja tarkista aloitustilanne. Kokeile samalla pienellä näytöllä sauvaa, katselupyyhkäisyä ja korkeuspainikkeita.
 
 Jos 3D-näkymä ei käynnisty, tarkista selaimen WebGL-tuki ja JavaScript-konsoli. Pelin virheilmoitus kertoo, jos selain menettää WebGL-yhteyden kesken lennon.

@@ -8,6 +8,9 @@
   <title>Drone War 3D</title>
   <link rel="stylesheet" href="style.css">
   <!-- defer käsittelee skriptit tässä järjestyksessä, kun HUDin elementit ovat valmiina. -->
+  <script defer src="levels/abadan.js"></script>
+  <script defer src="mission.js"></script>
+  <script defer src="missions/abadan-defense.js"></script>
   <script defer src="flight.js"></script>
   <script defer src="game.js"></script>
 </head>
@@ -28,10 +31,9 @@
     </header>
 
     <main>
-      <!-- Tankkilaskurin alkuarvo vastaa tehtävän oletusta. game.js päivittää sen pelitilasta. -->
       <div class="mission-bar">
-        <div class="mission"><span class="map-icon" aria-hidden="true"></span><h2>Abadan, Iran <span>- Halukkaiden koalition operaatio</span></h2></div>
-        <div class="mission-count"><span class="target-icon" aria-hidden="true"></span><span>Tankkeja jäljellä</span><strong id="remaining">36 / 36</strong></div>
+        <div class="mission"><span class="map-icon" aria-hidden="true"></span><h2><b id="location"></b> <span id="operation"></span></h2></div>
+        <div class="mission-count"><span>Tukikohta <strong id="base-strength">–</strong></span><span>Hyökkääjiä <strong id="remaining">–</strong></span></div>
       </div>
 
       <section id="viewport" class="viewport" data-state="ready" aria-label="FPV-lentonäkymä">
@@ -45,7 +47,7 @@
         <div class="flight-hud"><span id="flight-state" class="flight-state"><i></i><span>VALMIINA</span></span><time id="flight-time" aria-label="Lentoaika">00:00</time></div>
 
         <div id="reticle" class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><small id="target-lock">KOHDE</small></div>
-        <div id="waypoint" class="waypoint" aria-hidden="true" hidden><i></i><span>KOHDEALUE <b id="waypoint-distance"></b></span></div>
+        <div id="waypoint" class="waypoint" aria-hidden="true" hidden><i></i><span>HYÖKKÄÄJÄ <b id="waypoint-distance"></b></span></div>
         <template id="ally-marker-template"><div class="ally-marker" aria-hidden="true" hidden><i></i><span>LIITTOLAINEN</span></div></template>
         <output id="flight-event" class="flight-event" role="status" hidden></output>
 
@@ -54,11 +56,13 @@
           <div class="telemetry-stat"><span>KORKEUS</span><strong id="altitude">05</strong><small>m</small></div>
           <div class="telemetry-stat"><span>RUNKO</span><strong id="hull">3</strong><small>/ 3</small></div>
         </div>
-        <div class="radar"><canvas id="radar" width="256" height="256" aria-label="Tutka näyttää lähialueen tankit, miehistön ja droonit. Reunanuoli osoittaa kaukaiseen tankkiin."></canvas><span>TUTKA</span></div>
+        <div class="radar"><canvas id="radar" width="256" height="256" aria-label="Tutka näyttää lähialueen yksiköt. Reunanuoli osoittaa lähimpään hyökkääjään."></canvas><span>TUTKA</span></div>
 
-        <div id="game-overlay" class="start-panel">
+        <div id="game-overlay" class="start-panel" aria-labelledby="overlay-title">
+          <div class="briefing-label">TEHTÄVÄNANTO</div>
           <h3 id="overlay-title" hidden></h3>
           <p id="overlay-detail" hidden></p>
+          <p id="briefing-objective" hidden></p>
           <button id="start" class="start-button" type="button"><i aria-hidden="true"></i><span>Aloita lento</span></button>
         </div>
 

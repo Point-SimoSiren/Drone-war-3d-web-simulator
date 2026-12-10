@@ -1,0 +1,52 @@
+// Aja projektin juuresta: node --test tests/mission.test.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
+const { runInNewContext } = require('node:vm');
+
+const window = {};
+for (const file of ['levels/abadan.js', 'mission.js', 'missions/abadan-defense.js']) {
+  runInNewContext(readFileSync(resolve(__dirname, '..', file), 'utf8'), { window });
+}
+const { positionGround } = window.MissionRules;
+const mission = window.FlightMission;
+
+test('Maayksikkö odottaa lähtöään, kulkee mutkan ja pysähtyy reitin päähän', () => {
+  const unit = { order: { start: 5, speed: 2, path: [[0, 0], [4, 0], [4, 6]] } };
+  const height = (x, z) => x + z;
+  positionGround(unit, 3, height);
+  assert.deepEqual([unit.x, unit.z, unit.moving], [0, 0, false]);
+  positionGround(unit, 8, height);
+  assert.deepEqual([unit.x, unit.z, unit.y, unit.moving], [4, 2, 6, true]);
+  positionGround(unit, 20, height);
+  assert.deepEqual([unit.x, unit.z, unit.moving], [4, 6, false]);
+});
+
+test('Portin ylitys lasketaan yksikköä kohden vain kerran ja kolmas murto päättää tehtävän', () => {
+  const units = mission.ground.map(order => ({ order, destroyedAt: null }));
+  const defense = mission.createObjective(units);
+  for (const unit of units) positionGround(unit, 0, () => 0);
+  for (let i = 0; i < 3; i++) {
+    positionGround(defense.targets[i], 400, () => 0);
+    defense.update();
+    defense.update();
+    assert.equal(defense.strength, 2 - i);
+  }
+  assert.equal(defense.outcome, 'lost');
+});
+
+test('Reservi saa jäädä kentälle mutta myös hyökkäävä jalkaväki kuuluu tavoitteeseen', () => {
+  const units = mission.ground.map(order => ({ order, destroyedAt: null }));
+  const defense = mission.createObjective(units);
+  assert.equal(units.filter(unit => unit.order.kind === 'tank').length, 36);
+  assert.equal(defense.remaining, 16);
+  for (const unit of defense.targets.filter(unit => unit.order.kind === 'tank')) unit.destroyedAt = 1;
+  defense.update();
+  assert.equal(defense.remaining, 4);
+  assert.equal(defense.outcome, null);
+  for (const unit of defense.targets) unit.destroyedAt = 2;
+  defense.update();
+  assert.equal(defense.outcome, 'won');
+  assert.equal(units.filter(unit => unit.destroyedAt === null).length, 28);
+});
