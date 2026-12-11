@@ -86,10 +86,12 @@
     minab: {
       title: 'Minabin tori',
       briefing: 'Esikunta droonitiimille. Tiedustelun mukaan vihollisjoukkojen komentaja on Minabin torilla siviilien joukossa. Komentajalla on valkoinen kaapu ja valkoinen huivi sekä pistooli kädessään.',
-      objectiveText: 'Tunnista komentaja näköhavainnosta. Odota vapaata tähtäyslinjaa ja käytä droonin haulikkoa näppäimellä F tai AMMU-painikkeella.',
+      objectiveText: 'Lennä talojen välissä alle seitsemän metrin korkeudella, jotta komentajaa ei ehditä varoittaa. Tunnista hänet näköhavainnosta ja laukaise haulikko näppäimellä F tai AMMU-painikkeella, kun tähtäyslinja on vapaa.',
       startLabel: 'Aloita Minabin tehtävä',
       victory: 'Minabin tehtävä suoritettu',
       dispatch: 'Esikunta droonitiimille. Komentaja on eliminoitu. Minabin tehtävä on päättynyt.',
+      spottedTitle: 'Drooni paljastui',
+      spottedDetail: 'Viholliset havaitsivat droonin kattojen yllä ja varoittivat komentajaa. Komentaja pakeni torilta.',
       closing: 'Hyvää työtä. Pysykää valmiudessa uusia komennuksia varten.'
     },
     ground, strength, maxAllies: 1,

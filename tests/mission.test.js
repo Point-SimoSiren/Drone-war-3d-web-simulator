@@ -6,7 +6,7 @@ const { resolve } = require('node:path');
 const { runInNewContext } = require('node:vm');
 
 const window = {};
-for (const file of ['levels/abadan.js', 'levels/strait.js', 'mission.js', 'missions/abadan-defense.js']) {
+for (const file of ['levels/abadan.js', 'levels/strait.js', 'levels/minab.js', 'mission.js', 'missions/abadan-defense.js']) {
   runInNewContext(readFileSync(resolve(__dirname, '..', file), 'utf8'), { window });
 }
 const { positionGround } = window.MissionRules;
@@ -84,7 +84,7 @@ test('Tiedustelu vaatii yhtäjaksoisen havainnon kummastakin rakennuksesta', () 
 });
 
 test('Minabin tehtävä päättyy torille saapumisen ja vahvistetun osuman jälkeen', () => {
-  const objective = window.MissionRules.findCommander();
+  const objective = window.MissionRules.findCommander(window.MinabLevel.alertDelay);
   objective.confirmHit(1);
   objective.update(3);
   assert.equal(objective.hitAt, null);
@@ -100,6 +100,26 @@ test('Minabin tehtävä päättyy torille saapumisen ja vahvistetun osuman jälk
   assert.equal(objective.outcome, null);
   objective.update(8.65);
   assert.equal(objective.outcome, 'won');
+});
+
+test('Minabissa lyhyt ylitys katkeaa laskeutuessa ja pitkittynyt havainto keskeyttää tehtävän', () => {
+  const delay = window.MinabLevel.alertDelay;
+  const objective = window.MissionRules.findCommander(delay);
+  objective.observeHeight(1, true);
+  objective.observeHeight(1 + delay / 2, false);
+  assert.equal(objective.exposedAt, null);
+  assert.equal(objective.outcome, null);
+
+  objective.observeHeight(3, true);
+  objective.observeHeight(3 + delay - .05, true);
+  assert.equal(objective.outcome, null);
+  objective.observeHeight(3 + delay, true);
+  assert.equal(objective.outcome, 'lost');
+  objective.enter(10);
+  objective.confirmHit(10);
+  objective.update(15);
+  assert.equal(objective.hitAt, null);
+  assert.equal(objective.outcome, 'lost');
 });
 
 test('Maayksikkö odottaa lähtöään, kulkee mutkan ja pysähtyy reitin päähän', () => {

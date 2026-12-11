@@ -21,10 +21,24 @@
     return { start: (index % 5) * .13, speed: 5.2 + (index % 4) * .43, path: [[x, z], ...path] };
   });
 
+  // Säilytä torin lähikorttelit ja jatka katuverkkoa niiden ympäri.
+  const outerBlocks = [];
+  const columns = [-147, -121, -95, -69, -43, -17, 17, 43, 69, 95, 121, 147];
+  const rows = [-151, -124, -97, -70, -43, -16, 11, 38, 65, 92, 119, 146];
+  for (const [row, z] of rows.entries()) {
+    for (const [column, x] of columns.entries()) {
+      if (Math.abs(x) < 85 && z > -90 && z < 88) continue;
+      const variant = row * 5 + column * 7;
+      outerBlocks.push([x, z, 17 + variant % 6, 16 + (row * 3 + column) % 7, 7 + (row * 4 + column * 3) % 7]);
+    }
+  }
+
   window.MinabLevel = {
     location: 'Minab',
-    bounds: { minX: -92, maxX: 92, minZ: -95, maxZ: 92, ceiling: 34 },
-    launch: { x: 0, z: 42, clearance: 3.8, yaw: 0, pitch: -.075 },
+    bounds: { minX: -164, maxX: 164, minZ: -168, maxZ: 164, ceiling: 34 },
+    launch: { x: 0, z: 111, clearance: 3.8, yaw: 0, pitch: 0 },
+    roofline: 7,
+    alertDelay: 1.2,
     market: { x: 0, z: -6, y: 0, minX: -27, maxX: 27, minZ: -36, maxZ: 25 },
     buildings: [
       [-39, 20, 20, 17, 8], [-40, -18, 19, 20, 10], [-42, -39, 20, 15, 8],
@@ -32,7 +46,8 @@
       [-17, -47, 21, 12, 9], [19, -48, 23, 12, 10],
       [-19, 38, 21, 15, 8], [19, 38, 20, 15, 9],
       [-66, -22, 19, 24, 11], [66, -18, 19, 22, 10], [-64, 21, 17, 20, 7], [65, 27, 24, 23, 11],
-      [-21, -71, 23, 15, 12], [23, -73, 21, 15, 13], [-20, 65, 26, 16, 8], [24, 66, 23, 18, 8]
+      [-21, -71, 23, 15, 12], [23, -73, 21, 15, 13], [-20, 65, 26, 16, 8], [24, 66, 23, 18, 8],
+      ...outerBlocks
     ],
     stalls: [[-22, -27], [-22, -16], [-22, 16], [22, -27], [22, -15], [21, 15]],
     crowd,

@@ -130,14 +130,23 @@
     };
   }
 
-  function findCommander() {
+  function findCommander(alertDelay) {
     return {
-      enteredAt: null, hitAt: null, outcome: null,
+      enteredAt: null, hitAt: null, exposedAt: null, outcome: null,
       enter(time) {
         this.enteredAt ??= time;
       },
       confirmHit(time) {
-        if (this.enteredAt !== null) this.hitAt ??= time;
+        if (this.enteredAt !== null && !this.outcome) this.hitAt ??= time;
+      },
+      observeHeight(time, exposed) {
+        if (this.hitAt !== null || this.outcome) return;
+        if (!exposed) {
+          this.exposedAt = null;
+          return;
+        }
+        this.exposedAt ??= time;
+        if (time >= this.exposedAt + alertDelay) this.outcome = 'lost';
       },
       update(time) {
         if (this.hitAt !== null && time >= this.hitAt + 1.65) this.outcome = 'won';

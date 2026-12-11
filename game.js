@@ -316,7 +316,7 @@
     const civilians = minab.crowd.map((order, index) => person(order, index));
     const commander = person(minab.commander, civilians.length, true);
     town = { civilians, commander, people: [...civilians, commander], firedAt: -Infinity, nextShot: 0, fireQueued: false };
-    objective = findCommander();
+    objective = findCommander(minab.alertDelay);
     setText(byId('location'), minab.location);
     setText(byId('operation'), '– Tehtävä 5 · ' + assignment.title);
     spawnDrone();
@@ -362,7 +362,8 @@
     setText(flightState, { ready: 'VALMIINA', resume: 'VALMIINA', playing: 'LENNOSSA', paused: 'TAUOLLA', finished: resultLabel[objective?.outcome], error: 'EI YHTEYTTÄ' }[next]);
     overlayTitle.hidden = next === 'playing';
     const withdrawal = next === 'finished' && objective.outcome === 'withdrawal';
-    const operationComplete = next === 'finished' && (assignment === mission.recon || assignment === mission.naval || assignment === mission.minab);
+    const operationComplete = next === 'finished' && objective.outcome === 'won' &&
+      (assignment === mission.recon || assignment === mission.naval || assignment === mission.minab);
     byId('briefing-objective').hidden = next !== 'ready' && !withdrawal && !operationComplete;
     overlayDetail.hidden = next === 'playing';
     start.hidden = next === 'error';
@@ -380,6 +381,11 @@
       setText(overlayTitle, 'Lento tauolla');
       setText(overlayDetail, 'Jatka samasta kohdasta.');
       setText(startLabel, 'Jatka lentoa');
+    } else if (next === 'finished' && town && objective.outcome === 'lost') {
+      setText(overlayTitle, assignment.spottedTitle);
+      setText(overlayDetail, assignment.spottedDetail);
+      setText(startLabel, 'Yritä Minabia uudelleen');
+      eventLabel.hidden = true;
     } else if (withdrawal || operationComplete) {
       setText(overlayTitle, withdrawal ? assignment.interrupted : assignment.victory);
       const reminder = withdrawal && lastCrewHit === time ? ' ' + assignment.crewReminder : '';
@@ -440,7 +446,8 @@
   function startFlight() {
     if (phase === 'resume' || phase === 'finished') {
       const fromSave = phase === 'resume';
-      const number = fromSave ? savedMission : nextMissionNumber();
+      const retryMinab = phase === 'finished' && town && objective.outcome === 'lost';
+      const number = fromSave ? savedMission : retryMinab ? 5 : nextMissionNumber();
       if (fromSave && number < 4) {
         // Tallennus sisältää vain tehtävän numeron. Aloita vastaavasta reservistä.
         const cleared = number === 3 ? mission.followUp.quota : 0;
@@ -470,9 +477,10 @@
       setText(byId('status-label'), 'Kohde');
       setText(byId('base-strength'), 'Komentaja');
       setText(byId('remaining-label'), 'Vaihe');
-      setText(byId('remaining'), objective.hitAt === null ? 'Etsintä' : 'Osuma');
+      const status = objective.exposedAt === null ? 'Etsintä' : 'Havaitaan';
+      setText(byId('remaining'), objective.outcome === 'lost' ? 'Paljastunut' : objective.hitAt === null ? status : 'Osuma');
       setText(byId('waypoint-label'), 'TORI');
-      touchFire.disabled = respawnAt !== Infinity || time < town.nextShot || objective.hitAt !== null;
+      touchFire.disabled = respawnAt !== Infinity || time < town.nextShot || objective.hitAt !== null || objective.outcome !== null;
       return;
     }
     if (naval) {
@@ -690,7 +698,7 @@
     setText(byId('flight-time'), pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60));
     setText(byId('speed'), pad(Math.round(Math.hypot(camera.vx, camera.vy, camera.vz) * 3.6)));
     // Mittaa korkeus alapuoliseen osumapintaan. Sillan alla lukema tulee esimerkiksi vedestä.
-    const altitude = renderer.worldImpact([camera.x, camera.y, camera.z], [0, -1, 0], activeBounds().ceiling + 10);
+    const altitude = town ? camera.y : renderer.worldImpact([camera.x, camera.y, camera.z], [0, -1, 0], activeBounds().ceiling + 10);
     setText(byId('altitude'), pad(Math.round(altitude === Infinity ? 0 : altitude)));
     radarDraw();
   }
@@ -721,6 +729,7 @@
     reticle.classList.toggle('hit', !recon && time < hitUntil);
     reticle.classList.toggle('market-aim', !!town && phase === 'playing' && respawnAt === Infinity && objective.hitAt === null);
     viewport.classList.toggle('taking-fire', time + hitRecovery - .24 < damageUntil);
+    viewport.classList.toggle('height-alert', !!town && phase === 'playing' && objective.exposedAt !== null);
     const feedback = town ? time < town.nextShot ? 'LADATAAN' : 'HAULIKKO VALMIS' : 'KOHDE';
     setText(targetLock, scanning ? 'TUNNISTUS ' + Math.floor(objective.scanProgress * 100) + ' %' : time < hitUntil ? 'OSUMA' : feedback);
     const nearest = waypointTarget();
@@ -1250,11 +1259,21 @@
     }
     const player = { x: camera.x, y: camera.y, z: camera.z, yaw: 0 };
     moveCamera(dt);
+    const wasExposed = objective.exposedAt !== null;
+    objective.observeHeight(time, respawnAt === Infinity && camera.y >= minab.roofline);
+    if (objective.outcome === 'lost') {
+      town.commander.hidden = true;
+      shots = [];
+      return;
+    }
+    const warning = 'Liian korkealla · Laskeudu alle ' + minab.roofline + ' m';
+    if (!wasExposed && objective.exposedAt !== null) notice(warning, minab.alertDelay);
+    if (wasExposed && objective.exposedAt === null && eventLabel.textContent === warning) eventLabel.hidden = true;
     const market = minab.market;
     if (respawnAt === Infinity && objective.enteredAt === null && camera.y < 29 &&
         camera.x >= market.minX && camera.x <= market.maxX && camera.z >= market.minZ && camera.z <= market.maxZ) {
       objective.enter(time);
-      notice('Tori · Etsi valkoinen kaapu, huivi ja pistooli', 3.2);
+      if (objective.exposedAt === null) notice('Tori · Etsi valkoinen kaapu, huivi ja pistooli', 3.2);
     }
     const { commander } = town;
     if (objective.enteredAt !== null) {
@@ -1457,7 +1476,7 @@
     } else {
       explosion(impactX, impactY, impactZ, .55);
     }
-    notice(reason + (town ? ' · Paluu torin laidalle' : naval ? ' · Paluu rannalle' : ' · Paluu tukikohtaan'), respawnDelay);
+    notice(reason + (town ? ' · Paluu lähtökadulle' : naval ? ' · Paluu rannalle' : ' · Paluu tukikohtaan'), respawnDelay);
   }
 
   function activeBounds() {
@@ -1469,7 +1488,7 @@
       if (time >= respawnAt) {
         spawnDrone();
         updateAudio();
-        notice(town ? 'Uusi drooni torin laidalla' : naval ? 'Uusi drooni rannalla' : 'Uusi drooni tukikohdassa');
+        notice(town ? 'Uusi drooni lähtökadulla' : naval ? 'Uusi drooni rannalla' : 'Uusi drooni tukikohdassa');
       }
       return;
     }

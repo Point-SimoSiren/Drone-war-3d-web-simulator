@@ -1040,9 +1040,12 @@
     const paving = new Mesh();
     paving.face([[-320, 0, -320], [-320, 0, 320], [320, 0, 320], [320, 0, -320]], [.65, .52, .35]);
     const random = randomFrom(375);
-    for (let z = -36; z < 28; z += 4) {
-      for (let x = -28; x < 28; x += 4) {
-        paving.box(x + 2, .004, z + 2, 3.94, .012, 3.94, tint([.64, .58, .48], .93 + .14 * random()));
+    const { minX, maxX, minZ, maxZ } = level.bounds;
+    const t = 4, seam = .055, margin = 24;
+    for (let z = minZ - margin; z < maxZ + margin; z += t) {
+      for (let x = minX - margin; x < maxX + margin; x += t) {
+        paving.face([[x, .01, z], [x, .01, z + t - seam], [x + t - seam, .01, z + t - seam], [x + t - seam, .01, z]],
+          tint([.64, .58, .48], .93 + .14 * random()));
       }
     }
     const walls = [[.73, .58, .44], [.69, .50, .39], [.78, .68, .52], [.66, .55, .46]];

@@ -36,7 +36,9 @@ Pelaajan osuma sotalaivaan käynnistää parven animoidun loppukohtauksen. Tulip
 
 ### 5. Minabin tori
 
-Drooni lähtee kuvitteellisen torin laidalta. Kun se saapuu aukiolle, siviilit juoksevat neljään eri suuntaan. Valkoinen kaapu, valkoinen huivi ja kädessä näkyvä pistooli erottavat komentajan muusta toriväestä. Tutka osoittaa torin sijainnin lennon alussa, ja komentaja tunnistetaan näköhavainnosta. Komentaja kääntyy droonia kohti ja tulittaa lähietäisyydeltä.
+Drooni lähtee torista etelään korttelien välistä. Lento jatkuu talojen välissä alle seitsemän pelimetrin korkeudella kadunpinnasta. Korkeusrajan saavuttaminen antaa varoituksen. Jos drooni pysyy rajan yläpuolella 1,2 sekuntia yhtäjaksoisesti, viholliset varoittavat komentajaa ja tämä pakenee. Pelaaja voi yrittää Minabin tehtävää uudelleen lähtökadulta.
+
+Kun drooni saapuu aukiolle, siviilit juoksevat neljään eri suuntaan. Valkoinen kaapu, valkoinen huivi ja kädessä näkyvä pistooli erottavat komentajan muusta toriväestä. Tutka osoittaa torin sijainnin lennon alussa, ja komentaja tunnistetaan näköhavainnosta. Komentaja kääntyy droonia kohti ja tulittaa lähietäisyydeltä.
 
 Pelaaja laukaisee droonin haulikon näppäimistöllä, lukitulla hiirellä tai kosketuspainikkeella. Rakennukset, kojut ja siviilit katkaisevat tähtäyslinjan. Peli vahvistaa tehtävän suoritetuksi, kun pelaaja osuu komentajaan vapaalta linjalta.
 
@@ -70,7 +72,7 @@ Merikenttä on noin 460 × 792 pelimetriä. Eteläpään ranta avautuu kapeaan m
 
 ### Minab
 
-Kaupunkikentän keskellä on kivetty tori, jota reunustavat myyntikojut ja matalat rakennukset. Kujat yhdistävät aukion ympäröiviin katuihin ja toimivat toriväen pakoreitteinä. Drooni palaa torin laidalle törmäyksen tai runkovaurion jälkeen.
+Kaupunkikentän keskellä on tori, jota reunustavat myyntikojut ja matalat rakennukset. Kortteleita on joka suunnassa, ja sama kiveys jatkuu torilta kaduille, kujille ja talojen taakse. Kujat yhdistävät aukion ympäröiviin katuihin ja toimivat toriväen pakoreitteinä. Drooni palaa eteläiselle lähtökadulle törmäyksen tai runkovaurion jälkeen.
 
 ## Yksiköt
 

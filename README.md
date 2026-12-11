@@ -42,7 +42,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | **2. Alueelle jääneet tankit** | Tuhoa itse neljä tankkia. Neljäs oma osuma käynnistää radioviestin vihollisen vetäytymisestä. |
 | **3. Tiedustelu vuorten takana** | Seuraa tutkaa aseettomalla tiedusteludroonilla pohjoisen harjanteen yli laaksoon. Varo komentokeskuksen vartijoita ja tunnista komentokeskus sekä ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Ohjusisku ja ketjuräjähdys päättävät Abadanin tehtävät. |
 | **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja seuraa parven mukana tutkan reittimerkkejä mutkan ympäri. Väistä sotalaivan tulitusta ja osu laivaan. Kun koko parvi on osunut ja laiva uponnut, kaksi öljytankkeria jatkaa matkaa salmen läpi. |
-| **5. Minabin tori** | Etsi pakenevien siviilien joukosta komentaja, jolla on valkoinen kaapu, valkoinen huivi ja pistooli. Tunnista hänet näköhavainnosta ja käytä droonin haulikkoa tähtäyslinjan vapauduttua. |
+| **5. Minabin tori** | Lennä lähtökadulta torille talojen välissä alle seitsemän pelimetrin korkeudella. Etsi pakenevien siviilien joukosta komentaja, jolla on valkoinen kaapu, valkoinen huivi ja pistooli. Käytä haulikkoa, kun tähtäyslinja on vapaa. Jos drooni paljastuu kattojen yllä, komentaja pakenee ja voit yrittää Minabin tehtävää uudelleen. |
 
 **Seuraava tehtävänanto** avaa seuraavan tehtävän. Abadanissa saman pelikerran aiemmat tankkihylyt jäävät maastoon. Vuoristosalmi ja Minab ovat omia kenttiään.
 
@@ -59,7 +59,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | [style.css](style.css) | Ulkoasu, HUDin kerrokset, pienet näytöt ja kosketusohjainten asettelu |
 | [levels/abadan.js](levels/abadan.js) | Lentorajat, pinnanmuodot, silta, tukikohta, tiedustelukohteet ja iskun kuvakulma |
 | [levels/strait.js](levels/strait.js) | Erillisen merikentän maasto, rannan lähtöpaikka, parvi ja alusten lähtöpaikat |
-| [levels/minab.js](levels/minab.js) | Kuvitteellisen torikentän rakennukset, kojut ja siviilien pakoreitit |
+| [levels/minab.js](levels/minab.js) | Minabin korttelit, lähtökatu, havaintoraja, torikojut ja siviilien pakoreitit |
 | [missions/abadan-defense.js](missions/abadan-defense.js) | Viiden tehtävän tekstit, Abadanin hyökkäysreitit, reservi, täydennykset ja droonipartiot |
 | [mission.js](mission.js) | Reittien eteneminen peliajalla ja tehtävien tavoite- ja päättymissäännöt |
 | [flight.js](flight.js) | Korkeusverkko, WebGL-näkymä, 3D-mallit ja rauniot, ympäristön osumatestit sekä HUD-projektio |
@@ -104,7 +104,7 @@ Tarkista myös pelin toiminta selaimessa.
 5. Siirry puolustuksesta toiseen tehtävään. Tarkista, että laskuri alkaa nollasta ja vetäytymisviesti tulee neljännestä omasta tankkituhoamisesta.
 6. Tunnista kolmannen tehtävän rakennukset. Katkaise yhden tunnistuksen näköyhteys ja tarkista, että tunnistus alkaa uudelleen. Varmista, että ohjusisku alkaa vasta molempien tunnistamisen jälkeen ja että loppuviesti seuraa ketjuräjähdystä.
 7. Avaa neljäs tehtävä. Varmista, että mutka peittää sotalaivan rannalta ja tutka ohjaa sen ympäri. Tarkista, että laiva avaa tulen kantamalla ja maasto pysäyttää laukaukset. Varmista, että laiva syttyy viimeisen parven osuman jälkeen ja tankkerit jatkavat matkaa vasta uppoamisen jälkeen.
-8. Avaa Minabin tehtävä. Tarkista, että toriväki pakenee eri suuntiin, komentaja erottuu asusta ja alkaa tulittaa lähietäisyydeltä. Kokeile haulikkoa ja varmista, että rakennus tai siviili tähtäyslinjalla estää osuman.
+8. Avaa Minabin tehtävä. Lennä katuja pitkin torille ja varmista, että toriväki pakenee eri suuntiin. Tarkista toisella yrityksellä korkeusvaroitus, laskeutumisen vaikutus ja paluupainike, jos komentaja pakenee. Kokeile haulikkoa ja varmista, että rakennus tai siviili tähtäyslinjalla estää osuman.
 9. Lataa sivu uudelleen jatkotehtävän avauduttua. Tarkista jatkovalinta, alkuasetelma ja paluu ensimmäiseen tehtävään. Kokeile pienellä näytöllä myös sauvaa, katselupyyhkäisyä sekä korkeus- ja laukaisupainikkeita.
 
 Jos 3D-näkymä ei käynnisty, tarkista selaimen WebGL-tuki ja JavaScript-konsoli. Pelin virheilmoitus kertoo, jos selain menettää WebGL-yhteyden kesken lennon.
