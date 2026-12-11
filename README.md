@@ -5,7 +5,8 @@ Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäist�
 ## Käynnistys
 
 1. Avaa [index.html](index.html) WebGL:ää tukevassa selaimessa.
-2. Lue tehtävänanto ja valitse **Aloita puolustus**. Voit kytkeä peliäänet päälle työkalupalkista.
+2. Lue komentajan tervehdys ja valitse **Jatka**. Painike **Näytä koko viesti** tuo tekstin heti näkyviin.
+3. Lue tehtävänanto ja valitse **Aloita puolustus**. Voit kytkeä peliäänet päälle työkalupalkista.
 
 Peli toimii staattisena sivuna. Maasto, 3D-mallit, efektit ja äänet muodostetaan selaimessa, joten käynnistys ei vaadi käännösvaihetta, npm-asennusta tai ulkoisia aineistoja.
 
@@ -19,7 +20,7 @@ Avaa pelisivu selaimessa. [Peli osoitteessa 127.0.0.1:8000](http://127.0.0.1:800
 
 ### Jatkaminen sivun lataamisen jälkeen
 
-Peli tallentaa tehtävän numeron selaimen `localStorage`-tallennustilaan heti, kun tehtävä avautuu. Kun lataat saman peliosoitteen uudelleen samalla selaimella, **Jatka tehtävästä** avaa pisimmälle avatun tehtävän 2–5 alkuasetelman. **Aloita peli alusta** ja työkalupalkin **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät jatkovalinnan seuraavaa sivulatausta varten.
+Peli tallentaa tehtävän numeron selaimen `localStorage`-tallennustilaan heti, kun tehtävä avautuu. Kun lataat saman peliosoitteen uudelleen samalla selaimella, komentajan tervehdyksen jälkeen **Jatka tehtävästä** avaa pisimmälle avatun tehtävän 2–5 alkuasetelman. **Aloita peli alusta** ja työkalupalkin **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät jatkovalinnan seuraavaa sivulatausta varten.
 
 ## Ohjaimet
 
@@ -67,7 +68,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | [rendering/worlds/](rendering/worlds/) | Kenttäkohtainen geometria, kuten jokiuoma, alukset ja Minabin rakennukset |
 | [rendering/models/](rendering/models/) | Yhteiset 3D-mallit tankille, miehistölle ja droonille |
 | [rendering/renderer.js](rendering/renderer.js) | WebGL-puskurit, piirtojärjestys, maailman osumatestit ja HUD-projektio |
-| [ui/](ui/) ja [audio/](audio/) | Lento-ohjaimet, tutkan piirto ja peliäänet |
+| [ui/](ui/) ja [audio/](audio/) | Komentajan aloitusnäkymä, lento-ohjaimet, tutkan piirto ja peliäänet |
 | [game.js](game.js) | Pelisilmukka, pelaajan lento, yhteinen HUD ja tehtävien kytkentä |
 | [tests/mission.test.js](tests/mission.test.js) | Maayksikön reitit, tehtävien tavoitteet ja kampanjan eteneminen |
 | [GDD.md](GDD.md) | Pelisuunnitelma, kentän rakenne, taistelusäännöt ja käyttöliittymän palaute |

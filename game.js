@@ -918,32 +918,36 @@
     setText(overlayDetail, 'Avaa sivu WebGL:ää tukevassa selaimessa ja lataa se uudelleen.');
   }
 
-  try {
-    session.renderer = new Renderer(canvas, keepRouteClear, reconSites);
-    resetFlight();
-    if (savedMission > 1) setPhase('resume');
-    attachControls();
-    let phaseBeforeLoss;
-    canvas.addEventListener('webglcontextlost', event => {
-      event.preventDefault();
-      phaseBeforeLoss = session.phase;
-      setPhase('error');
-      setText(overlayTitle, '3D-yhteys katkesi');
-      setText(overlayDetail, 'Peli jatkuu, kun selain palauttaa 3D-yhteyden.');
-    });
-    // WebGL-puskurit ovat palautuksen jälkeen kelvottomia. Rakenna renderöijä
-    // uudelleen säilyttäen pelitila ja anna käyttäjän jatkaa tauolta.
-    canvas.addEventListener('webglcontextrestored', () => {
-      try {
-        session.renderer = new Renderer(canvas, keepRouteClear, reconSites);
-        applyScene();
-        setPhase(phaseBeforeLoss === 'playing' ? 'paused' : phaseBeforeLoss);
-      } catch (error) {
-        renderError(error);
-      }
-    });
-    requestAnimationFrame(frame);
-  } catch (error) {
-    renderError(error);
-  }
+  window.showCommanderIntro(() => {
+    try {
+      session.renderer = new Renderer(canvas, keepRouteClear, reconSites);
+      resetFlight();
+      if (savedMission > 1) setPhase('resume');
+      attachControls();
+      let phaseBeforeLoss;
+      canvas.addEventListener('webglcontextlost', event => {
+        event.preventDefault();
+        phaseBeforeLoss = session.phase;
+        setPhase('error');
+        setText(overlayTitle, '3D-yhteys katkesi');
+        setText(overlayDetail, 'Peli jatkuu, kun selain palauttaa 3D-yhteyden.');
+      });
+      // WebGL-puskurit ovat palautuksen jälkeen kelvottomia. Rakenna renderöijä
+      // uudelleen säilyttäen pelitila ja anna käyttäjän jatkaa tauolta.
+      canvas.addEventListener('webglcontextrestored', () => {
+        try {
+          session.renderer = new Renderer(canvas, keepRouteClear, reconSites);
+          applyScene();
+          setPhase(phaseBeforeLoss === 'playing' ? 'paused' : phaseBeforeLoss);
+        } catch (error) {
+          renderError(error);
+        }
+      });
+      previousFrame = performance.now();
+      requestAnimationFrame(frame);
+    } catch (error) {
+      renderError(error);
+    }
+    overlayTitle.focus();
+  });
 })();

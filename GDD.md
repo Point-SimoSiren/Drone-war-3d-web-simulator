@@ -4,6 +4,8 @@ Tämä dokumentti kuvaa viiden tehtävän tavoitteet, pelisäännöt ja kolmen k
 
 ## Pelin idea
 
+Peli avautuu komentajan tervehdykseen. Komentaja esittäytyy pelin kehittäjäksi ja operaatioiden suunnittelijaksi ja toivottaa pelaajan tervetulleeksi Naton erikoisjoukkojen droonijaoston pilotiksi. Pelaaja jatkaa tervehdyksestä tehtävänantoon tai tallennetun tehtävän valintaan.
+
 **Abadan, Iran – Halukkaiden koalition operaatio** alkaa tukikohdan puolustuksesta. Tehtäväketju jatkuu tankkien torjunnalla ja aseettomalla tiedustelulennolla vuorten takana. Neljäs tehtävä siirtää droonitiimin Vuoristosalmeen ja viides Minabin torille.
 
 ## Tehtäväketju

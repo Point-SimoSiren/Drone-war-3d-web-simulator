@@ -7,6 +7,7 @@
   <meta name="description" content="Suomenkielinen FPV-selainpeli, jossa lennät droonilla viidessä kuvitteellisessa tehtävässä.">
   <title>Drone War 3D</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ui/commander-intro.css">
   <!-- defer käsittelee skriptit tässä järjestyksessä, kun HUDin elementit ovat valmiina. -->
   <script defer src="levels/abadan.js"></script>
   <script defer src="levels/strait.js"></script>
@@ -39,6 +40,7 @@
   <script defer src="audio/flight-audio.js"></script>
   <script defer src="ui/flight-controls.js"></script>
   <script defer src="ui/radar.js"></script>
+  <script defer src="ui/commander-intro.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
@@ -51,13 +53,29 @@
           <p>FPV-LENTOSIMULAATTORI</p>
         </div>
       </div>
-      <div class="actions">
+      <div id="flight-actions" class="actions" hidden>
         <button id="sound" class="toolbar-button" type="button" aria-pressed="false" title="Kytke peliäänet päälle"><span class="sound-icon" aria-hidden="true"></span><span id="sound-label">Ääni pois</span></button>
         <button id="reset" class="toolbar-button" type="button" title="Aloita lento alusta"><span class="reset-icon" aria-hidden="true">↻</span><span>Uusi lento</span></button>
       </div>
     </header>
 
-    <main>
+    <main id="commander-intro" class="commander-intro" aria-labelledby="commander-title">
+      <img class="commander-portrait" src="CommanderOfTheFGame.png" width="1122" height="1402" alt="Droonijaoston komentaja valvomossa">
+      <div class="commander-message">
+        <h2 id="commander-title">Komentajan tervehdys</h2>
+        <div class="commander-transcript">
+          <p><span class="intro-transcript">Olen tämän pelin kehittäjä ja operaatioiden suunnittelija. Toimin myös droonijaoston komentajana.</span><span class="intro-typed" aria-hidden="true"></span></p>
+          <p><span class="intro-transcript">Tervetuloa Naton erikoisjoukkojen droonijaoston pilotiksi. Käy läpi tehtävänanto ennen lentoonlähtöä. Nähdään ilmassa, pilotti.</span><span class="intro-typed" aria-hidden="true"></span></p>
+        </div>
+        <div class="commander-actions">
+          <button id="commander-continue" class="start-button" type="button" hidden><i aria-hidden="true"></i>Jatka</button>
+          <button id="commander-reveal" class="commander-reveal" type="button" hidden>Näytä koko viesti</button>
+        </div>
+        <noscript>Peli tarvitsee JavaScriptin toimiakseen.</noscript>
+      </div>
+    </main>
+
+    <main id="flight-screen" hidden>
       <div class="mission-bar">
         <div class="mission"><span class="map-icon" aria-hidden="true"></span><h2><b id="location"></b> <span id="operation"></span></h2></div>
         <div class="mission-count"><span><span id="status-label">Tukikohta</span> <strong id="base-strength">–</strong></span><span><span id="remaining-label">Hyökkääjiä</span> <strong id="remaining">–</strong></span></div>
@@ -87,7 +105,7 @@
 
         <div id="game-overlay" class="start-panel" aria-labelledby="overlay-title">
           <div class="briefing-label">TEHTÄVÄNANTO</div>
-          <h3 id="overlay-title" hidden></h3>
+          <h3 id="overlay-title" tabindex="-1" hidden></h3>
           <p id="overlay-detail" hidden></p>
           <p id="briefing-objective" hidden></p>
           <div class="briefing-actions">
@@ -120,7 +138,6 @@
         </ul>
         <p class="touch-help">Lennä sauvalla ja käänny pyyhkäisemällä oikealla.</p>
       </div>
-      <noscript>Peli tarvitsee JavaScriptin toimiakseen.</noscript>
     </main>
   </div>
 </body>
