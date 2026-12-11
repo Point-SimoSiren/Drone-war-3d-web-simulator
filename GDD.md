@@ -30,7 +30,7 @@ Molempien tunnistusten valmistuttua kamera siirtyy näyttämään iskua. Omien j
 
 ### 4. Salmen avaus
 
-Drooni lähtee meren rannalta kuorma-auton, varustelaatikoiden ja kolmen oman sotilaan vierestä. Viisi liittolaisdroonia muodostaa parven pelaajan ympärille. Tutkan reittimerkit ohjaavat vuoristoiseen mutkaan, jonka taakse sotalaiva jää piiloon lähtöpaikasta. Kantamalla sotalaiva ampuu tiheitä, enintään kahdeksan laukauksen sarjoja lyhyin tauoin. Maasto ja odottavat tankkerit pysäyttävät tulituksen.
+Drooni lähtee meren rannalta kuorma-auton, varustelaatikoiden ja kolmen oman sotilaan vierestä. Viisi liittolaisdroonia muodostaa parven pelaajan ympärille. Tutkan reittimerkit ohjaavat vuoristoiseen mutkaan, jonka taakse sotalaiva jää piiloon lähtöpaikasta. Musta tuplapiippu kääntyy droonia kohti ja ampuu vuorotellen kummastakin piipusta enintään kahdeksan laukauksen sarjoja. Suuret ammukset erottuvat luotiviivojen kärjessä, ja laukausääni on matala. Maasto ja odottavat tankkerit pysäyttävät tulituksen.
 
 Pelaajan osuma sotalaivaan käynnistää parven animoidun loppukohtauksen. Tulipalo alkaa, kun kaikki kuusi osumaa on laskettu. Kamera näyttää sotalaivan uppoamisen ja siirtyy sitten seuraamaan tankkereita, jotka jatkavat matkaa vuorten ympäröimässä salmessa. Radioviesti **Salmi avattu** päättää tehtäväketjun.
 

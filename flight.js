@@ -198,6 +198,29 @@
     ]);
   }
 
+  const warshipGunModel = { mountY: 6.2, mountZ: 17.5, pivotY: 1.04, length: 4.65, spacing: .61 };
+
+  function warshipGunPose(ship, gun) {
+    const deck = cameraAxes(ship);
+    const { mountY, mountZ, pivotY } = warshipGunModel;
+    const mount = [ship.x, ship.y, ship.z].map((value, axis) =>
+      value + deck.up[axis] * mountY - deck.forward[axis] * mountZ);
+    const pivot = mount.map((value, axis) => value + deck.up[axis] * pivotY);
+    const sine = Math.sin(gun.yaw), cosine = Math.cos(gun.yaw);
+    const right = deck.right.map((value, axis) => value * cosine - deck.forward[axis] * sine);
+    const forward = deck.forward.map((value, axis) => value * cosine + deck.right[axis] * sine);
+    const pitchSine = Math.sin(gun.pitch), pitchCosine = Math.cos(gun.pitch);
+    const lifted = forward.map((value, axis) => value * pitchCosine + deck.up[axis] * pitchSine);
+    return {
+      mount: { position: mount, forward, right, up: deck.up },
+      barrels: { position: pivot, forward: lifted, right, up: cross(right, lifted) }
+    };
+  }
+
+  function poseMatrix({ position, right, up, forward }) {
+    return new Float32Array([...right, 0, ...up, 0, -forward[0], -forward[1], -forward[2], 0, ...position, 1]);
+  }
+
   // Kullakin verteksillä on yhdeksän float-arvoa [x, y, z, nx, ny, nz, r, g, b].
   // Sama asettelu on käytössä draw()-metodin attribuuttiosoitteissa.
   class Mesh {
@@ -601,13 +624,40 @@
     } else {
       mesh.box(0, deck + 1.25, -19, 5.1, 2.5, 5.2, superstructure, .55, .82);
       mesh.box(0, deck + 1, 16, 7.9, 2, 9.0, hull, .45);
-      mesh.cylinder(0, deck + 2.23, 17.5, .76, .46, superstructure, 'y', 10);
       mesh.box(0, deck + 2.8, 8.5, 3.8, 5.6, 3.3, hull, .40, .74);
       for (const x of [-4.3, 4.3]) {
         mesh.box(x, deck + .62, 18.3, .16, .08, 8.2, [.68, .68, .54]);
       }
       mesh.box(0, deck + .024, 21.6, 8.55, .045, .18, [.69, .69, .56]);
     }
+    return mesh;
+  }
+
+  function warshipGunMount(colliders) {
+    const mesh = new Mesh(colliders);
+    mesh.cylinder(0, .13, 0, 1.47, .26, [.20, .24, .24], 'y', 16);
+    mesh.box(0, .78, .19, 2.85, 1.22, 2.5, [.26, .30, .30], .32, .91);
+    mesh.box(0, .96, -1.02, 2.2, .61, .38, [.12, .15, .16], .10);
+    return mesh;
+  }
+
+  function warshipGunBarrels(colliders) {
+    const mesh = new Mesh(colliders);
+    const { length, spacing } = warshipGunModel;
+    const black = [.045, .050, .055];
+    const sleeve = [.075, .085, .092];
+    for (const x of [-spacing, spacing]) {
+      mesh.cylinder(x, 0, -length / 2, .20, length, black, 'z', 12);
+      mesh.cylinder(x, 0, -.74, .31, 1.48, sleeve, 'z', 12);
+      mesh.cylinder(x, 0, -length + .28, .27, .56, sleeve, 'z', 12);
+      mesh.cylinder(x, 0, -length - .009, .155, .018, [.013, .016, .017], 'z', 12);
+    }
+    return mesh;
+  }
+
+  function warshipShell() {
+    const mesh = new Mesh();
+    mesh.box(0, 0, .21, .29, .29, .78, [1, .77, .44], .09, .76);
     return mesh;
   }
 
@@ -1300,11 +1350,14 @@
       if (!level || this.sea) return;
       const samples = sampleHeights(level.terrainHeight);
       const colliders = [], hullColliders = [], tankerColliders = [];
+      const mountColliders = [], barrelColliders = [];
       this.sea = {
-        samples, colliders, hullColliders, tankerColliders,
+        samples, colliders, hullColliders, tankerColliders, mountColliders, barrelColliders,
         ground: this.upload(terrain(samples, true)), water: this.upload(seaWater()),
         camp: this.upload(shoreCamp(level, samples, colliders)),
-        warship: this.upload(seaVessel(false, hullColliders)), tanker: this.upload(seaVessel(true, tankerColliders))
+        warship: this.upload(seaVessel(false, hullColliders)), tanker: this.upload(seaVessel(true, tankerColliders)),
+        gunMount: this.upload(warshipGunMount(mountColliders)), gunBarrels: this.upload(warshipGunBarrels(barrelColliders)),
+        shell: this.upload(warshipShell())
       };
     }
 
@@ -1312,16 +1365,23 @@
       return this.atSea ? Math.max(0, groundHeight(x, z, this.sea.samples)) : surfaceHeight(x, z);
     }
 
-    vesselImpact(ship, origin, direction, length) {
+    vesselImpact(ship, origin, direction, length, gun) {
       if (length <= 0) return Infinity;
-      const sine = Math.sin(ship.yaw), cosine = Math.cos(ship.yaw);
-      const localVector = ([x, y, z]) => [x * cosine + z * sine, y, z * cosine - x * sine];
-      const local = localVector([origin[0] - ship.x, origin[1] - ship.y, origin[2] - ship.z]);
-      const ray = localVector(direction);
-      const end = local.map((value, axis) => value + ray[axis] * length);
-      const low = local.map((value, axis) => Math.min(value, end[axis]));
-      const high = local.map((value, axis) => Math.max(value, end[axis]));
-      return colliderImpact(local, ray, length, low, high, ship.tanker ? this.sea.tankerColliders : this.sea.hullColliders);
+      const impact = ({ position, right, up, forward }, colliders, limit) => {
+        const toLocal = vector => [dot(vector, right), dot(vector, up), -dot(vector, forward)];
+        const local = toLocal(subtract(origin, position));
+        const ray = toLocal(direction);
+        const end = local.map((value, axis) => value + ray[axis] * limit);
+        const low = local.map((value, axis) => Math.min(value, end[axis]));
+        const high = local.map((value, axis) => Math.max(value, end[axis]));
+        return colliderImpact(local, ray, limit, low, high, colliders);
+      };
+      const { hullColliders, tankerColliders, mountColliders, barrelColliders } = this.sea;
+      const hull = impact({ position: [ship.x, ship.y, ship.z], ...cameraAxes(ship) }, ship.tanker ? tankerColliders : hullColliders, length);
+      if (!gun) return hull;
+      const { mount, barrels } = warshipGunPose(ship, gun);
+      const limit = Math.min(length, hull);
+      return Math.min(hull, impact(mount, mountColliders, limit), impact(barrels, barrelColliders, limit));
     }
 
     // Palauta lähimmän staattisen pinnan etäisyys normalisoitua suuntaa pitkin.
@@ -1554,7 +1614,17 @@
         for (const ship of [naval.warship, ...naval.tankers]) {
           if (!ship.hidden && inView(ship.x, ship.y + 4, ship.z, 34)) {
             this.draw(ship.tanker ? this.sea.tanker : this.sea.warship, modelMatrix(ship.x, ship.y, ship.z, ship.yaw, 1, 1, 1, ship.pitch));
+            if (!ship.tanker) {
+              const { mount, barrels } = warshipGunPose(ship, naval.gun);
+              this.draw(this.sea.gunMount, poseMatrix(mount));
+              this.draw(this.sea.gunBarrels, poseMatrix(barrels));
+            }
           }
+        }
+        for (const { position, direction, weapon } of shots) {
+          const [dx, dy, dz] = direction;
+          this.draw(this.sea.shell, modelMatrix(...position, Math.atan2(dx, -dz), weapon.size, weapon.size, weapon.size,
+            Math.atan2(dy, Math.hypot(dx, dz))), 3);
         }
       } else {
         this.draw(this.terrain, this.identity, 1);
@@ -1614,5 +1684,6 @@
   }
 
   // game.js käyttää tätä rajapintaa. Ruudukko, osumapinnat ja shaderit pysyvät yksityisinä.
-  window.Flight3D = { Renderer, TAU, bankRoadCenter, bridge, clamp, dot, flightBounds, surfaceHeight, cameraAxes, tankModel };
+  window.Flight3D = { Renderer, TAU, bankRoadCenter, bridge, clamp, dot, flightBounds, surfaceHeight, cameraAxes, tankModel,
+    warshipGunModel, warshipGunPose };
 })();

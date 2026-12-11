@@ -3,7 +3,8 @@
 (() => {
   'use strict';
 
-  const { Renderer, TAU, clamp, dot, flightBounds, surfaceHeight, cameraAxes, tankModel } = window.Flight3D;
+  const { Renderer, TAU, clamp, dot, flightBounds, surfaceHeight, cameraAxes, tankModel, warshipGunModel,
+    warshipGunPose } = window.Flight3D;
   const mission = window.FlightMission;
   const stages = [mission, mission.followUp, mission.recon, mission.naval];
   const strait = window.StraitLevel;
@@ -84,8 +85,8 @@
       tracer: 1.25, color: [1, .92, .48], source: 'Vihollisdroonin tulitus'
     },
     warship: {
-      range: 148, cooldown: 1.1, speed: 74, size: .68, lift: 7.15, muzzle: 1.1, spread: .048,
-      rounds: 8, interval: .12, tracer: 4.1, color: [1, .67, .30], source: 'Sotalaivan tulitus'
+      range: 148, cooldown: 1.1, speed: 74, size: .98, lift: 0, muzzle: warshipGunModel.length, spread: .024,
+      rounds: 8, interval: .12, tracer: 5.0, color: [1, .67, .30], source: 'Sotalaivan tulitus'
     }
   };
   // Infinity ajastimessa tarkoittaa, ettei kyseistä tapahtumaa ole vielä ajastettu.
@@ -103,6 +104,7 @@
   let audio;
   let rotorTone;
   let rotorVolume;
+  let shipShotNoise;
   let soundEnabled = false;
 
   // Vältä DOM-kirjoitusta, kun esimerkiksi HUDin sekuntilukema on ennallaan.
@@ -260,9 +262,12 @@
     tanks = [];
     hostiles = [];
     particles = [];
+    const warship = { ...strait.warship, y: 0, pitch: 0 };
+    const gun = { yaw: Math.PI, pitch: 0, nextShot: 0, roundsLeft: 0, nextBarrel: -1 };
+    const [x, y, z] = warshipGunPose(warship, gun).barrels.position;
+    Object.assign(gun, { x, y, z });
     naval = {
-      warship: { ...strait.warship, y: 0, pitch: 0 },
-      gun: { x: strait.warship.x, y: 0, z: strait.warship.z + 17.5, nextShot: 0, roundsLeft: 0 },
+      warship, gun,
       tankers: strait.tankers.map(({ z, offset }) => ({ ...strait.channelPoint(z, offset), y: 0, pitch: 0, tanker: true })),
       crew: strait.crew.map(([x, z], index) => ({
         x, y: renderer.surfaceHeight(x, z), z, yaw: .65 + index * .85, kind: 'crew', index, origin: 0
@@ -648,7 +653,7 @@
     let locked = scanning;
     if (!recon && !naval) locked = aimedTank(origin, forward, 170) !== null;
     if (naval && !reticle.hidden && respawnAt === Infinity) {
-      const impact = renderer.vesselImpact(naval.warship, origin, forward, 175);
+      const impact = renderer.vesselImpact(naval.warship, origin, forward, 175, naval.gun);
       locked = impact !== Infinity && flightObstruction(origin, forward, impact) === Infinity;
     }
     reticle.classList.toggle('locked', locked);
@@ -700,8 +705,21 @@
     return yawAligned && Math.abs(tilt) <= pitchStep;
   }
 
+  function turnWarshipGun(gun, yaw, pitch, dt) {
+    const targetYaw = yaw - naval.warship.yaw;
+    const delta = targetYaw - gun.yaw;
+    const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+    const tilt = pitch - gun.pitch;
+    const yawStep = 3.1 * dt, pitchStep = 2.2 * dt;
+    const aligned = Math.abs(turn) <= yawStep;
+    gun.yaw = aligned ? targetYaw : gun.yaw + Math.sign(turn) * yawStep;
+    gun.pitch += clamp(tilt, -pitchStep, pitchStep);
+    return aligned && Math.abs(tilt) <= pitchStep;
+  }
+
   function engage(actor, kind, dt) {
     const weapon = weapons[kind];
+    const shipGun = kind === 'warship';
     const dx = camera.x - actor.x, dz = camera.z - actor.z;
     const yaw = Math.atan2(dx, -dz);
     // Lähtöpiste on tankilla tykin sarana. Näin suuliekki ja luotiviiva
@@ -724,6 +742,8 @@
     if (kind === 'tank') {
       // Laukaus lähtee piipun kärjestä vasta, kun torni ja piippu ovat kääntyneet kohteeseen.
       if (!turnTankTurret(actor, yaw, pitch, dt)) return;
+    } else if (shipGun) {
+      if (!turnWarshipGun(actor, yaw, pitch, dt)) return;
     } else {
       actor.yaw = yaw;
       if (kind === 'drone') actor.pitch = pitch;
@@ -737,6 +757,12 @@
       actor.roundsLeft = 0;
       return;
     }
+    const side = shipGun ? actor.nextBarrel * warshipGunModel.spacing : 0;
+    const position = origin.map((value, axis) => value + forward[axis] * weapon.muzzle + right[axis] * side);
+    if (shipGun && renderer.vesselImpact(naval.warship, position, forward, distance - weapon.muzzle) !== Infinity) {
+      actor.roundsLeft = 0;
+      return;
+    }
     // Lisää arcade-hajonta tähtäyksen sivu- ja pystysuunnassa. Normalisoi uusi suunta,
     // jotta hajonta ei muuta luodin nopeutta eikä kantamaa.
     const across = random(-weapon.spread, weapon.spread);
@@ -744,14 +770,14 @@
     const aim = forward.map((value, axis) => value + right[axis] * across + up[axis] * vertical);
     const length = Math.hypot(...aim);
     const direction = aim.map(value => value / length);
-    const position = origin.map((value, axis) => value + forward[axis] * weapon.muzzle);
     shots.push({ position, direction, weapon, remaining: weapon.range + 5, traveled: 0 });
+    if (shipGun) actor.nextBarrel = -actor.nextBarrel;
     if (!continuing) nextEnemyShot = time + .72;
     const rounds = continuing ? actor.roundsLeft : weapon.rounds ?? 1;
     actor.roundsLeft = rounds - 1;
     actor.nextShot = time + (actor.roundsLeft > 0 ? weapon.interval : weapon.cooldown + random(0, .6));
     particle(...position, 0, 0, 0, weapon.color, weapon.size * 2.8, .15, 1, .75, .95);
-    playShot(distance, weapon.size);
+    playShot(distance, weapon);
   }
 
   // Testaa luodin liike suhteessa pelaajan samanaikaiseen liikkeeseen.
@@ -1344,7 +1370,7 @@
   }
 
   function collideAtSea(origin, direction, length, obstruction) {
-    const hit = renderer.vesselImpact(naval.warship, origin, direction, Math.min(length, obstruction));
+    const hit = renderer.vesselImpact(naval.warship, origin, direction, Math.min(length, obstruction), naval.gun);
     const distance = Math.min(hit, obstruction);
     if (distance === Infinity) return false;
     const point = origin.map((value, axis) => value + direction[axis] * distance);
@@ -1476,23 +1502,52 @@
     updateAudio();
   }
 
-  function playShot(distance, size) {
+  function playShot(distance, weapon) {
     if (!audio || !soundEnabled) return;
+    const heavy = weapon === weapons.warship;
+    const duration = heavy ? .25 : .13;
+    const level = heavy ? .14 / (1 + distance / 39) : .046 / (1 + distance / 23);
     const now = audio.currentTime;
     const sound = audio.createOscillator();
     const volume = audio.createGain();
     sound.type = 'triangle';
-    sound.frequency.setValueAtTime(290 / size, now);
-    sound.frequency.exponentialRampToValueAtTime(85 / size, now + .13);
-    volume.gain.setValueAtTime(.046 / (1 + distance / 23), now);
-    volume.gain.exponentialRampToValueAtTime(.001, now + .13);
+    sound.frequency.setValueAtTime(heavy ? 112 : 290 / weapon.size, now);
+    sound.frequency.exponentialRampToValueAtTime(heavy ? 42 : 85 / weapon.size, now + duration);
+    volume.gain.setValueAtTime(level, now);
+    volume.gain.exponentialRampToValueAtTime(.001, now + duration);
     sound.connect(volume).connect(audio.destination);
     sound.onended = () => {
       sound.disconnect();
       volume.disconnect();
     };
     sound.start(now);
-    sound.stop(now + .14);
+    sound.stop(now + duration + .01);
+    if (heavy) playShipShotNoise(now, level);
+  }
+
+  function playShipShotNoise(now, level) {
+    if (!shipShotNoise) {
+      const rate = audio.sampleRate;
+      shipShotNoise = audio.createBuffer(1, Math.ceil(rate * .21), rate);
+      const samples = shipShotNoise.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = random(-1, 1);
+    }
+    const noise = audio.createBufferSource();
+    noise.buffer = shipShotNoise;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(730, now);
+    filter.frequency.exponentialRampToValueAtTime(95, now + .20);
+    const volume = audio.createGain();
+    volume.gain.setValueAtTime(level * 1.3, now);
+    volume.gain.exponentialRampToValueAtTime(.001, now + .20);
+    noise.connect(filter).connect(volume).connect(audio.destination);
+    noise.onended = () => {
+      noise.disconnect();
+      filter.disconnect();
+      volume.disconnect();
+    };
+    noise.start(now);
   }
 
   // Räjähdys syntyy suodatetusta kohinasta. Äänen vaimennus riippuu etäisyydestä kameraan.
