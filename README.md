@@ -1,6 +1,6 @@
 # Drone War 3D
 
-Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kuvitteellisen Abadanin operaation kolme tehtävää pelataan samalla kentällä. Droonitiimi puolustaa tukikohtaa, torjuu jäljelle jääneitä tankkeja ja etsii lopuksi vihollisen komentokeskuksen ja ammusvaraston.
+Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Neljännessä tehtävässä droonitiimi siirtyy erilliselle merikentälle avaamaan öljytankkerien kulkureitin.
 
 ## Käynnistys
 
@@ -19,7 +19,7 @@ Avaa pelisivu selaimessa. [Peli osoitteessa 127.0.0.1:8000](http://127.0.0.1:800
 
 ### Jatkaminen sivun lataamisen jälkeen
 
-Peli tallentaa tehtävän numeron selaimen `localStorage`-tallennustilaan heti, kun tehtävä avautuu. Kun lataat saman peliosoitteen uudelleen samalla selaimella, **Jatka tehtävästä 2** tai **Jatka tehtävästä 3** avaa pisimmälle avatun tehtävän alkuasetelman. **Aloita peli alusta** ja työkalupalkin **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät jatkovalinnan seuraavaa sivulatausta varten.
+Peli tallentaa tehtävän numeron selaimen `localStorage`-tallennustilaan heti, kun tehtävä avautuu. Kun lataat saman peliosoitteen uudelleen samalla selaimella, **Jatka tehtävästä** avaa pisimmälle avatun tehtävän 2, 3 tai 4 alkuasetelman. **Aloita peli alusta** ja työkalupalkin **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät jatkovalinnan seuraavaa sivulatausta varten.
 
 ## Ohjaimet
 
@@ -37,15 +37,16 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 
 | Tehtävä | Tavoite |
 | --- | --- |
-| **1. Tukikohdan puolustus** | Torju 12 hyökkäävää tankkia ja neljä sotilasta. Jokainen portin läpäisevä yksikkö kuluttaa yhden pisteen tukikohdan kolmesta pisteestä ja kuuluu edelleen tavoitteeseen. |
-| **2. Alueelle jääneet tankit** | Tuhoa itse viisi tankkia. Viides oma osuma käynnistää radioviestin vihollisen vetäytymisestä. |
-| **3. Tiedustelu vuorten takana** | Seuraa tutkaa aseettomalla tiedusteludroonilla pohjoisen harjanteen yli laaksoon. Varo komentokeskuksen vartijoita ja tunnista komentokeskus sekä ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Ohjusisku ja ketjuräjähdys johtavat operaation päättävään radioviestiin. |
+| **1. Tukikohdan puolustus** | Torju kymmenen hyökkäävää tankkia ja kolme sotilasta. Jokainen portin läpäisevä yksikkö kuluttaa yhden pisteen tukikohdan kolmesta pisteestä ja kuuluu edelleen tavoitteeseen. |
+| **2. Alueelle jääneet tankit** | Tuhoa itse neljä tankkia. Neljäs oma osuma käynnistää radioviestin vihollisen vetäytymisestä. |
+| **3. Tiedustelu vuorten takana** | Seuraa tutkaa aseettomalla tiedusteludroonilla pohjoisen harjanteen yli laaksoon. Varo komentokeskuksen vartijoita ja tunnista komentokeskus sekä ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Ohjusisku ja ketjuräjähdys päättävät Abadanin tehtävät. |
+| **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja lennä viiden liittolaisdroonin kanssa sotalaivaan. Kun kaikki parven droonit ovat osuneet ja laiva on uponnut, kaksi öljytankkeria jatkaa matkaa vuoristosalmen läpi. |
 
-**Seuraava tehtävänanto** avaa seuraavan tehtävän puolustuksen onnistuttua tai vetäytymisviestin jälkeen. Kun etenet tällä tavalla saman pelikerran aikana, aiemmat tankkihylyt jäävät maastoon.
+**Seuraava tehtävänanto** avaa aina ketjun seuraavan tehtävän. Abadanissa saman pelikerran aiemmat tankkihylyt jäävät maastoon. Neljäs tehtävä alkaa erillisellä merikentällä.
 
 - **Seuraa tutkaa.** Vaaleanoranssi neliö on tankkikohde, punertava piste on miehistön jäsen, punertava vinoneliö on vihollisdrooni ja vihreä ympyrä on liittolainen. Harmaa maayksikkö on reserviä. Reunanuoli ohjaa tehtävästä riippuen lähimmälle hyökkääjälle, tankille tai tiedustelun etsintäalueelle. Tunnistetut rakennukset näkyvät vaaleansinisinä neliöinä.
 - **Hyödynnä maastoa.** Joen yli kulkee silta ja sen takana tie johtaa vuoristosolan kautta seuraavaan laaksoon. Rakennukset, sillan rakenteet ja rinteet pysäyttävät vihollisen laukaukset.
-- **Seuraa rungon kuntoa.** Drooni kestää kaksi osumaa. Kolmas osuma tai törmäys tuhoaa sen. Uusi drooni ilmestyy tukikohtaan 2,7 sekunnin kuluttua, ja tehtävä jatkuu samasta tilanteesta.
+- **Seuraa rungon kuntoa.** Drooni kestää kaksi osumaa. Kolmas osuma tai törmäys tuhoaa sen. Uusi drooni ilmestyy 2,7 sekunnin kuluttua tukikohtaan tai meritehtävän rannalle.
 - **Iske törmäämällä kahdessa ensimmäisessä tehtävässä.** Tankin piippu osoittaa levossa eteenpäin. Tornin kääntyminen kohti droonia ennakoi tulitusta. Avuksi voi tulla yksi liittolaisdrooni kerrallaan. Se antaa sinulle etusijan, kun tähtäät samaan lähitankkiin.
 
 ## Tiedostot ja vastuut
@@ -55,14 +56,15 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | [index.html](index.html) | Pelisivu, WebGL-canvas, HUD, tutka, painikkeet ja skriptien latausjärjestys |
 | [style.css](style.css) | Ulkoasu, HUDin kerrokset, pienet näytöt ja kosketusohjainten asettelu |
 | [levels/abadan.js](levels/abadan.js) | Lentorajat, pinnanmuodot, silta, tukikohta, tiedustelukohteet ja iskun kuvakulma |
-| [missions/abadan-defense.js](missions/abadan-defense.js) | Kolmen tehtävän tekstit, hyökkäysreitit, reservi, täydennykset ja droonipartiot |
+| [levels/strait.js](levels/strait.js) | Erillisen merikentän maasto, rannan lähtöpaikka, parvi ja alusten lähtöpaikat |
+| [missions/abadan-defense.js](missions/abadan-defense.js) | Neljän tehtävän tekstit, Abadanin hyökkäysreitit, reservi, täydennykset ja droonipartiot |
 | [mission.js](mission.js) | Reittien eteneminen peliajalla ja tehtävien tavoite- ja päättymissäännöt |
 | [flight.js](flight.js) | Korkeusverkko, WebGL-näkymä, 3D-mallit ja rauniot, ympäristön osumatestit sekä HUD-projektio |
 | [game.js](game.js) | Ohjaus, pelisilmukka, tehtäväsiirtymät ja tallennus, yksiköiden toiminta, tehosteet ja äänet |
-| [tests/mission.test.js](tests/mission.test.js) | Maayksikön reitin sekä puolustus-, tankki- ja tiedustelutavoitteiden testit |
+| [tests/mission.test.js](tests/mission.test.js) | Maayksikön reitin ja neljän tehtävän tavoitesääntöjen testit |
 | [GDD.md](GDD.md) | Pelisuunnitelma, kentän rakenne, taistelusäännöt ja käyttöliittymän palaute |
 
-`index.html` lataa kentän, tehtäväsäännöt ja Abadanin tehtäväkortin ennen renderöintiä ja pelisilmukkaa. Tehtäväkortin `createObjective`, `followUp` ja `recon` määrittävät puolustuksen ja sen kaksi jatkotehtävää. Pelisilmukka avaa tehtävät järjestyksessä ja päivittää HUDin kunkin tavoitteen mukaan. Jokiuoman muodot, rakennusmallit ja materiaalit määritellään `flight.js`:ssä.
+`index.html` lataa molempien kenttien asetukset, tehtäväsäännöt ja tehtäväkortin ennen renderöintiä ja pelisilmukkaa. Pelisilmukka avaa tehtävät järjestyksessä, vaihtaa neljännessä tehtävässä merikenttään ja päivittää HUDin kunkin tavoitteen mukaan. Jokiuoma, rakennus- ja alusmallit sekä materiaalit määritellään `flight.js`:ssä.
 
 ### Tavalliset muutokset
 
@@ -80,6 +82,7 @@ Node.js:llä voi tarkistaa skriptien syntaksin ja Gitillä muutosten välilyönn
 
 ```sh
 node --check levels/abadan.js
+node --check levels/strait.js
 node --check mission.js
 node --check missions/abadan-defense.js
 node --check flight.js
@@ -94,8 +97,9 @@ Tarkista myös pelin toiminta selaimessa.
 2. Lennä joelle ja sillalle. Kokeile osumaa veteen tai kaiteeseen ja varmista paluu tukikohtaan.
 3. Tarkista tutkan lähimerkit ja reunanuoli. Katso tankin lepoasento ja tornin asteittainen kääntyminen. Varmista, että kiinteä este pysäyttää laukaukset ja liittolaisdrooni jättää tähtäämäsi lähitankin sinulle.
 4. Torju hyökkääjä ja tarkista laskuri sekä vihollistappioiden säilyminen paluun jälkeen. Varmista erillisellä yrityksellä, että sama portin läpäissyt yksikkö kuluttaa yhden pisteen ja kolmas eri tunkeutuja päättää tehtävän tappioon.
-5. Siirry puolustuksesta toiseen tehtävään. Tarkista, että laskuri alkaa nollasta ja vetäytymisviesti tulee viidennestä omasta tankkituhoamisesta.
+5. Siirry puolustuksesta toiseen tehtävään. Tarkista, että laskuri alkaa nollasta ja vetäytymisviesti tulee neljännestä omasta tankkituhoamisesta.
 6. Tunnista kolmannen tehtävän rakennukset. Katkaise yhden tunnistuksen näköyhteys ja tarkista, että tunnistus alkaa uudelleen. Varmista, että ohjusisku alkaa vasta molempien tunnistamisen jälkeen ja että loppuviesti seuraa ketjuräjähdystä.
-7. Lataa sivu uudelleen tehtävän 2 tai 3 avauduttua. Tarkista jatkovalinta, valitun tehtävän alkuasetelma ja paluu ensimmäiseen tehtävään. Kokeile pienellä näytöllä myös sauvaa, katselupyyhkäisyä ja korkeuspainikkeita.
+7. Avaa neljäs tehtävä. Tarkista lähtö rannalta, parven näkyminen lennolla ja paluu kuorma-auton luo, jos drooni osuu veteen. Osu sotalaivaan ja varmista, että se syttyy vasta viimeisen parven osuman jälkeen. Tarkista, että tankkerit lähtevät liikkeelle uppoamisen jälkeen.
+8. Lataa sivu uudelleen jatkotehtävän avauduttua. Tarkista jatkovalinta, valitun tehtävän alkuasetelma ja paluu ensimmäiseen tehtävään. Kokeile pienellä näytöllä myös sauvaa, katselupyyhkäisyä ja korkeuspainikkeita.
 
 Jos 3D-näkymä ei käynnisty, tarkista selaimen WebGL-tuki ja JavaScript-konsoli. Pelin virheilmoitus kertoo, jos selain menettää WebGL-yhteyden kesken lennon.

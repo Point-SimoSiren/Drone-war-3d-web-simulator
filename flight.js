@@ -71,21 +71,22 @@
   }
 
   // Laske ruudukko kerran. Piirto, pintakorkeuden kyselyt ja maasto-osumat lukevat samoja näytteitä.
-  const heights = Array.from({ length: GRID_ROWS }, (_, row) =>
+  const sampleHeights = height => Array.from({ length: GRID_ROWS }, (_, row) =>
     Float32Array.from({ length: GRID_COLUMNS }, (_, column) =>
-      terrainHeight(GRID_X + column * GRID_STEP, GRID_Z + row * GRID_STEP)));
+      height(GRID_X + column * GRID_STEP, GRID_Z + row * GRID_STEP)));
+  const heights = sampleHeights(terrainHeight);
 
-  function groundHeight(x, z) {
+  function groundHeight(x, z, samples = heights) {
     const gx = clamp((x - GRID_X) / GRID_STEP, 0, GRID_COLUMNS - 1);
     const gz = clamp((z - GRID_Z) / GRID_STEP, 0, GRID_ROWS - 1);
     const column = Math.min(Math.floor(gx), GRID_COLUMNS - 2);
     const row = Math.min(Math.floor(gz), GRID_ROWS - 2);
     const dx = gx - column;
     const dz = gz - row;
-    const a = heights[row][column];
-    const b = heights[row + 1][column];
-    const c = heights[row][column + 1];
-    const d = heights[row + 1][column + 1];
+    const a = samples[row][column];
+    const b = samples[row + 1][column];
+    const c = samples[row][column + 1];
+    const d = samples[row + 1][column + 1];
     // Jaa ruutu samalta lävistäjältä kuin terrain() ja terrainImpact().
     // Kolmion sisällä lineaarinen interpolointi vastaa piirretyn pinnan korkeutta.
     if (dx + dz <= 1) return a + (c - a) * dx + (b - a) * dz;
@@ -122,7 +123,7 @@
 
   // Hae vain liikeradan rajauslaatikon kattamat ruudut. Korkeusraja karsii ruuduista
   // ne, joita säde ei voi leikata.
-  function terrainImpact(origin, direction, limit, low, high) {
+  function terrainImpact(origin, direction, limit, low, high, samples) {
     const gridIndex = (value, start, size) => clamp(Math.floor((value - start) / GRID_STEP), 0, size - 2);
     const firstColumn = gridIndex(low[0], GRID_X, GRID_COLUMNS);
     const lastColumn = gridIndex(high[0], GRID_X, GRID_COLUMNS);
@@ -131,10 +132,10 @@
     let impact = Infinity;
     for (let row = firstRow; row <= lastRow; row++) {
       for (let col = firstColumn; col <= lastColumn; col++) {
-        const a = heights[row][col];
-        const b = heights[row + 1][col];
-        const c = heights[row][col + 1];
-        const d = heights[row + 1][col + 1];
+        const a = samples[row][col];
+        const b = samples[row + 1][col];
+        const c = samples[row][col + 1];
+        const d = samples[row + 1][col + 1];
         if (low[1] > Math.max(a, b, c, d) || high[1] < Math.min(a, b, c, d)) continue;
         const x = GRID_X + col * GRID_STEP;
         const z = GRID_Z + row * GRID_STEP;
@@ -147,6 +148,19 @@
       }
     }
     return impact;
+  }
+
+  function colliderImpact(origin, direction, length, low, high, colliders, ignoreSite) {
+    let nearest = Infinity;
+    for (const { low: min, high: max, points, site, ruined } of colliders) {
+      if (site && (site === ignoreSite || ruined !== (site.destroyedAt !== null))) continue;
+      if (high[0] < min[0] || low[0] > max[0] || high[2] < min[2] || low[2] > max[2] ||
+          high[1] < min[1] || low[1] > max[1]) continue;
+      for (let i = 0; i < points.length; i += 3) {
+        nearest = Math.min(nearest, triangleImpact(origin, direction, Math.min(length, nearest), points[i], points[i + 1], points[i + 2]));
+      }
+    }
+    return nearest;
   }
 
   // Nollakulma katsoo kohti negatiivista Z-akselia. Oikea vektori pysyy vaakatasossa,
@@ -298,9 +312,9 @@
   }
 
   // Maasto piirretään kahtena kolmiona ruutua kohti samoista näytteistä kuin maasto-osumat.
-  function terrain() {
+  function terrain(samples = heights, coastal = false) {
     const mesh = new Mesh();
-    const rows = heights.map((row, rz) => Array.from(row, (height, cx) =>
+    const rows = samples.map((row, rz) => Array.from(row, (height, cx) =>
       [GRID_X + cx * GRID_STEP, height, GRID_Z + rz * GRID_STEP]));
     const random = randomFrom(23);
     for (let row = 1; row < rows.length; row++) {
@@ -309,7 +323,9 @@
         const b = rows[row][col - 1];
         const c = rows[row - 1][col];
         const d = rows[row][col];
-        const color = tint([.56, .48, .33], .97 + random() * .06);
+        const elevation = (a[1] + b[1] + c[1] + d[1]) * .25;
+        const base = !coastal ? [.56, .48, .33] : elevation < 4 ? [.63, .56, .40] : [.46, .52, .43];
+        const color = tint(base, .97 + random() * .06);
         mesh.face([a, b, c], color);
         mesh.face([c, b, d], tint(color, .97 + random() * .06));
       }
@@ -500,6 +516,96 @@
       for (let i = 1; i < 7; i++) {
         mesh.box(x, y + .44 + i * .45, z + 8.16, 8.05, .058, .07, steel);
       }
+    }
+    return mesh;
+  }
+
+  function seaWater() {
+    const mesh = new Mesh();
+    mesh.face([[-650, 0, -1030], [-650, 0, 450], [650, 0, 450], [650, 0, -1030]], [.12, .36, .44]);
+    return mesh;
+  }
+
+  function shoreCamp(level, samples, colliders) {
+    const mesh = new Mesh(colliders);
+    const { x, z } = level.truck;
+    const y = groundHeight(x, z, samples);
+    const olive = [.31, .38, .25], canvas = [.46, .46, .32], glass = [.13, .24, .26];
+    mesh.box(x, y + 1.12, z, 2.7, .54, 7.3, [.20, .22, .16], .26);
+    mesh.box(x, y + 2.08, z - 2.18, 2.8, 1.9, 2.5, olive, .23, .89);
+    mesh.box(x, y + 2.52, z - 3.37, 2.2, .70, .12, glass, .09);
+    mesh.box(x, y + 2.32, z + 1.08, 2.82, 2.05, 4.55, canvas, .35, .89);
+    mesh.box(x, y + 1.07, z - 3.58, 2.7, .31, .24, [.20, .22, .16]);
+    for (const side of [-1, 1]) {
+      mesh.box(x + side * .99, y + 1.47, z - 3.62, .32, .25, .12, [.78, .77, .57], .04);
+      mesh.box(x + side * 1.33, y + 2.52, z - 2.35, .09, .61, 1.16, glass, .035);
+      for (const axle of [-2.32, 1.64, 2.75]) {
+        mesh.cylinder(x + side * 1.33, y + .63, z + axle, .62, .46, [.13, .15, .12], 'x', 12);
+        mesh.cylinder(x + side * 1.59, y + .63, z + axle, .27, .05, olive, 'x', 10);
+      }
+    }
+    level.crates.forEach(([cx, cz], index) => {
+      const cy = groundHeight(cx, cz, samples);
+      const height = index % 2 ? .56 : .83;
+      mesh.box(cx, cy + height / 2, cz, 1.21, height, .81, [.56, .47, .30], .06);
+      for (const strap of [-.38, .38]) {
+        mesh.box(cx + strap, cy + height + .014, cz, .095, .03, .84, olive);
+      }
+    });
+    return mesh;
+  }
+
+  function seaVessel(tanker, colliders) {
+    const mesh = new Mesh(colliders);
+    const beam = tanker ? 8.6 : 6.7;
+    const bow = tanker ? -28 : -32;
+    const stern = tanker ? 27 : 29;
+    const deck = tanker ? 4.5 : 4.2;
+    const hull = tanker ? [.51, .20, .15] : [.32, .38, .40];
+    const deckPaint = tanker ? [.27, .43, .35] : [.41, .47, .47];
+    const superstructure = tanker ? [.77, .76, .64] : [.44, .51, .52];
+    const glass = [.10, .22, .26];
+    const outline = [[0, bow], [beam * .81, bow + 9], [beam, bow + 17], [beam, stern - 4],
+      [beam * .76, stern], [-beam * .76, stern], [-beam, stern - 4], [-beam, bow + 17], [-beam * .81, bow + 9]];
+    const ring = (y, width, length) => outline.map(([x, z]) => [x * width, y, z * length]);
+    const bottom = ring(-3, .73, .90);
+    const waterline = ring(.25, .92, .97);
+    const top = ring(deck, 1, 1);
+    const start = mesh.data.length;
+    for (let i = 0; i < top.length; i++) {
+      const next = (i + 1) % top.length;
+      mesh.face([bottom[i], waterline[i], waterline[next], bottom[next]], [.28, .18, .16], [0, -1, 0]);
+      mesh.face([waterline[i], top[i], top[next], waterline[next]], hull, [0, 2, 0]);
+    }
+    mesh.face(top, deckPaint, [0, 1, 0]);
+    mesh.face(bottom, [.23, .19, .16], [0, -1, 0]);
+    mesh.addCollider(start);
+
+    const bridgeZ = tanker ? 18 : -1;
+    mesh.box(0, deck + 2.03, bridgeZ, beam * 1.55, 4.06, 10.1, superstructure, .62, .92);
+    mesh.box(0, deck + 4.64, bridgeZ - 1.2, beam * 1.22, 1.32, 5.2, glass, .45, .97);
+    mesh.box(0, deck + 5.44, bridgeZ - 1.2, beam * 1.32, .36, 5.45, superstructure, .30);
+    mesh.cylinder(0, deck + 7.52, bridgeZ + .2, .16, 4, hull, 'y', 8);
+    mesh.box(0, deck + 8.68, bridgeZ + .2, 4, .18, .31, superstructure);
+    mesh.box(0, deck + 9.55, bridgeZ + .2, .47, .38, .48, [.83, .55, .28], .12);
+
+    if (tanker) {
+      for (const x of [-3.6, 3.6]) {
+        mesh.cylinder(x, deck + .42, -7, .19, 30, [.79, .64, .37], 'z', 8);
+        for (const z of [-18, -10, -2, 6]) {
+          mesh.box(x, deck + .3, z, 2.6, .6, 2.7, deckPaint, .21);
+          mesh.cylinder(x, deck + .74, z, .53, .28, hull, 'y', 10);
+        }
+      }
+      mesh.box(0, deck + 5.12, 21.9, 2.6, 3, 2.2, [.52, .31, .23], .33);
+    } else {
+      mesh.box(0, deck + 1.25, -19, 5.1, 2.5, 5.2, superstructure, .55, .82);
+      mesh.box(0, deck + 1, 16, 7.9, 2, 9.0, hull, .45);
+      mesh.box(0, deck + 2.8, 8.5, 3.8, 5.6, 3.3, hull, .40, .74);
+      for (const x of [-4.3, 4.3]) {
+        mesh.box(x, deck + .62, 18.3, .16, .08, 8.2, [.68, .68, .54]);
+      }
+      mesh.box(0, deck + .024, 21.6, 8.55, .045, .18, [.69, .69, .56]);
     }
     return mesh;
   }
@@ -925,6 +1031,7 @@
     varying vec2 vPoint;
     uniform vec3 uForward, uRight, uUp;
     uniform vec2 uLens;
+    uniform float uSea;
     /* NOISE */
     void main() {
       vec3 ray = normalize(uForward + vPoint.x * uLens.x * uRight + vPoint.y * uLens.y * uUp);
@@ -938,6 +1045,9 @@
       float billow = noise(cloudUV) * .65 + noise(cloudUV * 2.5 + 6.0) * .25 + noise(cloudUV * 6.4) * .10;
       float clouds = smoothstep(.55, .74, billow) * smoothstep(.04, .23, height) * (1.0 - smoothstep(.54, .9, height));
       sky = mix(sky, vec3(.88, .82, .66), clouds * .42);
+      vec3 coastal = mix(vec3(.69, .80, .83), vec3(.24, .47, .62), smoothstep(0.0, .66, height));
+      coastal += vec3(.21, .19, .14) * pow(light, 20.0) + vec3(.16) * clouds;
+      sky = mix(sky, coastal, uSea);
       gl_FragColor = vec4(sky, 1.0);
     }
   `.replace('/* NOISE */', noise);
@@ -961,7 +1071,7 @@
     precision highp float;
     varying vec3 vWorld, vNormal, vColor, vLocal;
     uniform vec3 uEye;
-    uniform float uType, uAlpha, uTime;
+    uniform float uType, uAlpha, uTime, uSea;
     /* NOISE */
     float riverCenter(float x) {
       return ${bridge.z.toFixed(1)} + 31.0 * sin(x * .009) + 10.0 * sin(x * .022);
@@ -1034,13 +1144,13 @@
         base = mix(base, asphalt(alongBank, vWorld.x, ${roadHalfWidth}, junction, grain), highway);
         base = mix(base, asphalt(acrossBridge, vWorld.z, ${bridge.halfWidth}, 1.0 - highway, grain), sideRoad);
       }
-      if (uType == 4.0) {
+      if (uType == 4.0 || uType == 6.0) {
         vec2 point = vWorld.xz;
         float flow = point.x - uTime * 2.8;
         float wave = sin(flow * .42 + point.y * .53) + .56 * sin(flow * .16 - point.y * .88);
         float ripples = noise(vec2(flow * .22, point.y * .66) + vec2(0.0, uTime * .10));
         float shore = riverWidth(point.x) - abs(point.y - riverCenter(point.x));
-        base = mix(vec3(.30, .49, .43), base, smoothstep(-1.0, 9.0, shore));
+        if (uType == 4.0) base = mix(vec3(.30, .49, .43), base, smoothstep(-1.0, 9.0, shore));
         vec3 view = normalize(uEye - vWorld);
         float reflection = pow(1.0 - abs(view.y), 3.0);
         base = mix(base, vec3(.45, .63, .66), .56 * reflection);
@@ -1050,12 +1160,18 @@
       if (uType == 5.0) {
         base = asphalt(abs(vWorld.x - ${bridge.x.toFixed(1)}), vWorld.z, ${bridge.halfWidth}, 1.0, noise(vWorld.xz * 1.38));
       }
+      if (uType == 7.0) {
+        float rock = smoothstep(.10, .52, 1.0 - normal.y);
+        float grain = noise(vWorld.xz * .18) * .72 + noise(vWorld.xz * .83) * .28;
+        base = mix(base, vec3(.46, .49, .47), rock * .65) * (.79 + grain * .38);
+      }
       float lambert = max(0.0, dot(normal, normalize(vec3(.66, .34, -.66))));
       vec3 light = vec3(.65, .68, .69) + vec3(.58, .49, .37) * lambert + max(normal.y, 0.0) * .11;
       vec3 color = base * light;
       float distance = length(vWorld - uEye);
       float fog = 1.0 - exp(-distance * .0028);
       vec3 haze = mix(vec3(.66, .63, .52), vec3(.80, .72, .56), smoothstep(12.0, 100.0, vWorld.y));
+      haze = mix(haze, vec3(.62, .73, .76), uSea);
       color = mix(color, haze, fog * .92);
       if (uType == 3.0) color = mix(base, haze, fog * .24);
       gl_FragColor = vec4(color, uAlpha);
@@ -1128,9 +1244,9 @@
       const gl = canvas.getContext('webgl', { alpha: false, antialias: true, depth: true });
       if (!gl) throw new Error('WebGL ei ole käytettävissä.');
       this.gl = gl;
-      this.sky = program(gl, skyVertex, skyFragment, ['aPoint'], ['uForward', 'uRight', 'uUp', 'uLens']);
+      this.sky = program(gl, skyVertex, skyFragment, ['aPoint'], ['uForward', 'uRight', 'uUp', 'uLens', 'uSea']);
       this.world = program(gl, worldVertex, worldFragment,
-        ['aPosition', 'aNormal', 'aColor'], ['uModel', 'uView', 'uProjection', 'uEye', 'uType', 'uAlpha', 'uTime']);
+        ['aPosition', 'aNormal', 'aColor'], ['uModel', 'uView', 'uProjection', 'uEye', 'uType', 'uAlpha', 'uTime', 'uSea']);
       this.effects = program(gl, effectVertex, effectFragment,
         ['aPosition', 'aColor', 'aEffect', 'aAlpha'], ['uView', 'uProjection', 'uPointScale']);
       this.quad = gl.createBuffer();
@@ -1154,26 +1270,55 @@
         wreckTurret: scorched(turret()), wreckBarrel: scorched(barrel()), looseTrack: looseTrack(),
         drone: drone(), hostileDrone: drone(true), crewThigh: crewThigh(), crewShin: crewShin(), crewBoot: crewBoot(), shadow
       };
-      const upload = mesh => {
-        const buffer = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.data), gl.STATIC_DRAW);
-        return { buffer, count: mesh.data.length / 9 };
-      };
-      for (const [name, mesh] of Object.entries(meshes)) this[name] = upload(mesh);
+      for (const [name, mesh] of Object.entries(meshes)) this[name] = this.upload(mesh);
       this.reconStructures = reconSites.map(site => {
         const build = ruined => {
           const colliders = [];
-          const model = upload(reconStructure(site, ruined, colliders));
+          const model = this.upload(reconStructure(site, ruined, colliders));
           for (const collider of colliders) this.colliders.push({ ...collider, site, ruined });
           return model;
         };
         return { site, intact: build(false), ruins: build(true) };
       });
-      this.crewBodies = [0, 1, 2].map(variant => upload(crewBody(variant)));
-      this.wreckHulls = [0, 1, 2, 3].map(mask => upload(tank(true, mask)));
+      this.crewBodies = [0, 1, 2].map(variant => this.upload(crewBody(variant)));
+      this.wreckHulls = [0, 1, 2, 3].map(mask => this.upload(tank(true, mask)));
       this.identity = modelMatrix(0, 0, 0, 0, 1, 1, 1, 0);
       this.resize();
+    }
+
+    upload(mesh) {
+      const { gl } = this;
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.data), gl.STATIC_DRAW);
+      return { buffer, count: mesh.data.length / 9 };
+    }
+
+    setSeaLevel(level) {
+      this.atSea = !!level;
+      if (!level || this.sea) return;
+      const samples = sampleHeights(level.terrainHeight);
+      const colliders = [], hullColliders = [], tankerColliders = [];
+      this.sea = {
+        samples, colliders, hullColliders, tankerColliders,
+        ground: this.upload(terrain(samples, true)), water: this.upload(seaWater()),
+        camp: this.upload(shoreCamp(level, samples, colliders)),
+        warship: this.upload(seaVessel(false, hullColliders)), tanker: this.upload(seaVessel(true, tankerColliders))
+      };
+    }
+
+    surfaceHeight(x, z) {
+      return this.atSea ? Math.max(0, groundHeight(x, z, this.sea.samples)) : surfaceHeight(x, z);
+    }
+
+    vesselImpact(ship, origin, direction, length) {
+      if (length <= 0) return Infinity;
+      // Pelaajan lennon aikana alusten mallit ovat paikallaan ja suorassa.
+      const local = [origin[0] - ship.x, origin[1] - ship.y, origin[2] - ship.z];
+      const end = local.map((value, axis) => value + direction[axis] * length);
+      const low = local.map((value, axis) => Math.min(value, end[axis]));
+      const high = local.map((value, axis) => Math.max(value, end[axis]));
+      return colliderImpact(local, direction, length, low, high, ship.tanker ? this.sea.tankerColliders : this.sea.hullColliders);
     }
 
     // Palauta lähimmän staattisen pinnan etäisyys normalisoitua suuntaa pitkin.
@@ -1183,27 +1328,19 @@
       const end = origin.map((value, axis) => value + direction[axis] * length);
       const low = origin.map((value, axis) => Math.min(value, end[axis]));
       const high = origin.map((value, axis) => Math.max(value, end[axis]));
-      let nearest = terrainImpact(origin, direction, length, low, high);
+      const sea = this.atSea && this.sea;
+      let nearest = terrainImpact(origin, direction, length, low, high, sea ? sea.samples : heights);
       if (direction[1] !== 0) {
-        const distance = (WATER_LEVEL - origin[1]) / direction[1];
+        const distance = ((sea ? 0 : WATER_LEVEL) - origin[1]) / direction[1];
         if (distance >= 0 && distance <= length && distance < nearest) {
           const x = origin[0] + direction[0] * distance;
           const z = origin[2] + direction[2] * distance;
-          if (Math.abs(z - riverCenter(x)) <= riverHalfWidth(x) + 18) nearest = distance;
+          if (sea || Math.abs(z - riverCenter(x)) <= riverHalfWidth(x) + 18) nearest = distance;
         }
       }
       // Vertaa rajauslaatikoita ennen kalliimpia kolmiotestejä.
-      for (const collider of this.colliders) {
-        const { low: min, high: max, points, site, ruined } = collider;
-        if (site && (site === ignoreSite || ruined !== (site.destroyedAt !== null))) continue;
-        if (high[0] < min[0] || low[0] > max[0] || high[2] < min[2] || low[2] > max[2] ||
-            high[1] < min[1] || low[1] > max[1]) continue;
-        for (let i = 0; i < points.length; i += 3) {
-          const distance = triangleImpact(origin, direction, Math.min(length, nearest), points[i], points[i + 1], points[i + 2]);
-          nearest = Math.min(nearest, distance);
-        }
-      }
-      return nearest;
+      return Math.min(nearest, colliderImpact(origin, direction, Math.min(length, nearest), low, high,
+        sea ? sea.colliders : this.colliders, ignoreSite));
     }
 
     // HUD skaalautuu CSS:llä. Rajaa 3D-puskurin pikselitiheys ja leveys,
@@ -1273,9 +1410,9 @@
       // Sovita pehmeä varjo kaltevaan maahan mittaamalla korko sen reunoilta.
       const x = actor.x - .16, z = actor.z + .12;
       const rx = .53, rz = .61;
-      const model = modelMatrix(x, surfaceHeight(x, z) + .025, z, 0, rx, 1, rz, 0);
-      model[1] = (surfaceHeight(x + rx, z) - surfaceHeight(x - rx, z)) * .5;
-      model[9] = (surfaceHeight(x, z + rz) - surfaceHeight(x, z - rz)) * .5;
+      const model = modelMatrix(x, this.surfaceHeight(x, z) + .025, z, 0, rx, 1, rz, 0);
+      model[1] = (this.surfaceHeight(x + rx, z) - this.surfaceHeight(x - rx, z)) * .5;
+      model[9] = (this.surfaceHeight(x, z + rz) - this.surfaceHeight(x, z - rz)) * .5;
       this.draw(this.shadow, model, 2, .53);
     }
 
@@ -1370,7 +1507,7 @@
       for (const attribute of ['aPosition', 'aColor', 'aEffect', 'aAlpha']) gl.disableVertexAttribArray(effects[attribute]);
     }
 
-    render(camera, tanks, allies, hostiles, particles, time, shots) {
+    render(camera, tanks, allies, hostiles, particles, time, shots, naval) {
       this.resize();
       const { gl, sky, world } = this;
       const axes = cameraAxes(camera);
@@ -1394,6 +1531,7 @@
       gl.uniform3fv(sky.uRight, axes.right);
       gl.uniform3fv(sky.uUp, axes.up);
       gl.uniform2f(sky.uLens, FOV * this.aspect, FOV);
+      gl.uniform1f(sky.uSea, naval ? 1 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.disableVertexAttribArray(sky.aPoint);
 
@@ -1405,14 +1543,26 @@
       gl.uniformMatrix4fv(world.uProjection, false, this.projection);
       gl.uniform3fv(world.uEye, eye);
       gl.uniform1f(world.uTime, time);
-      this.draw(this.terrain, this.identity, 1);
-      this.draw(this.water, this.identity, 4);
-      this.draw(this.bridge, this.identity);
-      this.draw(this.bridgeRoad, this.identity, 5);
-      this.draw(this.scenery, this.identity);
-      this.draw(this.base, this.identity);
-      for (const { site, intact, ruins } of this.reconStructures) {
-        if (inView(site.x, site.y + 4, site.z, 17)) this.draw(site.destroyedAt === null ? intact : ruins, this.identity);
+      gl.uniform1f(world.uSea, naval ? 1 : 0);
+      if (naval) {
+        this.draw(this.sea.ground, this.identity, 7);
+        this.draw(this.sea.water, this.identity, 6);
+        this.draw(this.sea.camp, this.identity);
+        for (const ship of [naval.warship, ...naval.tankers]) {
+          if (!ship.hidden && inView(ship.x, ship.y + 4, ship.z, 34)) {
+            this.draw(ship.tanker ? this.sea.tanker : this.sea.warship, modelMatrix(ship.x, ship.y, ship.z, 0, 1, 1, 1, ship.pitch));
+          }
+        }
+      } else {
+        this.draw(this.terrain, this.identity, 1);
+        this.draw(this.water, this.identity, 4);
+        this.draw(this.bridge, this.identity);
+        this.draw(this.bridgeRoad, this.identity, 5);
+        this.draw(this.scenery, this.identity);
+        this.draw(this.base, this.identity);
+        for (const { site, intact, ruins } of this.reconStructures) {
+          if (inView(site.x, site.y + 4, site.z, 17)) this.draw(site.destroyedAt === null ? intact : ruins, this.identity);
+        }
       }
 
       // Varjot ja hiukkaset lukevat syvyyttä kirjoittamatta sitä. Muuten läpinäkyvä
@@ -1438,6 +1588,7 @@
         }
       }
       for (const ally of allies) {
+        if (ally.hidden) continue;
         this.draw(this.drone, modelMatrix(ally.x, ally.y, ally.z, ally.yaw, 1, 1, 1, ally.pitch));
       }
       for (const actor of hostiles) {

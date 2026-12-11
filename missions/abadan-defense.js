@@ -22,8 +22,6 @@
   advance('tank', 61, -31, 24, 'east', 3, 65);
   advance('tank', -82, -45, 37, 'west', -2, 60);
   advance('tank', 94, -43, 45, 'east', 2, 60);
-  advance('tank', -109, -38, 58, 'west', -3, 68);
-  advance('tank', 122, -37, 66, 'east', 3, 69);
   advance('tank', -2, -157, 2, 'bridge', 0, 53);
   advance('tank', 3, -173, 15, 'bridge', 0, 57);
   advance('tank', -9, -188, 31, 'bridge', 0, 62);
@@ -31,7 +29,6 @@
   advance('crew', -16, 5, 0, 'west', -2, 50);
   advance('crew', 21, -1, 13, 'east', 2, 50);
   advance('crew', -42, -16, 31, 'west', -2, 58);
-  advance('crew', 47, -18, 54, 'east', 2, 58);
 
   // Reservi pitää asemansa. Se näkyy maastossa ja voi edelleen reagoida pelaajaan.
   function reserve(kind, positions) {
@@ -39,11 +36,11 @@
       ground.push({ kind, station: [x, z], yaw: Math.atan2(base.x - x, z - base.z) });
     }
   }
-  reserve('tank', [[-140, -36], [143, -12], [-196, -6], [203, -8], [-189, -65], [134, -47],
+  reserve('tank', [[-109, -38], [122, -37], [-140, -36], [143, -12], [-196, -6], [203, -8], [-189, -65], [134, -47],
     [-70, -191], [-145, -177], [-217, -172], [126, -184], [210, -162], [73, -305],
     [-151, -407], [13, -374], [177, -414], [81, -486], [-210, -378], [-95, -378],
     [-53, -429], [89, -388], [230, -374], [-166, -470], [-14, -497], [182, -487]]);
-  reserve('crew', [[69, -213], [-137, -394], [42, -399], [195, -438]]);
+  reserve('crew', [[47, -18], [69, -213], [-137, -394], [42, -399], [195, -438]]);
 
   window.FlightMission = {
     location: 'Abadan, Iran', operation: 'Halukkaiden koalition operaatio',
@@ -58,11 +55,11 @@
       briefing: 'Hyökkäys on torjuttu. Tiedusteludroonit ovat havainneet vihollisen panssarivaunuja yhä alueella. Droonitiimille on uusi komennus.',
       objectiveText: 'Tuhoa alueelle jääneet vihollistankit. Voit hyödyntää tutkaa niiden löytämisessä',
       startLabel: 'Aloita toinen tehtävä',
-      quota: 5,
+      quota: 4,
       crewReminder: 'Tehtävänäsi on nyt tuhota vain tankkeja!',
-      // Jos reservi on jo kärsinyt poikkeuksellisen suuret tappiot, täydennys
+      // Jos reservi on jo kärsinyt suuret tappiot, täydennys
       // saapuu uusista asemista. Aiemman taistelun hylyt jäävät paikoilleen.
-      reinforcements: [[-90, -34], [77, -39], [-118, -15], [112, -5], [56, -27]],
+      reinforcements: [[-90, -34], [77, -39], [-118, -15], [112, -5]],
       interrupted: 'Tehtävä keskeytetty',
       dispatch: 'Esikunta droonitiimille. Vihollinen on aloittanut vetäytymisen. Loppujen vihollisjoukkojen eliminointitehtävä on keskeytetty.',
       closing: 'Pysy valmiudessa. Esikunta valmistelee tiedustelulentoa kauimmaiseen laaksoon.'
@@ -75,6 +72,15 @@
       guards: [[-37, -727], [-21, -724], [-3, -728], [-37, -741], [-35, -755], [-18, -754], [-2, -747], [1, -762]],
       victory: 'Abadanin operaatio päättynyt',
       dispatch: 'Esikunta droonitiimille. Osuma ammusvarastoon vahvistettu. Ketjuräjähdys tuhosi myös komentokeskuksen. Kaikki tehtävät Abadanissa on suoritettu.',
+      closing: 'Esikunta siirtää droonitiimin rannikolle. Rahtiliikenne odottaa salmen avautumista.'
+    },
+    naval: {
+      title: 'Salmen avaus',
+      briefing: 'Esikunta droonitiimille. Öljytankkerit odottavat vuorten ympäröimässä merisalmessa. Sotalaiva tukkii väylän. Nousette rannalta kuorma-auton vierestä osana drooniparvea.',
+      objectiveText: 'Lennä parven mukana merelle ja osu sotalaivaan. Kun koko parvi on osunut, tankkerit voivat jatkaa matkaa.',
+      startLabel: 'Aloita meritehtävä',
+      victory: 'Salmi avattu',
+      dispatch: 'Esikunta droonitiimille. Sotalaiva on uponnut. Öljytankkerit ovat päässeet jatkamaan matkaa salmen läpi.',
       closing: 'Hyvää työtä kaverit! Pelin jatkokehitys on työn alla. Palatkaa ajoittain takaisin uusia komennuksia varten.'
     },
     ground, strength, maxAllies: 1,

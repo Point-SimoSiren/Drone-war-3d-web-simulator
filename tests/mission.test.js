@@ -6,13 +6,13 @@ const { resolve } = require('node:path');
 const { runInNewContext } = require('node:vm');
 
 const window = {};
-for (const file of ['levels/abadan.js', 'mission.js', 'missions/abadan-defense.js']) {
+for (const file of ['levels/abadan.js', 'levels/strait.js', 'mission.js', 'missions/abadan-defense.js']) {
   runInNewContext(readFileSync(resolve(__dirname, '..', file), 'utf8'), { window });
 }
 const { positionGround } = window.MissionRules;
 const mission = window.FlightMission;
 
-test('Vetäytyminen alkaa vasta jatkotehtävän viidennestä omasta tankkituhoamisesta', () => {
+test('Vetäytyminen alkaa vasta jatkotehtävän neljännestä omasta tankkituhoamisesta', () => {
   const tanks = Array.from({ length: 10 }, () => ({ destroyedAt: null }));
   tanks[0].destroyedAt = 0;
   const objective = window.MissionRules.clearArmor(tanks, 8, mission.followUp.quota);
@@ -23,12 +23,39 @@ test('Vetäytyminen alkaa vasta jatkotehtävän viidennestä omasta tankkituhoam
   objective.update(8);
   assert.equal(objective.remaining, 8);
   assert.equal(objective.personalKills, 0);
-  for (let hits = 1; hits <= 5; hits++) {
+  for (let hits = 1; hits <= 4; hits++) {
     tanks[hits + 1].destroyedAt = 1 + hits;
     objective.update(8 + hits);
     assert.equal(objective.personalKills, hits);
-    assert.equal(objective.outcome, hits === 5 ? 'withdrawal' : null);
+    assert.equal(objective.outcome, hits === 4 ? 'withdrawal' : null);
   }
+});
+
+test('Sotalaiva syttyy vasta koko parven osuttua ja väylä avautuu sen upottua', () => {
+  const companions = window.StraitLevel.formation.length;
+  const objective = window.MissionRules.openStrait(companions);
+  objective.update(20);
+  assert.equal(objective.hits, 0);
+  assert.equal(objective.fireAt, null);
+
+  objective.registerImpact(21);
+  objective.registerImpact(23);
+  assert.equal(objective.playerHitAt, 21);
+  assert.equal(objective.hits, 1);
+  const lastImpact = objective.impactAt(companions - 1);
+  objective.update(lastImpact - .01);
+  assert.equal(objective.hits, objective.total - 1);
+  assert.equal(objective.fireAt, null);
+  assert.equal(objective.passageAt, null);
+
+  objective.update(lastImpact);
+  assert.equal(objective.hits, objective.total);
+  assert.equal(objective.fireAt, lastImpact);
+  assert.ok(objective.passageAt > lastImpact);
+  objective.update(objective.passageAt);
+  assert.equal(objective.outcome, null);
+  objective.update(objective.passageAt + 12);
+  assert.equal(objective.outcome, 'won');
 });
 
 test('Tiedustelu vaatii yhtäjaksoisen havainnon kummastakin rakennuksesta', () => {
@@ -84,13 +111,14 @@ test('Reservi saa jäädä kentälle mutta myös hyökkäävä jalkaväki kuuluu
   const units = mission.ground.map(order => ({ order, destroyedAt: null }));
   const defense = mission.createObjective(units);
   assert.equal(units.filter(unit => unit.order.kind === 'tank').length, 36);
-  assert.equal(defense.remaining, 16);
+  assert.equal(defense.remaining, 13);
+  assert.equal(defense.targets.filter(unit => unit.order.kind === 'tank').length, 10);
   for (const unit of defense.targets.filter(unit => unit.order.kind === 'tank')) unit.destroyedAt = 1;
   defense.update();
-  assert.equal(defense.remaining, 4);
+  assert.equal(defense.remaining, 3);
   assert.equal(defense.outcome, null);
   for (const unit of defense.targets) unit.destroyedAt = 2;
   defense.update();
   assert.equal(defense.outcome, 'won');
-  assert.equal(units.filter(unit => unit.destroyedAt === null).length, 28);
+  assert.equal(units.filter(unit => unit.destroyedAt === null).length, 31);
 });

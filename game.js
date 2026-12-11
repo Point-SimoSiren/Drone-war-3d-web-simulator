@@ -5,10 +5,12 @@
 
   const { Renderer, TAU, clamp, dot, flightBounds, surfaceHeight, cameraAxes, tankModel } = window.Flight3D;
   const mission = window.FlightMission;
+  const stages = [mission, mission.followUp, mission.recon, mission.naval];
+  const strait = window.StraitLevel;
   const missionSavePrefix = 'dronewar3d.abadan.mission.';
   const savedMission = readSavedMission();
   let assignment = mission;
-  const { positionGround, nearPath, clearArmor, reconAndStrike } = window.MissionRules;
+  const { positionGround, nearPath, clearArmor, reconAndStrike, openStrait } = window.MissionRules;
   const { base, reconArea } = window.FlightLevel;
   const reconSites = (reconArea?.sites ?? []).map(site => ({ ...site, y: surfaceHeight(site.x, site.z), destroyedAt: null }));
   const depot = reconSites.find(site => site.id === 'depot');
@@ -85,6 +87,7 @@
   // Infinity ajastimessa tarkoittaa, ettei kyseistä tapahtumaa ole vielä ajastettu.
   // Tankin destroyedAt === null merkitsee, että tankki on yhä toiminnassa.
   let renderer;
+  let naval = null;
   let camera, tanks, allies, hostiles, particles, shots, time, nextAlly, respawnAt, hitUntil, eventUntil, playerHits, objective;
   let hull, damageUntil, nextEnemyShot;
   let phase = 'ready';
@@ -134,8 +137,9 @@
   function readSavedMission() {
     try {
       const storage = window.localStorage;
-      if (mission.recon && storage.getItem(missionSavePrefix + '3') === '3') return 3;
-      if (mission.followUp && storage.getItem(missionSavePrefix + '2') === '2') return 2;
+      for (let number = stages.length; number >= 2; number--) {
+        if (stages[number - 1] && storage.getItem(missionSavePrefix + number) === String(number)) return number;
+      }
     } catch {
       return 1;
     }
@@ -145,6 +149,7 @@
   function nextMissionNumber() {
     if (assignment === mission && objective.outcome === 'won' && mission.followUp) return 2;
     if (assignment === mission.followUp && objective.outcome === 'withdrawal' && mission.recon) return 3;
+    if (assignment === mission.recon && objective.outcome === 'won' && mission.naval) return 4;
     return 0;
   }
 
@@ -163,6 +168,8 @@
   function resetFlight() {
     lastCrewHit = -Infinity;
     assignment = mission;
+    naval = null;
+    renderer.setSeaLevel(null);
     time = 0;
     nextAlly = Infinity;
     nextEnemyShot = 0;
@@ -239,9 +246,44 @@
     updateHud();
   }
 
+  function prepareNaval() {
+    assignment = mission.naval;
+    renderer.setSeaLevel(strait);
+    time = 0;
+    nextHud = 0;
+    hitUntil = 0;
+    tanks = [];
+    hostiles = [];
+    particles = [];
+    naval = {
+      warship: { ...strait.warship, y: 0, pitch: 0 },
+      tankers: strait.tankers.map(ship => ({ ...ship, y: 0, pitch: 0, tanker: true })),
+      crew: strait.crew.map(([x, z], index) => ({
+        x, y: renderer.surfaceHeight(x, z), z, yaw: .65 + index * .85, kind: 'crew', index, origin: 0
+      })),
+      nextEffectAt: 0
+    };
+    objective = openStrait(strait.formation.length);
+    setText(byId('location'), strait.location);
+    setText(byId('operation'), '– Tehtävä 4 · ' + assignment.title);
+    spawnDrone();
+    eventLabel.hidden = true;
+    updateCount();
+    setPhase('ready');
+    updateHud();
+  }
+
   // Tyhjennä ilmassa olevat laukaukset ja palauta runko, kun pelaaja saa uuden droonin.
   function spawnDrone() {
-    camera = { ...base, y: surfaceHeight(base.x, base.z) + 5.3, yaw: 0, pitch: -.060, vx: 0, vy: 0, vz: 0 };
+    const { x, z, clearance = 5.3 } = naval ? strait.launch : base;
+    const yaw = naval ? Math.atan2(naval.warship.x - x, z - naval.warship.z) : 0;
+    camera = { x, z, y: renderer.surfaceHeight(x, z) + clearance, yaw, pitch: naval ? 0 : -.060, vx: 0, vy: 0, vz: 0 };
+    if (naval) {
+      allies = strait.formation.map(([dx, dy, dz]) => ({
+        x: x + dx, y: Math.max(camera.y + dy, renderer.surfaceHeight(x + dx, z + dz) + 2.2),
+        z: z + dz, yaw, pitch: 0
+      }));
+    }
     respawnAt = Infinity;
     shots = [];
     damageUntil = 0;
@@ -262,7 +304,7 @@
     setText(flightState, { ready: 'VALMIINA', resume: 'VALMIINA', playing: 'LENNOSSA', paused: 'TAUOLLA', finished: resultLabel[objective?.outcome], error: 'EI YHTEYTTÄ' }[next]);
     overlayTitle.hidden = next === 'playing';
     const withdrawal = next === 'finished' && objective.outcome === 'withdrawal';
-    const operationComplete = next === 'finished' && assignment === mission.recon;
+    const operationComplete = next === 'finished' && (assignment === mission.recon || assignment === mission.naval);
     byId('briefing-objective').hidden = next !== 'ready' && !withdrawal && !operationComplete;
     overlayDetail.hidden = next === 'playing';
     start.hidden = next === 'error';
@@ -270,7 +312,7 @@
     const advances = next === 'finished' && nextMissionNumber() > 0;
     for (const marker of allyMarkers) marker.hidden = true;
     if (next === 'resume') {
-      const savedAssignment = savedMission === 2 ? mission.followUp : mission.recon;
+      const savedAssignment = stages[savedMission - 1];
       setText(overlayTitle, 'Jatka operaatiota');
       setText(overlayDetail, savedAssignment.title);
       setText(startLabel, 'Jatka tehtävästä ' + savedMission);
@@ -338,7 +380,7 @@
     if (phase === 'resume' || phase === 'finished') {
       const fromSave = phase === 'resume';
       const number = fromSave ? savedMission : nextMissionNumber();
-      if (fromSave) {
+      if (fromSave && number < 4) {
         // Tallennus sisältää vain tehtävän numeron. Aloita vastaavasta reservistä.
         const cleared = number === 3 ? mission.followUp.quota : 0;
         tanks = tanks.filter(tank => !tank.order.path).slice(cleared);
@@ -346,6 +388,7 @@
       }
       if (number === 2) prepareFollowUp();
       else if (number === 3) prepareRecon();
+      else if (number === 4) prepareNaval();
       else resetFlight();
       return;
     }
@@ -361,6 +404,16 @@
   }
 
   function updateCount() {
+    if (naval) {
+      setText(byId('status-label'), 'Parven osumat');
+      setText(byId('base-strength'), objective.hits + ' / ' + objective.total);
+      setText(byId('remaining-label'), 'Vaihe');
+      const underway = objective.passageAt !== null && time >= objective.passageAt;
+      const status = objective.fireAt !== null ? 'Uppoaa' : objective.playerHitAt === null ? 'Lento' : 'Parvi iskee';
+      setText(byId('remaining'), underway ? 'Salmi vapaa' : status);
+      setText(byId('waypoint-label'), 'SOTALAIVA');
+      return;
+    }
     if (assignment === mission.recon) {
       setText(byId('status-label'), 'Tunnistettu');
       setText(byId('base-strength'), objective.located.size + ' / ' + reconSites.length);
@@ -375,7 +428,7 @@
     setText(byId('remaining-label'), clearing ? 'Tankkeja' : 'Hyökkääjiä');
     setText(byId('waypoint-label'), clearing ? 'TANKKI' : 'HYÖKKÄÄJÄ');
     setText(byId('remaining'), String(objective.remaining));
-    setText(byId('base-strength'), clearing ? String(objective.personalKills) : objective.strength + ' / ' + mission.strength);
+    setText(byId('base-strength'), clearing ? objective.personalKills + ' / ' + assignment.quota : objective.strength + ' / ' + mission.strength);
   }
 
   function distanceToUnit(unit) {
@@ -396,6 +449,7 @@
   }
 
   function waypointTarget() {
+    if (naval) return objective.playerHitAt === null ? naval.warship : null;
     if (assignment !== mission.recon) return nearestAttacker();
     return objective.launchAt === null ? searchArea : depot;
   }
@@ -483,7 +537,10 @@
       if (tank.destroyedAt === null) mark(tank, assignment === mission.followUp || tank.order.path ? '#f4c38e' : '#93968a', 'square');
     }
     const target = waypointTarget();
-    if (assignment === mission.recon) {
+    if (naval) {
+      if (target) mark(target, '#f4c38e', distanceToUnit(target) > range ? 'arrow' : 'square');
+      for (const ship of naval.tankers) mark(ship, '#a3e6ee', 'square');
+    } else if (assignment === mission.recon) {
       mark(target, '#a3e6ee', distanceToUnit(target) > range ? 'arrow' : 'circle');
       for (const site of objective.located) mark(site, '#a3e6ee', 'square');
     } else if (target && distanceToUnit(target) > range) {
@@ -493,7 +550,7 @@
       const reserve = actor.order && !actor.order.path && !actor.guard;
       mark(actor, reserve ? '#93968a' : '#ff8975', actor.kind === 'drone' ? 'diamond' : 'dot');
     }
-    for (const ally of allies) mark(ally, '#d6f69c', 'circle');
+    for (const ally of allies) if (!ally.hidden) mark(ally, '#d6f69c', 'circle');
     radar.fillStyle = '#eef2c8';
     radar.beginPath();
     radar.moveTo(center, center - 10);
@@ -555,7 +612,7 @@
     setText(byId('flight-time'), pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60));
     setText(byId('speed'), pad(Math.round(Math.hypot(camera.vx, camera.vy, camera.vz) * 3.6)));
     // Mittaa korkeus alapuoliseen osumapintaan. Sillan alla lukema tulee esimerkiksi vedestä.
-    const altitude = renderer.worldImpact([camera.x, camera.y, camera.z], [0, -1, 0], flightBounds.ceiling + 10);
+    const altitude = renderer.worldImpact([camera.x, camera.y, camera.z], [0, -1, 0], (naval ? strait.bounds : flightBounds).ceiling + 10);
     setText(byId('altitude'), pad(Math.round(altitude === Infinity ? 0 : altitude)));
     radarDraw();
   }
@@ -573,8 +630,16 @@
   function updateMarkers() {
     const recon = assignment === mission.recon;
     const scanning = recon && objective.scanning !== null;
-    reticle.hidden = recon && objective.launchAt !== null;
-    reticle.classList.toggle('locked', recon ? scanning : aimedTank([camera.x, camera.y, camera.z], cameraAxes(camera).forward, 170) !== null);
+    const origin = [camera.x, camera.y, camera.z];
+    const forward = cameraAxes(camera).forward;
+    reticle.hidden = (recon && objective.launchAt !== null) || (!!naval && objective.playerHitAt !== null);
+    let locked = scanning;
+    if (!recon && !naval) locked = aimedTank(origin, forward, 170) !== null;
+    if (naval && !reticle.hidden && respawnAt === Infinity) {
+      const impact = renderer.vesselImpact(naval.warship, origin, forward, 175);
+      locked = impact !== Infinity && renderer.worldImpact(origin, forward, impact) === Infinity;
+    }
+    reticle.classList.toggle('locked', locked);
     reticle.classList.toggle('hit', !recon && time < hitUntil);
     viewport.classList.toggle('taking-fire', time + hitRecovery - .24 < damageUntil);
     setText(targetLock, scanning ? 'TUNNISTUS ' + Math.floor(objective.scanProgress * 100) + ' %' : time < hitUntil ? 'OSUMA' : 'KOHDE');
@@ -587,7 +652,7 @@
     if (zonePoint) setText(waypointDistance, Math.round(distance) + ' m');
     allyMarkers.forEach((marker, index) => {
       const ally = allies[index];
-      placeMarker(marker, ally && phase === 'playing' && renderer.project([ally.x, ally.y + .78, ally.z], camera));
+      placeMarker(marker, !naval && ally && phase === 'playing' && renderer.project([ally.x, ally.y + .78, ally.z], camera));
     });
   }
 
@@ -903,6 +968,116 @@
     }
   }
 
+  function lookAt(view, x, y, z) {
+    const dx = x - view.x, dz = z - view.z;
+    return { ...view, yaw: Math.atan2(dx, -dz), pitch: Math.atan2(y - view.y, Math.hypot(dx, dz)), vx: 0, vy: 0, vz: 0 };
+  }
+
+  function startNavalImpact(point) {
+    objective.registerImpact(time);
+    const { warship } = naval;
+    camera = lookAt(strait.strikeView, warship.x, 6, warship.z);
+    allies.forEach((ally, index) => {
+      // Loppukohtauksen paikat ja osumat ovat ennalta animoituja.
+      ally.start = [warship.x - 19 + 8.5 * index, 12 + index * 1.7, warship.z + 44 + 4 * index];
+      ally.end = [warship.x + (index % 2 ? 3.9 : -3.9), 4.3, warship.z + 19 - 8.4 * index];
+      [ally.x, ally.y, ally.z] = ally.start;
+    });
+    setHull(0);
+    clearInput();
+    updateAudio();
+    explosion(...point, .55);
+    notice('Osuma · Parvi iskee sotalaivaan', 2.5);
+  }
+
+  function moveSwarm(dt) {
+    const blend = 1 - Math.exp(-dt * 4.2);
+    const { warship } = naval;
+    const sine = Math.sin(camera.yaw), cosine = Math.cos(camera.yaw);
+    allies.forEach((ally, index) => {
+      const [dx, dy, dz] = strait.formation[index];
+      const x = camera.x + dx * cosine - dz * sine;
+      const z = camera.z + dx * sine + dz * cosine;
+      const overShip = Math.abs(x - warship.x) < 11 && Math.abs(z - warship.z) < 34;
+      const y = Math.max(camera.y + dy + .24 * Math.sin(time * 2.4 + index),
+        renderer.surfaceHeight(x, z) + 2.2, overShip ? 15.5 : 0);
+      ally.x += (x - ally.x) * blend;
+      ally.y += (y - ally.y) * blend;
+      ally.z += (z - ally.z) * blend;
+      ally.yaw = camera.yaw;
+      ally.pitch = camera.pitch * .48;
+    });
+  }
+
+  function moveStrikeSwarm() {
+    allies.forEach((ally, index) => {
+      if (ally.hidden) return;
+      const endAt = objective.impactAt(index);
+      const progress = clamp((time - objective.playerHitAt) / (endAt - objective.playerHitAt), 0, 1);
+      if (progress === 1) {
+        ally.hidden = true;
+        explosion(...ally.end, .45);
+        return;
+      }
+      const [dx, dy, dz] = ally.end.map((value, axis) => value - ally.start[axis]);
+      ally.x = ally.start[0] + dx * progress;
+      ally.y = ally.start[1] + dy * progress + 3 * Math.sin(Math.PI * progress);
+      ally.z = ally.start[2] + dz * progress;
+      ally.yaw = Math.atan2(dx, -dz);
+      ally.pitch = Math.atan2(dy + 3 * Math.PI * Math.cos(Math.PI * progress), Math.hypot(dx, dz));
+    });
+  }
+
+  function updateNaval(dt) {
+    if (objective.playerHitAt === null) {
+      moveCamera(dt);
+      if (objective.playerHitAt === null && respawnAt === Infinity) moveSwarm(dt);
+      return;
+    }
+    const wasBurning = objective.fireAt !== null;
+    objective.update(time);
+    moveStrikeSwarm();
+    if (objective.fireAt === null) return;
+    const { warship, tankers } = naval;
+    if (!wasBurning) {
+      explosion(warship.x, 6, warship.z, 3.0);
+      notice('Koko parvi osui · Sotalaiva palaa ja uppoaa', 6.8);
+    }
+    if (time < objective.passageAt) {
+      const sink = (time - objective.fireAt) / (objective.passageAt - objective.fireAt);
+      warship.y = -29 * sink * sink;
+      warship.pitch = -.36 * sink;
+      if (time >= naval.nextEffectAt && sink < .72) {
+        naval.nextEffectAt = time + .115;
+        const x = warship.x + random(-3.8, 3.8);
+        const z = warship.z + random(-12, 14);
+        const y = Math.max(1.7, warship.y + random(5, 9));
+        particle(x, y, z, .1, 4.6, .3, [1, .49, .15], random(3, 5), .55, 1, .74, .78);
+        particle(x, y + 3.1, z, -.35, 5.2, .8, [.22, .24, .24], random(6, 11), 4.2, 0, 1.9, .78);
+      }
+      return;
+    }
+
+    if (!warship.hidden) {
+      warship.hidden = true;
+      notice('Salmi vapaa · Öljytankkerit jatkavat matkaa', 5);
+    }
+    const elapsed = time - objective.passageAt;
+    const distance = 21 * (elapsed - .85 * (1 - Math.exp(-elapsed / .85)));
+    const foam = time >= naval.nextEffectAt;
+    tankers.forEach((ship, index) => {
+      ship.z = strait.tankers[index].z - distance;
+      if (foam) {
+        for (const side of [-1, 1]) {
+          particle(ship.x + side * 4.2, .32, ship.z + 27, side * 1.4, .024, 1.0, [.73, .89, .91], 3.6, 1.6, 0, 1.35, .46);
+        }
+      }
+    });
+    if (foam) naval.nextEffectAt = time + .12;
+    const midpoint = (tankers[0].z + tankers[1].z) / 2;
+    camera = lookAt({ x: -3, y: 76, z: midpoint + 118 }, 0, 5, midpoint);
+  }
+
   // Suosi näkyvää hyökkääjää ja jätä pelaajan tähtäämä tankki vapaaksi.
   // Pieni satunnaisosa estää liittolaista valitsemasta aina samaa tasatilanteessa.
   function sendAllies(origin, forward, playerTarget) {
@@ -1012,7 +1187,8 @@
   }
 
   function look(dx, dy) {
-    if (respawnAt !== Infinity || (assignment === mission.recon && objective.launchAt !== null)) return;
+    if (respawnAt !== Infinity || (assignment === mission.recon && objective.launchAt !== null) ||
+        (naval && objective.playerHitAt !== null)) return;
     camera.yaw = (camera.yaw + dx + TAU) % TAU;
     camera.pitch = clamp(camera.pitch - dy, -1.22, 1.22);
   }
@@ -1059,7 +1235,7 @@
     const distance = tank ? 12.5 : 6;
     let x = impactX - Math.sin(bearing) * distance;
     let z = impactZ + Math.cos(bearing) * distance;
-    let y = Math.max(impactY - (tank ? 1.9 : 0), surfaceHeight(x, z)) + (tank ? 5.2 : 3.2);
+    let y = Math.max(impactY - (tank ? 1.9 : 0), renderer.surfaceHeight(x, z)) + (tank ? 5.2 : 3.2);
     if (!tank) {
       const sight = [impactX - x, impactY - y, impactZ - z];
       const length = Math.hypot(...sight);
@@ -1082,7 +1258,7 @@
     } else {
       explosion(impactX, impactY, impactZ, .55);
     }
-    notice(reason + ' · Paluu tukikohtaan', respawnDelay);
+    notice(reason + (naval ? ' · Paluu rannalle' : ' · Paluu tukikohtaan'), respawnDelay);
   }
 
   function moveCamera(dt) {
@@ -1090,7 +1266,7 @@
       if (time >= respawnAt) {
         spawnDrone();
         updateAudio();
-        notice('Uusi drooni tukikohdassa');
+        notice(naval ? 'Uusi drooni rannalla' : 'Uusi drooni tukikohdassa');
       }
       return;
     }
@@ -1109,16 +1285,39 @@
     camera.vz += ((forward * axes.forward[2] + strafe * axes.right[2]) * speed - camera.vz) * blend;
     camera.vy += (forward * axes.forward[1] * speed + vertical * 8.2 - camera.vy) * blend;
 
-    const nextX = clamp(camera.x + camera.vx * dt, flightBounds.minX, flightBounds.maxX);
-    const nextZ = clamp(camera.z + camera.vz * dt, flightBounds.minZ, flightBounds.maxZ);
-    const nextY = Math.min(camera.y + camera.vy * dt, flightBounds.ceiling);
+    const bounds = naval ? strait.bounds : flightBounds;
+    const nextX = clamp(camera.x + camera.vx * dt, bounds.minX, bounds.maxX);
+    const nextZ = clamp(camera.z + camera.vz * dt, bounds.minZ, bounds.maxZ);
+    const nextY = Math.min(camera.y + camera.vy * dt, bounds.ceiling);
     // Testaa koko aiotun liikeaskeleen jana. Pelkkä loppupisteen tarkistus
     // päästäisi droonin esimerkiksi ohuen kaiteen läpi hitaalla ruudunpäivityksellä.
     const origin = [camera.x, camera.y, camera.z];
     const delta = [nextX - camera.x, nextY - camera.y, nextZ - camera.z];
     const length = Math.hypot(...delta);
     const direction = length > 0 ? delta.map(value => value / length) : axes.forward;
-    let obstruction = renderer.worldImpact(origin, direction, length);
+    const obstruction = renderer.worldImpact(origin, direction, length);
+    const collided = naval ? collideAtSea(origin, direction, length, obstruction) : collideOnLand(origin, direction, length, obstruction);
+    if (collided) return;
+    camera.vx = (nextX - camera.x) / dt;
+    camera.vy = (nextY - camera.y) / dt;
+    camera.vz = (nextZ - camera.z) / dt;
+    camera.x = nextX;
+    camera.y = nextY;
+    camera.z = nextZ;
+  }
+
+  function collideAtSea(origin, direction, length, obstruction) {
+    for (const ship of naval.tankers) obstruction = Math.min(obstruction, renderer.vesselImpact(ship, origin, direction, length));
+    const hit = renderer.vesselImpact(naval.warship, origin, direction, Math.min(length, obstruction));
+    const distance = Math.min(hit, obstruction);
+    if (distance === Infinity) return false;
+    const point = origin.map((value, axis) => value + direction[axis] * distance);
+    if (hit < obstruction) startNavalImpact(point);
+    else showImpact(point, null);
+    return true;
+  }
+
+  function collideOnLand(origin, direction, length, obstruction) {
     for (const ally of allies) obstruction = Math.min(obstruction, actorImpact(ally, 0, droneRadii, origin, direction, length));
     for (const tank of tanks) {
       for (const part of tank.debris) {
@@ -1141,14 +1340,9 @@
       const point = origin.map((value, axis) => value + direction[axis] * impact);
       const tank = tankHit && tankHit.distance < obstruction && tankHit.tank.destroyedAt === null ? tankHit.tank : null;
       collideAt(point, tank, obstruction < (tankHit?.distance ?? Infinity) ? struckHostile : null);
-      return;
+      return true;
     }
-    camera.vx = (nextX - camera.x) / dt;
-    camera.vy = (nextY - camera.y) / dt;
-    camera.vz = (nextZ - camera.z) / dt;
-    camera.x = nextX;
-    camera.y = nextY;
-    camera.z = nextZ;
+    return false;
   }
 
   function updateFlight(dt) {
@@ -1178,11 +1372,16 @@
       tankEffects(tank);
     }
     for (const actor of hostiles) positionHostile(actor);
-    const recon = assignment === mission.recon;
-    if (!recon || objective.launchAt === null) updateFlight(dt);
     const previousStrength = objective.strength;
-    if (recon) updateRecon(dt);
-    else objective.update(playerHits);
+    if (naval) {
+      updateNaval(dt);
+    } else if (assignment === mission.recon) {
+      if (objective.launchAt === null) updateFlight(dt);
+      updateRecon(dt);
+    } else {
+      updateFlight(dt);
+      objective.update(playerHits);
+    }
     particles = particles.filter(item => {
       item.age += dt;
       if (item.age >= item.life) return false;
@@ -1210,7 +1409,8 @@
 
   function updateAudio() {
     if (!audio || !rotorVolume) return;
-    const gain = soundEnabled && phase === 'playing' && respawnAt === Infinity ? .031 : 0;
+    const airborne = respawnAt === Infinity && (!naval || objective.playerHitAt === null);
+    const gain = soundEnabled && phase === 'playing' && airborne ? .031 : 0;
     rotorVolume.gain.setTargetAtTime(gain, audio.currentTime, .1);
   }
 
@@ -1389,7 +1589,7 @@
       redraw = true;
     }
     if (redraw) {
-      renderer.render(camera, tanks, allies, hostiles, particles, time, shots);
+      renderer.render(camera, tanks, allies, naval ? naval.crew : hostiles, particles, time, shots, naval);
       updateMarkers();
       redraw = false;
     }
@@ -1421,6 +1621,7 @@
     canvas.addEventListener('webglcontextrestored', () => {
       try {
         renderer = new Renderer(canvas, keepRouteClear, reconSites);
+        if (naval) renderer.setSeaLevel(strait);
         setPhase(phaseBeforeLoss === 'playing' ? 'paused' : phaseBeforeLoss);
       } catch (error) {
         renderError(error);
