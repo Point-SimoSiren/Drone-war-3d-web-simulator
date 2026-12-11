@@ -82,6 +82,10 @@
     drone: {
       range: 50, cooldown: 2.9, speed: 28, size: .42, lift: 0, muzzle: .76, spread: .13,
       tracer: 1.25, color: [1, .92, .48], source: 'Vihollisdroonin tulitus'
+    },
+    warship: {
+      range: 116, cooldown: 2.6, speed: 54, size: .56, lift: 7.15, muzzle: 1.1, spread: .065,
+      rounds: 3, interval: .22, tracer: 3.2, color: [1, .67, .30], source: 'Sotalaivan tulitus'
     }
   };
   // Infinity ajastimessa tarkoittaa, ettei kyseistä tapahtumaa ole vielä ajastettu.
@@ -250,6 +254,7 @@
     assignment = mission.naval;
     renderer.setSeaLevel(strait);
     time = 0;
+    nextEnemyShot = 0;
     nextHud = 0;
     hitUntil = 0;
     tanks = [];
@@ -257,11 +262,12 @@
     particles = [];
     naval = {
       warship: { ...strait.warship, y: 0, pitch: 0 },
-      tankers: strait.tankers.map(ship => ({ ...ship, y: 0, pitch: 0, tanker: true })),
+      gun: { x: strait.warship.x, y: 0, z: strait.warship.z + 17.5, nextShot: 0, roundsLeft: 0 },
+      tankers: strait.tankers.map(({ z, offset }) => ({ ...strait.channelPoint(z, offset), y: 0, pitch: 0, tanker: true })),
       crew: strait.crew.map(([x, z], index) => ({
         x, y: renderer.surfaceHeight(x, z), z, yaw: .65 + index * .85, kind: 'crew', index, origin: 0
       })),
-      nextEffectAt: 0
+      nextEffectAt: 0, waypointIndex: 0
     };
     objective = openStrait(strait.formation.length);
     setText(byId('location'), strait.location);
@@ -276,9 +282,11 @@
   // Tyhjennä ilmassa olevat laukaukset ja palauta runko, kun pelaaja saa uuden droonin.
   function spawnDrone() {
     const { x, z, clearance = 5.3 } = naval ? strait.launch : base;
-    const yaw = naval ? Math.atan2(naval.warship.x - x, z - naval.warship.z) : 0;
+    const firstWaypoint = naval && strait.waypoints[0];
+    const yaw = firstWaypoint ? Math.atan2(firstWaypoint.x - x, z - firstWaypoint.z) : 0;
     camera = { x, z, y: renderer.surfaceHeight(x, z) + clearance, yaw, pitch: naval ? 0 : -.060, vx: 0, vy: 0, vz: 0 };
     if (naval) {
+      naval.waypointIndex = 0;
       allies = strait.formation.map(([dx, dy, dz]) => ({
         x: x + dx, y: Math.max(camera.y + dy, renderer.surfaceHeight(x + dx, z + dz) + 2.2),
         z: z + dz, yaw, pitch: 0
@@ -411,7 +419,7 @@
       const underway = objective.passageAt !== null && time >= objective.passageAt;
       const status = objective.fireAt !== null ? 'Uppoaa' : objective.playerHitAt === null ? 'Lento' : 'Parvi iskee';
       setText(byId('remaining'), underway ? 'Salmi vapaa' : status);
-      setText(byId('waypoint-label'), 'SOTALAIVA');
+      setText(byId('waypoint-label'), naval.waypointIndex < strait.waypoints.length ? 'SALMEN REITTI' : 'SOTALAIVA');
       return;
     }
     if (assignment === mission.recon) {
@@ -449,7 +457,7 @@
   }
 
   function waypointTarget() {
-    if (naval) return objective.playerHitAt === null ? naval.warship : null;
+    if (naval) return objective.playerHitAt === null ? strait.waypoints[naval.waypointIndex] ?? naval.warship : null;
     if (assignment !== mission.recon) return nearestAttacker();
     return objective.launchAt === null ? searchArea : depot;
   }
@@ -538,7 +546,11 @@
     }
     const target = waypointTarget();
     if (naval) {
-      if (target) mark(target, '#f4c38e', distanceToUnit(target) > range ? 'arrow' : 'square');
+      if (target) {
+        const ship = target === naval.warship;
+        const shape = distanceToUnit(target) > range ? 'arrow' : ship ? 'square' : 'circle';
+        mark(target, ship ? '#f4c38e' : '#d6f69c', shape);
+      }
       for (const ship of naval.tankers) mark(ship, '#a3e6ee', 'square');
     } else if (assignment === mission.recon) {
       mark(target, '#a3e6ee', distanceToUnit(target) > range ? 'arrow' : 'circle');
@@ -637,7 +649,7 @@
     if (!recon && !naval) locked = aimedTank(origin, forward, 170) !== null;
     if (naval && !reticle.hidden && respawnAt === Infinity) {
       const impact = renderer.vesselImpact(naval.warship, origin, forward, 175);
-      locked = impact !== Infinity && renderer.worldImpact(origin, forward, impact) === Infinity;
+      locked = impact !== Infinity && flightObstruction(origin, forward, impact) === Infinity;
     }
     reticle.classList.toggle('locked', locked);
     reticle.classList.toggle('hit', !recon && time < hitUntil);
@@ -663,7 +675,16 @@
 
   // Sama ehto estää uuden tulituksen ja pelaajan saamat osumat tukikohdassa sekä paluuviiveen aikana.
   function playerExposed() {
-    return respawnAt === Infinity && Math.hypot(camera.x - base.x, camera.z - base.z) > baseSafeRadius;
+    return respawnAt === Infinity && (naval ? objective.playerHitAt === null :
+      Math.hypot(camera.x - base.x, camera.z - base.z) > baseSafeRadius);
+  }
+
+  function flightObstruction(origin, direction, length) {
+    let impact = renderer.worldImpact(origin, direction, length);
+    if (naval) {
+      for (const ship of naval.tankers) impact = Math.min(impact, renderer.vesselImpact(ship, origin, direction, length));
+    }
+    return impact;
   }
 
   function turnTankTurret(tank, yaw, pitch, dt) {
@@ -712,7 +733,7 @@
     const continuing = actor.roundsLeft > 0;
     if (time < actor.nextShot || (!continuing && time < nextEnemyShot)) return;
     const { forward, right, up } = cameraAxes({ yaw, pitch });
-    if (renderer.worldImpact(origin, forward, distance) !== Infinity) {
+    if (flightObstruction(origin, forward, distance) !== Infinity) {
       actor.roundsLeft = 0;
       return;
     }
@@ -763,7 +784,7 @@
       const { position, direction, weapon } = shot;
       const step = weapon.speed * dt;
       const length = Math.min(shot.remaining, step);
-      const sceneryHit = renderer.worldImpact(position, direction, length);
+      const sceneryHit = flightObstruction(position, direction, length);
       const playerHit = playerExposed() ? projectileHit(shot, length, length / step, player) : Infinity;
       // Vain ensimmäinen osuma vaikuttaa. Samalla etäisyydellä este suojaa pelaajaa.
       const impact = Math.min(sceneryHit, playerHit);
@@ -975,6 +996,7 @@
 
   function startNavalImpact(point) {
     objective.registerImpact(time);
+    shots = [];
     const { warship } = naval;
     camera = lookAt(strait.strikeView, warship.x, 6, warship.z);
     allies.forEach((ally, index) => {
@@ -1030,8 +1052,19 @@
 
   function updateNaval(dt) {
     if (objective.playerHitAt === null) {
+      const player = { x: camera.x, y: camera.y, z: camera.z, yaw: 0 };
       moveCamera(dt);
-      if (objective.playerHitAt === null && respawnAt === Infinity) moveSwarm(dt);
+      if (objective.playerHitAt !== null) return;
+      moveShots(dt, player);
+      if (playerExposed()) {
+        while (naval.waypointIndex < strait.waypoints.length && camera.z <= strait.waypoints[naval.waypointIndex].z + 15) {
+          naval.waypointIndex++;
+        }
+        moveSwarm(dt);
+        engage(naval.gun, 'warship', dt);
+      } else {
+        naval.gun.roundsLeft = 0;
+      }
       return;
     }
     const wasBurning = objective.fireAt !== null;
@@ -1066,16 +1099,20 @@
     const distance = 21 * (elapsed - .85 * (1 - Math.exp(-elapsed / .85)));
     const foam = time >= naval.nextEffectAt;
     tankers.forEach((ship, index) => {
-      ship.z = strait.tankers[index].z - distance;
+      const { z, offset } = strait.tankers[index];
+      Object.assign(ship, strait.channelPoint(z - distance, offset));
       if (foam) {
+        const sine = Math.sin(ship.yaw), cosine = Math.cos(ship.yaw);
         for (const side of [-1, 1]) {
-          particle(ship.x + side * 4.2, .32, ship.z + 27, side * 1.4, .024, 1.0, [.73, .89, .91], 3.6, 1.6, 0, 1.35, .46);
+          particle(ship.x + side * 4.2 * cosine - 27 * sine, .32, ship.z + side * 4.2 * sine + 27 * cosine,
+            side * 1.4, .024, 1.0, [.73, .89, .91], 3.6, 1.6, 0, 1.35, .46);
         }
       }
     });
     if (foam) naval.nextEffectAt = time + .12;
     const midpoint = (tankers[0].z + tankers[1].z) / 2;
-    camera = lookAt({ x: -3, y: 76, z: midpoint + 118 }, 0, 5, midpoint);
+    const view = strait.channelPoint(midpoint + 129);
+    camera = lookAt({ x: view.x, y: 91, z: view.z }, (tankers[0].x + tankers[1].x) / 2, 5, midpoint);
   }
 
   // Suosi näkyvää hyökkääjää ja jätä pelaajan tähtäämä tankki vapaaksi.
@@ -1295,7 +1332,7 @@
     const delta = [nextX - camera.x, nextY - camera.y, nextZ - camera.z];
     const length = Math.hypot(...delta);
     const direction = length > 0 ? delta.map(value => value / length) : axes.forward;
-    const obstruction = renderer.worldImpact(origin, direction, length);
+    const obstruction = flightObstruction(origin, direction, length);
     const collided = naval ? collideAtSea(origin, direction, length, obstruction) : collideOnLand(origin, direction, length, obstruction);
     if (collided) return;
     camera.vx = (nextX - camera.x) / dt;
@@ -1307,7 +1344,6 @@
   }
 
   function collideAtSea(origin, direction, length, obstruction) {
-    for (const ship of naval.tankers) obstruction = Math.min(obstruction, renderer.vesselImpact(ship, origin, direction, length));
     const hit = renderer.vesselImpact(naval.warship, origin, direction, Math.min(length, obstruction));
     const distance = Math.min(hit, obstruction);
     if (distance === Infinity) return false;

@@ -77,7 +77,7 @@
     naval: {
       title: 'Salmen avaus',
       briefing: 'Esikunta droonitiimille. Öljytankkerit odottavat vuorten ympäröimässä merisalmessa. Sotalaiva tukkii väylän. Nousette rannalta kuorma-auton vierestä osana drooniparvea.',
-      objectiveText: 'Lennä parven mukana merelle ja osu sotalaivaan. Kun koko parvi on osunut, tankkerit voivat jatkaa matkaa.',
+      objectiveText: 'Seuraa tutkan reittimerkkejä salmen mutkan ympäri. Sotalaiva tulittaa lähestyvää parvea. Osu laivaan, jotta tankkerit pääsevät jatkamaan matkaa.',
       startLabel: 'Aloita meritehtävä',
       victory: 'Salmi avattu',
       dispatch: 'Esikunta droonitiimille. Sotalaiva on uponnut. Öljytankkerit ovat päässeet jatkamaan matkaa salmen läpi.',

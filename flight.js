@@ -601,6 +601,7 @@
     } else {
       mesh.box(0, deck + 1.25, -19, 5.1, 2.5, 5.2, superstructure, .55, .82);
       mesh.box(0, deck + 1, 16, 7.9, 2, 9.0, hull, .45);
+      mesh.cylinder(0, deck + 2.23, 17.5, .76, .46, superstructure, 'y', 10);
       mesh.box(0, deck + 2.8, 8.5, 3.8, 5.6, 3.3, hull, .40, .74);
       for (const x of [-4.3, 4.3]) {
         mesh.box(x, deck + .62, 18.3, .16, .08, 8.2, [.68, .68, .54]);
@@ -1313,12 +1314,14 @@
 
     vesselImpact(ship, origin, direction, length) {
       if (length <= 0) return Infinity;
-      // Pelaajan lennon aikana alusten mallit ovat paikallaan ja suorassa.
-      const local = [origin[0] - ship.x, origin[1] - ship.y, origin[2] - ship.z];
-      const end = local.map((value, axis) => value + direction[axis] * length);
+      const sine = Math.sin(ship.yaw), cosine = Math.cos(ship.yaw);
+      const localVector = ([x, y, z]) => [x * cosine + z * sine, y, z * cosine - x * sine];
+      const local = localVector([origin[0] - ship.x, origin[1] - ship.y, origin[2] - ship.z]);
+      const ray = localVector(direction);
+      const end = local.map((value, axis) => value + ray[axis] * length);
       const low = local.map((value, axis) => Math.min(value, end[axis]));
       const high = local.map((value, axis) => Math.max(value, end[axis]));
-      return colliderImpact(local, direction, length, low, high, ship.tanker ? this.sea.tankerColliders : this.sea.hullColliders);
+      return colliderImpact(local, ray, length, low, high, ship.tanker ? this.sea.tankerColliders : this.sea.hullColliders);
     }
 
     // Palauta lähimmän staattisen pinnan etäisyys normalisoitua suuntaa pitkin.
@@ -1550,7 +1553,7 @@
         this.draw(this.sea.camp, this.identity);
         for (const ship of [naval.warship, ...naval.tankers]) {
           if (!ship.hidden && inView(ship.x, ship.y + 4, ship.z, 34)) {
-            this.draw(ship.tanker ? this.sea.tanker : this.sea.warship, modelMatrix(ship.x, ship.y, ship.z, 0, 1, 1, 1, ship.pitch));
+            this.draw(ship.tanker ? this.sea.tanker : this.sea.warship, modelMatrix(ship.x, ship.y, ship.z, ship.yaw, 1, 1, 1, ship.pitch));
           }
         }
       } else {

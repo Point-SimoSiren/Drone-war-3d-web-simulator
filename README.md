@@ -40,11 +40,11 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | **1. Tukikohdan puolustus** | Torju kymmenen hyökkäävää tankkia ja kolme sotilasta. Jokainen portin läpäisevä yksikkö kuluttaa yhden pisteen tukikohdan kolmesta pisteestä ja kuuluu edelleen tavoitteeseen. |
 | **2. Alueelle jääneet tankit** | Tuhoa itse neljä tankkia. Neljäs oma osuma käynnistää radioviestin vihollisen vetäytymisestä. |
 | **3. Tiedustelu vuorten takana** | Seuraa tutkaa aseettomalla tiedusteludroonilla pohjoisen harjanteen yli laaksoon. Varo komentokeskuksen vartijoita ja tunnista komentokeskus sekä ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Ohjusisku ja ketjuräjähdys päättävät Abadanin tehtävät. |
-| **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja lennä viiden liittolaisdroonin kanssa sotalaivaan. Kun kaikki parven droonit ovat osuneet ja laiva on uponnut, kaksi öljytankkeria jatkaa matkaa vuoristosalmen läpi. |
+| **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja seuraa parven mukana tutkan reittimerkkejä mutkan ympäri. Väistä sotalaivan tulitusta ja osu laivaan. Kun koko parvi on osunut ja laiva uponnut, kaksi öljytankkeria jatkaa matkaa salmen läpi. |
 
 **Seuraava tehtävänanto** avaa aina ketjun seuraavan tehtävän. Abadanissa saman pelikerran aiemmat tankkihylyt jäävät maastoon. Neljäs tehtävä alkaa erillisellä merikentällä.
 
-- **Seuraa tutkaa.** Vaaleanoranssi neliö on tankkikohde, punertava piste on miehistön jäsen, punertava vinoneliö on vihollisdrooni ja vihreä ympyrä on liittolainen. Harmaa maayksikkö on reserviä. Reunanuoli ohjaa tehtävästä riippuen lähimmälle hyökkääjälle, tankille tai tiedustelun etsintäalueelle. Tunnistetut rakennukset näkyvät vaaleansinisinä neliöinä.
+- **Seuraa tutkaa.** Vaaleanoranssi neliö on viholliskohde, punertava piste on miehistön jäsen, punertava vinoneliö on vihollisdrooni ja vihreä ympyrä on liittolainen tai salmen reittimerkki. Harmaa maayksikkö on reserviä. Reunanuoli ohjaa tehtävän kohteeseen tai seuraavalle reittimerkille. Tunnistetut rakennukset ja öljytankkerit näkyvät vaaleansinisinä neliöinä.
 - **Hyödynnä maastoa.** Joen yli kulkee silta ja sen takana tie johtaa vuoristosolan kautta seuraavaan laaksoon. Rakennukset, sillan rakenteet ja rinteet pysäyttävät vihollisen laukaukset.
 - **Seuraa rungon kuntoa.** Drooni kestää kaksi osumaa. Kolmas osuma tai törmäys tuhoaa sen. Uusi drooni ilmestyy 2,7 sekunnin kuluttua tukikohtaan tai meritehtävän rannalle.
 - **Iske törmäämällä kahdessa ensimmäisessä tehtävässä.** Tankin piippu osoittaa levossa eteenpäin. Tornin kääntyminen kohti droonia ennakoi tulitusta. Avuksi voi tulla yksi liittolaisdrooni kerrallaan. Se antaa sinulle etusijan, kun tähtäät samaan lähitankkiin.
@@ -99,7 +99,7 @@ Tarkista myös pelin toiminta selaimessa.
 4. Torju hyökkääjä ja tarkista laskuri sekä vihollistappioiden säilyminen paluun jälkeen. Varmista erillisellä yrityksellä, että sama portin läpäissyt yksikkö kuluttaa yhden pisteen ja kolmas eri tunkeutuja päättää tehtävän tappioon.
 5. Siirry puolustuksesta toiseen tehtävään. Tarkista, että laskuri alkaa nollasta ja vetäytymisviesti tulee neljännestä omasta tankkituhoamisesta.
 6. Tunnista kolmannen tehtävän rakennukset. Katkaise yhden tunnistuksen näköyhteys ja tarkista, että tunnistus alkaa uudelleen. Varmista, että ohjusisku alkaa vasta molempien tunnistamisen jälkeen ja että loppuviesti seuraa ketjuräjähdystä.
-7. Avaa neljäs tehtävä. Tarkista lähtö rannalta, parven näkyminen lennolla ja paluu kuorma-auton luo, jos drooni osuu veteen. Osu sotalaivaan ja varmista, että se syttyy vasta viimeisen parven osuman jälkeen. Tarkista, että tankkerit lähtevät liikkeelle uppoamisen jälkeen.
+7. Avaa neljäs tehtävä. Varmista, että mutka peittää sotalaivan rannalta ja tutka ohjaa sen ympäri. Tarkista, että laiva avaa tulen kantamalla ja maasto pysäyttää laukaukset. Varmista, että laiva syttyy viimeisen parven osuman jälkeen ja tankkerit jatkavat matkaa vasta uppoamisen jälkeen.
 8. Lataa sivu uudelleen jatkotehtävän avauduttua. Tarkista jatkovalinta, valitun tehtävän alkuasetelma ja paluu ensimmäiseen tehtävään. Kokeile pienellä näytöllä myös sauvaa, katselupyyhkäisyä ja korkeuspainikkeita.
 
 Jos 3D-näkymä ei käynnisty, tarkista selaimen WebGL-tuki ja JavaScript-konsoli. Pelin virheilmoitus kertoo, jos selain menettää WebGL-yhteyden kesken lennon.

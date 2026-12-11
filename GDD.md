@@ -30,7 +30,7 @@ Molempien tunnistusten valmistuttua kamera siirtyy näyttämään iskua. Omien j
 
 ### 4. Salmen avaus
 
-Drooni lähtee meren rannalta kuorma-auton, varustelaatikoiden ja kolmen oman sotilaan vierestä. Viisi liittolaisdroonia muodostaa pelin parven pelaajan ympärille. Tutka näyttää sotalaivan ja kaksi salmessa odottavaa öljytankkeria.
+Drooni lähtee meren rannalta kuorma-auton, varustelaatikoiden ja kolmen oman sotilaan vierestä. Viisi liittolaisdroonia muodostaa parven pelaajan ympärille. Tutkan reittimerkit ohjaavat vuoristoiseen mutkaan, jonka taakse sotalaiva jää piiloon lähtöpaikasta. Kantamalla sotalaiva ampuu vuorotellen lyhyitä sarjoja ja taukoja. Maasto ja odottavat tankkerit pysäyttävät tulituksen.
 
 Pelaajan osuma sotalaivaan käynnistää parven animoidun loppukohtauksen. Tulipalo alkaa, kun kaikki kuusi osumaa on laskettu. Kamera näyttää sotalaivan uppoamisen ja siirtyy sitten seuraamaan tankkereita, jotka jatkavat matkaa vuorten ympäröimässä salmessa. Radioviesti **Salmi avattu** päättää tehtäväketjun.
 
@@ -60,7 +60,7 @@ Lennettävä alue on noin 784 × 1 016 pelimetriä ja lentokatto on 195 pelimetr
 
 ### Vuoristosalmi
 
-Merikenttä on noin 460 × 792 pelimetriä. Eteläpään ranta avautuu kapeaan, pohjoiseen jatkuvaan merisalmeen. Vuorijonot rajaavat väylää molemmin puolin. Rannan maasto, vesi, kuorma-auto, varustelaatikot ja alukset toimivat lennon osumapintoina.
+Merikenttä on noin 460 × 792 pelimetriä. Eteläpään ranta avautuu kapeaan merisalmeen, joka kaartuu vuorisen niemen ympäri. Tankkerit seuraavat samaa kaarretta salmen avauduttua. Rannan maasto, vesi, kuorma-auto, varustelaatikot ja alukset toimivat lennon osumapintoina.
 
 ## Yksiköt
 
