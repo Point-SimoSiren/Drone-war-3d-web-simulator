@@ -84,8 +84,8 @@
       tracer: 1.25, color: [1, .92, .48], source: 'Vihollisdroonin tulitus'
     },
     warship: {
-      range: 116, cooldown: 2.6, speed: 54, size: .56, lift: 7.15, muzzle: 1.1, spread: .065,
-      rounds: 3, interval: .22, tracer: 3.2, color: [1, .67, .30], source: 'Sotalaivan tulitus'
+      range: 148, cooldown: 1.1, speed: 74, size: .68, lift: 7.15, muzzle: 1.1, spread: .048,
+      rounds: 8, interval: .12, tracer: 4.1, color: [1, .67, .30], source: 'Sotalaivan tulitus'
     }
   };
   // Infinity ajastimessa tarkoittaa, ettei kyseistä tapahtumaa ole vielä ajastettu.
