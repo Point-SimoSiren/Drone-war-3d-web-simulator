@@ -81,7 +81,16 @@
       startLabel: 'Aloita meritehtävä',
       victory: 'Salmi avattu',
       dispatch: 'Esikunta droonitiimille. Sotalaiva on uponnut. Öljytankkerit ovat päässeet jatkamaan matkaa salmen läpi.',
-      closing: 'Hyvää työtä kaverit! Pelin jatkokehitys on työn alla. Palatkaa ajoittain takaisin uusia komennuksia varten.'
+      closing: 'Esikunta on saanut uuden tiedustelutiedon Minabista.'
+    },
+    minab: {
+      title: 'Minabin tori',
+      briefing: 'Esikunta droonitiimille. Tiedustelun mukaan vihollisjoukkojen komentaja on Minabin torilla siviilien joukossa. Komentajalla on valkoinen kaapu ja valkoinen huivi sekä pistooli kädessään.',
+      objectiveText: 'Tunnista komentaja näköhavainnosta. Odota vapaata tähtäyslinjaa ja käytä droonin haulikkoa näppäimellä F tai AMMU-painikkeella.',
+      startLabel: 'Aloita Minabin tehtävä',
+      victory: 'Minabin tehtävä suoritettu',
+      dispatch: 'Esikunta droonitiimille. Komentaja on eliminoitu. Minabin tehtävä on päättynyt.',
+      closing: 'Hyvää työtä. Pysykää valmiudessa uusia komennuksia varten.'
     },
     ground, strength, maxAllies: 1,
     createObjective: units => window.MissionRules.defendBase(units, strength,

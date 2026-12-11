@@ -1035,6 +1035,96 @@
     return mesh;
   }
 
+  function minabMarket(level, colliders) {
+    const mesh = new Mesh(colliders);
+    const paving = new Mesh();
+    paving.face([[-320, 0, -320], [-320, 0, 320], [320, 0, 320], [320, 0, -320]], [.65, .52, .35]);
+    const random = randomFrom(375);
+    for (let z = -36; z < 28; z += 4) {
+      for (let x = -28; x < 28; x += 4) {
+        paving.box(x + 2, .004, z + 2, 3.94, .012, 3.94, tint([.64, .58, .48], .93 + .14 * random()));
+      }
+    }
+    const walls = [[.73, .58, .44], [.69, .50, .39], [.78, .68, .52], [.66, .55, .46]];
+    const dark = [.24, .20, .17];
+    level.buildings.forEach(([x, z, width, length, height], index) => {
+      const wall = walls[index % walls.length];
+      mesh.box(x, height / 2, z, width, height, length, wall, .38);
+      mesh.box(x, height + .33, z, width + .28, .66, length + .28, tint(wall, .84), .42);
+      // Torille näkyvillä julkisivuilla on ovia, säleikköjä ja värilliset katokset.
+      const front = z < -8 ? 1 : -1;
+      const faceZ = z + front * (length / 2 + .05);
+      mesh.box(x + width * .19, 1.48, faceZ, 2.2, 2.96, .13, dark, .17);
+      for (const column of [-.32, 0, .32]) {
+        mesh.box(x + column * width, height * .64, faceZ, 1.48, 1.25, .16, [.31, .31, .26], .11);
+        mesh.box(x + column * width, height * .64 - .69, faceZ + front * .14, 1.78, .13, .33, tint(wall, 1.13), .04);
+      }
+      if (index % 3 === 0) {
+        mesh.box(x - width * .23, height + .61, z - .8, 2, .63, 2.3, [.44, .44, .39], .22);
+      }
+    });
+    const shades = [[.20, .45, .45], [.68, .28, .18], [.72, .52, .22], [.37, .44, .33]];
+    level.stalls.forEach(([x, z], index) => {
+      const canopy = shades[index % shades.length];
+      for (const dx of [-2.4, 2.4]) for (const dz of [-1.6, 1.6]) {
+        mesh.box(x + dx, 1.50, z + dz, .16, 3, .16, [.34, .27, .19]);
+      }
+      mesh.box(x, 3.04, z, 5.3, .22, 3.9, canopy, .26, .93);
+      for (const dx of [-1.65, 0, 1.65]) {
+        mesh.box(x + dx, 3.15, z, .43, .04, 3.62, tint(canopy, 1.32));
+      }
+      mesh.box(x, .92, z, 4.65, .21, 1.55, [.44, .32, .20], .09);
+      for (let i = 0; i < 3; i++) {
+        const dx = (i - 1) * 1.27;
+        mesh.box(x + dx, 1.14, z, .93, .26, .92, [.53, .42, .28], .08);
+        paving.rock(x + dx, 1.25, z, .37, .28, .31, shades[(index + i + 1) % shades.length], random);
+      }
+    });
+    return { mesh, paving };
+  }
+
+  function marketPerson(variant, commander = false, aiming = false) {
+    const colors = [[.46, .22, .30], [.32, .47, .39], [.66, .42, .21], [.25, .34, .48],
+      [.56, .32, .26], [.44, .34, .55], [.32, .42, .29], [.25, .47, .49], [.58, .41, .32]];
+    const mesh = new Mesh();
+    const robe = commander ? [.92, .91, .86] : colors[variant];
+    const scarf = commander ? [.99, .98, .93] : tint(colors[(variant + 3) % colors.length], .86);
+    const skin = [.60, .40, .28], dark = [.17, .14, .12];
+    const ring = (rx, rz) => [[0, rx, rz], [1, rx, rz]];
+    const tunic = !commander && variant % 3 === 1;
+    crewShape(mesh, [0, tunic ? .72 : .33, .02], [0, 1.50, 0],
+      [[0, .28, .21], [.45, .23, .17], [.78, .24, .18], [.94, .29, .16], [1, .17, .13]], robe, 12);
+    crewShape(mesh, [0, 1.45, -.015], [0, 1.88, -.045],
+      [[0, .09, .09], [.31, .115, .108], [.67, .127, .116], [1, .097, .088]], skin, 12);
+    crewShape(mesh, [0, 1.67, .008], [0, 1.94, -.009],
+      [[0, .155, .14], [.62, .154, .138], [1, .10, .083]], scarf, 12);
+    for (const side of [-1, 1]) {
+      if (!tunic) mesh.box(side * .13, 1.61, .016, .072, .28, .22, scarf, .028);
+      mesh.box(side * .048, 1.71, -.156, .035, .019, .025, dark, .005);
+      const raised = commander && side === 1;
+      const hand = raised ? [.31, aiming ? 1.39 : .99, aiming ? -.55 : -.27] : [side * .35, .91, .011];
+      crewShape(mesh, [side * .235, 1.42, 0], hand, [[0, .089, .096], [.64, .076, .071], [1, .06, .058]], robe, 9);
+      mesh.box(...hand, .115, .13, .119, skin, .022);
+      crewShape(mesh, [side * .115, .13, 0], [side * .115, tunic ? .79 : .44, .005], ring(.071, .071), tint(robe, .63), 8);
+      if (raised) {
+        mesh.box(hand[0], hand[1] + .065, hand[2] - .095, .115, .092, .30, [.078, .087, .083], .023);
+        mesh.box(hand[0], hand[1], hand[2] + .01, .098, .165, .11, dark, .025);
+      }
+    }
+    if (!tunic) mesh.box(.09, 1.48, .168, .18, .24, .072, scarf, .028);
+    return mesh;
+  }
+
+  function playerShotgun() {
+    const mesh = new Mesh();
+    const dark = [.11, .13, .12];
+    mesh.box(0, .04, .20, .24, .23, .44, [.30, .32, .27], .052);
+    mesh.box(0, .15, .16, .37, .10, .28, dark, .039);
+    mesh.cylinder(0, .023, -.38, .071, .90, dark, 'z', 10);
+    mesh.box(0, -.048, -.26, .14, .12, .37, [.36, .27, .19], .023);
+    return mesh;
+  }
+
   function drone(hostile = false) {
     const mesh = new Mesh();
     const frame = hostile ? [.31, .20, .19] : [.19, .26, .19];
@@ -1361,7 +1451,21 @@
       };
     }
 
+    setTownLevel(level) {
+      this.inTown = !!level;
+      if (!level || this.town) return;
+      const colliders = [];
+      const { mesh, paving } = minabMarket(level, colliders);
+      this.town = {
+        colliders, buildings: this.upload(mesh), paving: this.upload(paving),
+        civilians: Array.from({ length: 9 }, (_, index) => this.upload(marketPerson(index))),
+        commander: this.upload(marketPerson(0, true)), aiming: this.upload(marketPerson(0, true, true)),
+        shotgun: this.upload(playerShotgun())
+      };
+    }
+
     surfaceHeight(x, z) {
+      if (this.inTown) return 0;
       return this.atSea ? Math.max(0, groundHeight(x, z, this.sea.samples)) : surfaceHeight(x, z);
     }
 
@@ -1392,18 +1496,19 @@
       const low = origin.map((value, axis) => Math.min(value, end[axis]));
       const high = origin.map((value, axis) => Math.max(value, end[axis]));
       const sea = this.atSea && this.sea;
-      let nearest = terrainImpact(origin, direction, length, low, high, sea ? sea.samples : heights);
+      const town = this.inTown && this.town;
+      let nearest = town ? Infinity : terrainImpact(origin, direction, length, low, high, sea ? sea.samples : heights);
       if (direction[1] !== 0) {
-        const distance = ((sea ? 0 : WATER_LEVEL) - origin[1]) / direction[1];
+        const distance = ((sea || town ? 0 : WATER_LEVEL) - origin[1]) / direction[1];
         if (distance >= 0 && distance <= length && distance < nearest) {
           const x = origin[0] + direction[0] * distance;
           const z = origin[2] + direction[2] * distance;
-          if (sea || Math.abs(z - riverCenter(x)) <= riverHalfWidth(x) + 18) nearest = distance;
+          if (sea || town || Math.abs(z - riverCenter(x)) <= riverHalfWidth(x) + 18) nearest = distance;
         }
       }
       // Vertaa rajauslaatikoita ennen kalliimpia kolmiotestejä.
       return Math.min(nearest, colliderImpact(origin, direction, Math.min(length, nearest), low, high,
-        sea ? sea.colliders : this.colliders, ignoreSite));
+        town ? town.colliders : sea ? sea.colliders : this.colliders, ignoreSite));
     }
 
     // HUD skaalautuu CSS:llä. Rajaa 3D-puskurin pikselitiheys ja leveys,
@@ -1522,6 +1627,34 @@
         yaw, 1, 1, 1, pitch + barrelPitch));
     }
 
+    drawMarketPerson(person, time) {
+      const { x, y, z, yaw } = person;
+      const model = person.commander ? (person.aiming ? this.town.aiming : this.town.commander) :
+        this.town.civilians[person.index % this.town.civilians.length];
+      if (person.downAt !== null) {
+        const progress = clamp((time - person.downAt) / .55, 0, 1);
+        this.draw(model, modelMatrix(x, y + .14 * progress, z, yaw, 1, 1, 1, 1.53 * progress));
+        return;
+      }
+      const stride = person.moving ? Math.sin(time * 16 + person.index * 1.78) : 0;
+      this.draw(model, modelMatrix(x, y + .055 * Math.abs(stride), z, yaw, 1, 1, 1, person.moving ? -.1 : 0));
+      const sine = Math.sin(yaw), cosine = Math.cos(yaw);
+      for (const side of [-1, 1]) {
+        const swing = side * stride;
+        this.draw(this.crewBoot, modelMatrix(x + side * .115 * cosine + .26 * swing * sine,
+          y + .10 + .21 * Math.max(0, swing), z + side * .115 * sine - .26 * swing * cosine, yaw, 1, 1, 1, .24 * swing));
+      }
+    }
+
+    drawPlayerShotgun(camera, axes, town, time) {
+      const recoil = Math.max(0, 1 - (time - town.firedAt) / .19);
+      const position = [camera.x, camera.y, camera.z].map((value, axis) =>
+        value + .22 * axes.right[axis] - .27 * axes.up[axis] + (1.10 - .11 * recoil) * axes.forward[axis]);
+      this.gl.disable(this.gl.DEPTH_TEST);
+      this.draw(this.town.shotgun, modelMatrix(...position, camera.yaw, .63, .63, .63, camera.pitch + recoil * .12));
+      this.gl.enable(this.gl.DEPTH_TEST);
+    }
+
     drawWreck(tank, inView) {
       if (inView(tank.x, tank.y + 1, tank.z, 4.1)) {
         this.draw(this.wreckHulls[tank.detachedTracks], modelMatrix(tank.x, tank.y, tank.z, tank.yaw, 1, 1, 1, .08));
@@ -1570,7 +1703,7 @@
       for (const attribute of ['aPosition', 'aColor', 'aEffect', 'aAlpha']) gl.disableVertexAttribArray(effects[attribute]);
     }
 
-    render(camera, tanks, allies, hostiles, particles, time, shots, naval) {
+    render(camera, tanks, allies, hostiles, particles, time, shots, naval, town) {
       this.resize();
       const { gl, sky, world } = this;
       const axes = cameraAxes(camera);
@@ -1607,7 +1740,10 @@
       gl.uniform3fv(world.uEye, eye);
       gl.uniform1f(world.uTime, time);
       gl.uniform1f(world.uSea, naval ? 1 : 0);
-      if (naval) {
+      if (town) {
+        this.draw(this.town.paving, this.identity);
+        this.draw(this.town.buildings, this.identity);
+      } else if (naval) {
         this.draw(this.sea.ground, this.identity, 7);
         this.draw(this.sea.water, this.identity, 6);
         this.draw(this.sea.camp, this.identity);
@@ -1649,6 +1785,11 @@
       for (const actor of hostiles) {
         if (actor.kind === 'crew') this.drawCrewShadow(actor);
       }
+      if (town) {
+        for (const person of town.people) {
+          if (!person.hidden && inView(person.x, person.y + .95, person.z, 1.4)) this.drawCrewShadow(person);
+        }
+      }
       gl.disable(gl.BLEND);
       gl.depthMask(true);
 
@@ -1672,7 +1813,13 @@
           this.drawCrew(actor, time);
         }
       }
+      if (town) {
+        for (const person of town.people) {
+          if (!person.hidden && inView(person.x, person.y + .95, person.z, 2.2)) this.drawMarketPerson(person, time);
+        }
+      }
       this.drawTracers(shots);
+      if (town?.showWeapon) this.drawPlayerShotgun(camera, axes, town, time);
       for (const attribute of ['aPosition', 'aNormal', 'aColor']) gl.disableVertexAttribArray(world[attribute]);
 
       gl.enable(gl.BLEND);

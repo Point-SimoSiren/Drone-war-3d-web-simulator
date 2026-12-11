@@ -101,6 +101,7 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 .reticle.locked { color: #fdea9a; }
 .reticle.hit { color: #fff3ac; transform: translate(-50%, -50%) scale(1.09); }
 .reticle:is(.locked, .hit) small { display: block; }
+.reticle.market-aim small { display: block; }
 .waypoint { display: grid; justify-items: center; gap: 5px; transform: translate(-50%, -50%); color: var(--lime); white-space: nowrap; letter-spacing: .06em; font-size: 10px; }
 .waypoint i { width: 11px; height: 11px; border: 1px solid currentColor; transform: rotate(45deg); box-shadow: 0 0 6px #24301980; }
 .waypoint > span { padding: 3px 6px; border: 1px solid #d3ef9b59; border-radius: 2px; background: #152119a6; }
@@ -190,6 +191,7 @@ kbd { display: inline-grid; place-items: center; padding: 0 5px; min-width: 21px
   .touch-stick i { width: 34px; height: 34px; background: #e4efc997; border: 1px solid #f5f8df; border-radius: 50%; }
   .touch-buttons { display: flex; position: absolute; right: 17px; bottom: 20px; gap: 7px; }
   .touch-buttons button, .touch-pause { width: 40px; height: 40px; border: 1px solid #f5f8df86; border-radius: 50%; background: #172619ad; color: #f4f8e6; font-size: 20px; }
+  .touch-buttons .touch-fire { width: 58px; border-radius: 20px; padding: 0; color: var(--lime); font: 700 10px var(--mono); }
   .touch-pause { position: absolute; top: 56px; right: 18px; width: 32px; height: 32px; font-size: 14px; }
   .viewport[data-state='playing'] .radar { bottom: 72px; }
   .viewport[data-state='playing'] .flight-event { bottom: 59px; max-width: min(230px, calc(100% - 32px)); font-size: 9px; }

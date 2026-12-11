@@ -1,6 +1,6 @@
 # Drone War 3D
 
-Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Neljännessä tehtävässä droonitiimi siirtyy erilliselle merikentälle avaamaan öljytankkerien kulkureitin.
+Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Neljännessä tehtävässä avataan öljytankkerien kulkureitti Vuoristosalmessa, ja viidennessä etsitään komentaja Minabin torilta.
 
 ## Käynnistys
 
@@ -19,7 +19,7 @@ Avaa pelisivu selaimessa. [Peli osoitteessa 127.0.0.1:8000](http://127.0.0.1:800
 
 ### Jatkaminen sivun lataamisen jälkeen
 
-Peli tallentaa tehtävän numeron selaimen `localStorage`-tallennustilaan heti, kun tehtävä avautuu. Kun lataat saman peliosoitteen uudelleen samalla selaimella, **Jatka tehtävästä** avaa pisimmälle avatun tehtävän 2, 3 tai 4 alkuasetelman. **Aloita peli alusta** ja työkalupalkin **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät jatkovalinnan seuraavaa sivulatausta varten.
+Peli tallentaa tehtävän numeron selaimen `localStorage`-tallennustilaan heti, kun tehtävä avautuu. Kun lataat saman peliosoitteen uudelleen samalla selaimella, **Jatka tehtävästä** avaa pisimmälle avatun tehtävän 2–5 alkuasetelman. **Aloita peli alusta** ja työkalupalkin **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät jatkovalinnan seuraavaa sivulatausta varten.
 
 ## Ohjaimet
 
@@ -28,6 +28,7 @@ Peli tallentaa tehtävän numeron selaimen `localStorage`-tallennustilaan heti, 
 | Lennä | `W` ja `S` eteen ja taakse, `A` ja `D` sivuille | Vasen lentosauva |
 | Katso | Liikuta hiirtä tai käytä nuolinäppäimiä | Pyyhkäise lentonäkymän oikealla puolella |
 | Nouse ja laskeudu | `Välilyönti` ja `Shift` | `↑` ja `↓` |
+| Laukaise haulikko Minabissa | `F` tai hiiren vasen painike osoittimen ollessa lukittuna | **AMMU** |
 | Tauko | `Esc` tai `P` | Taukopainike |
 | Aloita peli alusta | **Uusi lento** työkalupalkissa | **Uusi lento** työkalupalkissa |
 
@@ -41,12 +42,13 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | **2. Alueelle jääneet tankit** | Tuhoa itse neljä tankkia. Neljäs oma osuma käynnistää radioviestin vihollisen vetäytymisestä. |
 | **3. Tiedustelu vuorten takana** | Seuraa tutkaa aseettomalla tiedusteludroonilla pohjoisen harjanteen yli laaksoon. Varo komentokeskuksen vartijoita ja tunnista komentokeskus sekä ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Ohjusisku ja ketjuräjähdys päättävät Abadanin tehtävät. |
 | **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja seuraa parven mukana tutkan reittimerkkejä mutkan ympäri. Väistä sotalaivan tulitusta ja osu laivaan. Kun koko parvi on osunut ja laiva uponnut, kaksi öljytankkeria jatkaa matkaa salmen läpi. |
+| **5. Minabin tori** | Etsi pakenevien siviilien joukosta komentaja, jolla on valkoinen kaapu, valkoinen huivi ja pistooli. Tunnista hänet näköhavainnosta ja käytä droonin haulikkoa tähtäyslinjan vapauduttua. |
 
-**Seuraava tehtävänanto** avaa aina ketjun seuraavan tehtävän. Abadanissa saman pelikerran aiemmat tankkihylyt jäävät maastoon. Neljäs tehtävä alkaa erillisellä merikentällä.
+**Seuraava tehtävänanto** avaa seuraavan tehtävän. Abadanissa saman pelikerran aiemmat tankkihylyt jäävät maastoon. Vuoristosalmi ja Minab ovat omia kenttiään.
 
 - **Seuraa tutkaa.** Vaaleanoranssi neliö on viholliskohde, punertava piste on miehistön jäsen, punertava vinoneliö on vihollisdrooni ja vihreä ympyrä on liittolainen tai salmen reittimerkki. Harmaa maayksikkö on reserviä. Reunanuoli ohjaa tehtävän kohteeseen tai seuraavalle reittimerkille. Tunnistetut rakennukset ja öljytankkerit näkyvät vaaleansinisinä neliöinä.
 - **Hyödynnä maastoa.** Joen yli kulkee silta ja sen takana tie johtaa vuoristosolan kautta seuraavaan laaksoon. Rakennukset, sillan rakenteet ja rinteet pysäyttävät vihollisen laukaukset.
-- **Seuraa rungon kuntoa.** Drooni kestää kaksi osumaa. Kolmas osuma tai törmäys tuhoaa sen. Uusi drooni ilmestyy 2,7 sekunnin kuluttua tukikohtaan tai meritehtävän rannalle.
+- **Seuraa rungon kuntoa.** Drooni kestää kaksi osumaa. Kolmas osuma tai törmäys tuhoaa sen. Uusi drooni ilmestyy 2,7 sekunnin kuluttua tehtävän lähtöpaikalle.
 - **Iske törmäämällä kahdessa ensimmäisessä tehtävässä.** Tankin piippu osoittaa levossa eteenpäin. Tornin kääntyminen kohti droonia ennakoi tulitusta. Avuksi voi tulla yksi liittolaisdrooni kerrallaan. Se antaa sinulle etusijan, kun tähtäät samaan lähitankkiin.
 
 ## Tiedostot ja vastuut
@@ -57,14 +59,15 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | [style.css](style.css) | Ulkoasu, HUDin kerrokset, pienet näytöt ja kosketusohjainten asettelu |
 | [levels/abadan.js](levels/abadan.js) | Lentorajat, pinnanmuodot, silta, tukikohta, tiedustelukohteet ja iskun kuvakulma |
 | [levels/strait.js](levels/strait.js) | Erillisen merikentän maasto, rannan lähtöpaikka, parvi ja alusten lähtöpaikat |
-| [missions/abadan-defense.js](missions/abadan-defense.js) | Neljän tehtävän tekstit, Abadanin hyökkäysreitit, reservi, täydennykset ja droonipartiot |
+| [levels/minab.js](levels/minab.js) | Kuvitteellisen torikentän rakennukset, kojut ja siviilien pakoreitit |
+| [missions/abadan-defense.js](missions/abadan-defense.js) | Viiden tehtävän tekstit, Abadanin hyökkäysreitit, reservi, täydennykset ja droonipartiot |
 | [mission.js](mission.js) | Reittien eteneminen peliajalla ja tehtävien tavoite- ja päättymissäännöt |
 | [flight.js](flight.js) | Korkeusverkko, WebGL-näkymä, 3D-mallit ja rauniot, ympäristön osumatestit sekä HUD-projektio |
 | [game.js](game.js) | Ohjaus, pelisilmukka, tehtäväsiirtymät ja tallennus, yksiköiden toiminta, tehosteet ja äänet |
-| [tests/mission.test.js](tests/mission.test.js) | Maayksikön reitin ja neljän tehtävän tavoitesääntöjen testit |
+| [tests/mission.test.js](tests/mission.test.js) | Maayksikön reitin ja tehtävien tavoitesääntöjen testit |
 | [GDD.md](GDD.md) | Pelisuunnitelma, kentän rakenne, taistelusäännöt ja käyttöliittymän palaute |
 
-`index.html` lataa molempien kenttien asetukset, tehtäväsäännöt ja tehtäväkortin ennen renderöintiä ja pelisilmukkaa. Pelisilmukka avaa tehtävät järjestyksessä, vaihtaa neljännessä tehtävässä merikenttään ja päivittää HUDin kunkin tavoitteen mukaan. Jokiuoma, rakennus- ja alusmallit sekä materiaalit määritellään `flight.js`:ssä.
+`index.html` lataa kenttien asetukset, tehtäväsäännöt ja tehtäväkortin ennen renderöintiä ja pelisilmukkaa. Pelisilmukka avaa tehtävät järjestyksessä, vaihtaa kenttää ja päivittää HUDin kunkin tavoitteen mukaan. Jokiuoma, rakennus- ja alusmallit sekä materiaalit määritellään `flight.js`:ssä.
 
 ### Tavalliset muutokset
 
@@ -83,6 +86,7 @@ Node.js:llä voi tarkistaa skriptien syntaksin ja Gitillä muutosten välilyönn
 ```sh
 node --check levels/abadan.js
 node --check levels/strait.js
+node --check levels/minab.js
 node --check mission.js
 node --check missions/abadan-defense.js
 node --check flight.js
@@ -100,6 +104,7 @@ Tarkista myös pelin toiminta selaimessa.
 5. Siirry puolustuksesta toiseen tehtävään. Tarkista, että laskuri alkaa nollasta ja vetäytymisviesti tulee neljännestä omasta tankkituhoamisesta.
 6. Tunnista kolmannen tehtävän rakennukset. Katkaise yhden tunnistuksen näköyhteys ja tarkista, että tunnistus alkaa uudelleen. Varmista, että ohjusisku alkaa vasta molempien tunnistamisen jälkeen ja että loppuviesti seuraa ketjuräjähdystä.
 7. Avaa neljäs tehtävä. Varmista, että mutka peittää sotalaivan rannalta ja tutka ohjaa sen ympäri. Tarkista, että laiva avaa tulen kantamalla ja maasto pysäyttää laukaukset. Varmista, että laiva syttyy viimeisen parven osuman jälkeen ja tankkerit jatkavat matkaa vasta uppoamisen jälkeen.
-8. Lataa sivu uudelleen jatkotehtävän avauduttua. Tarkista jatkovalinta, valitun tehtävän alkuasetelma ja paluu ensimmäiseen tehtävään. Kokeile pienellä näytöllä myös sauvaa, katselupyyhkäisyä ja korkeuspainikkeita.
+8. Avaa Minabin tehtävä. Tarkista, että toriväki pakenee eri suuntiin, komentaja erottuu asusta ja alkaa tulittaa lähietäisyydeltä. Kokeile haulikkoa ja varmista, että rakennus tai siviili tähtäyslinjalla estää osuman.
+9. Lataa sivu uudelleen jatkotehtävän avauduttua. Tarkista jatkovalinta, alkuasetelma ja paluu ensimmäiseen tehtävään. Kokeile pienellä näytöllä myös sauvaa, katselupyyhkäisyä sekä korkeus- ja laukaisupainikkeita.
 
 Jos 3D-näkymä ei käynnisty, tarkista selaimen WebGL-tuki ja JavaScript-konsoli. Pelin virheilmoitus kertoo, jos selain menettää WebGL-yhteyden kesken lennon.

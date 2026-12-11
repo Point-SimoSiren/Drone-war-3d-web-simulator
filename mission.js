@@ -130,5 +130,20 @@
     };
   }
 
-  window.MissionRules = { nearPath, positionGround, defendBase, clearArmor, reconAndStrike, openStrait };
+  function findCommander() {
+    return {
+      enteredAt: null, hitAt: null, outcome: null,
+      enter(time) {
+        this.enteredAt ??= time;
+      },
+      confirmHit(time) {
+        if (this.enteredAt !== null) this.hitAt ??= time;
+      },
+      update(time) {
+        if (this.hitAt !== null && time >= this.hitAt + 1.65) this.outcome = 'won';
+      }
+    };
+  }
+
+  window.MissionRules = { nearPath, positionGround, defendBase, clearArmor, reconAndStrike, openStrait, findCommander };
 })();

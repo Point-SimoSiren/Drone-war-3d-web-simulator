@@ -1,10 +1,10 @@
 # Drone War 3D – pelisuunnitelma
 
-Tämä dokumentti kuvaa neljän tehtävän tavoitteet, pelisäännöt ja kahden kentän rakenteen. Käynnistys-, ohjaus- ja tarkistusohjeet löytyvät README-tiedostosta. [README.md](README.md)
+Tämä dokumentti kuvaa viiden tehtävän tavoitteet, pelisäännöt ja kolmen kentän rakenteen. Käynnistys-, ohjaus- ja tarkistusohjeet löytyvät README-tiedostosta. [README.md](README.md)
 
 ## Pelin idea
 
-**Abadan, Iran – Halukkaiden koalition operaatio** alkaa tukikohdan puolustuksesta. Tehtäväketju jatkuu tankkien torjunnalla ja aseettomalla tiedustelulennolla vuorten takana. Neljäs tehtävä siirtää droonitiimin erilliselle Vuoristosalmen merikentälle.
+**Abadan, Iran – Halukkaiden koalition operaatio** alkaa tukikohdan puolustuksesta. Tehtäväketju jatkuu tankkien torjunnalla ja aseettomalla tiedustelulennolla vuorten takana. Neljäs tehtävä siirtää droonitiimin Vuoristosalmeen ja viides Minabin torille.
 
 ## Tehtäväketju
 
@@ -32,13 +32,19 @@ Molempien tunnistusten valmistuttua kamera siirtyy näyttämään iskua. Omien j
 
 Drooni lähtee meren rannalta kuorma-auton, varustelaatikoiden ja kolmen oman sotilaan vierestä. Viisi liittolaisdroonia muodostaa parven pelaajan ympärille. Tutkan reittimerkit ohjaavat vuoristoiseen mutkaan, jonka taakse sotalaiva jää piiloon lähtöpaikasta. Musta tuplapiippu kääntyy droonia kohti ja ampuu vuorotellen kummastakin piipusta enintään kahdeksan laukauksen sarjoja. Suuret ammukset erottuvat luotiviivojen kärjessä, ja laukausääni on matala. Maasto ja odottavat tankkerit pysäyttävät tulituksen.
 
-Pelaajan osuma sotalaivaan käynnistää parven animoidun loppukohtauksen. Tulipalo alkaa, kun kaikki kuusi osumaa on laskettu. Kamera näyttää sotalaivan uppoamisen ja siirtyy sitten seuraamaan tankkereita, jotka jatkavat matkaa vuorten ympäröimässä salmessa. Radioviesti **Salmi avattu** päättää tehtäväketjun.
+Pelaajan osuma sotalaivaan käynnistää parven animoidun loppukohtauksen. Tulipalo alkaa, kun kaikki kuusi osumaa on laskettu. Kamera näyttää sotalaivan uppoamisen ja siirtyy sitten seuraamaan tankkereita, jotka jatkavat matkaa vuorten ympäröimässä salmessa. Radioviestin **Salmi avattu** jälkeen voi avata Minabin tehtävän.
+
+### 5. Minabin tori
+
+Drooni lähtee kuvitteellisen torin laidalta. Kun se saapuu aukiolle, siviilit juoksevat neljään eri suuntaan. Valkoinen kaapu, valkoinen huivi ja kädessä näkyvä pistooli erottavat komentajan muusta toriväestä. Tutka osoittaa torin sijainnin lennon alussa, ja komentaja tunnistetaan näköhavainnosta. Komentaja kääntyy droonia kohti ja tulittaa lähietäisyydeltä.
+
+Pelaaja laukaisee droonin haulikon näppäimistöllä, lukitulla hiirellä tai kosketuspainikkeella. Rakennukset, kojut ja siviilit katkaisevat tähtäyslinjan. Peli vahvistaa tehtävän suoritetuksi, kun pelaaja osuu komentajaan vapaalta linjalta.
 
 ## Tauko, paluu ja tallennus
 
 **Tauko** pysäyttää simulaatioajan. **Jatka lentoa** jatkaa samasta tilanteesta. Droonin menetys tuo korvaavan droonin lähtöpaikalle. Merikentällä parvi kokoontuu uudelleen rannalla.
 
-Tehtävät 2, 3 ja 4 kirjataan selaimen `localStorage`-tallennustilaan heti, kun edellisen tehtävän tavoite täyttyy. Uudelleenlatauksen jälkeen **Jatka tehtävästä** avaa pisimmälle avatun tehtävän alkuasetelman. Tehtävä alkaa lähtöpaikalta täydellä rungolla ja uusilla laskureilla. Pelikerran hylyt, vauriot ja keskeneräinen tunnistus kuuluvat käynnissä olevaan lentoon.
+Tehtävät 2–5 kirjataan selaimen `localStorage`-tallennustilaan heti, kun edellisen tehtävän tavoite täyttyy. Uudelleenlatauksen jälkeen **Jatka tehtävästä** avaa pisimmälle avatun tehtävän alkuasetelman. Tehtävä alkaa lähtöpaikalta täydellä rungolla ja uusilla laskureilla. Pelikerran hylyt, vauriot ja keskeneräinen tunnistus kuuluvat käynnissä olevaan lentoon.
 
 **Aloita peli alusta** ja **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät selaimeen tallennetun jatkovalinnan.
 
@@ -61,6 +67,10 @@ Lennettävä alue on noin 784 × 1 016 pelimetriä ja lentokatto on 195 pelimetr
 ### Vuoristosalmi
 
 Merikenttä on noin 460 × 792 pelimetriä. Eteläpään ranta avautuu kapeaan merisalmeen, joka kaartuu vuorisen niemen ympäri. Tankkerit seuraavat samaa kaarretta salmen avauduttua. Rannan maasto, vesi, kuorma-auto, varustelaatikot ja alukset toimivat lennon osumapintoina.
+
+### Minab
+
+Kaupunkikentän keskellä on kivetty tori, jota reunustavat myyntikojut ja matalat rakennukset. Kujat yhdistävät aukion ympäröiviin katuihin ja toimivat toriväen pakoreitteinä. Drooni palaa torin laidalle törmäyksen tai runkovaurion jälkeen.
 
 ## Yksiköt
 
@@ -100,4 +110,4 @@ Säädöt tukevat väistettävää arcade-tulitusta. Miehistö luo lähialueella
 
 Maasto ja yksiköt ovat kulmikkaita ja värimaailma on hiekan, kiven ja tummanvihreän sävyinen. Sinivihreä joki, vaalea tieviiva ja eriväriset tutkakohteet helpottavat hahmottamista vauhdissa. Äänet ovat selaimessa luotuja ja oletuksena pois päältä. Käytössä ovat roottoriääni, lyhyet laukausäänet ja etäisyyden mukaan vaimeneva räjähdysääni.
 
-Pelikierroksen tarkistuslista kattaa kaikki neljä tehtävää ja sivun uudelleenlatauksen. [Tarkistus muutosten jälkeen](README.md#tarkistus-muutosten-jälkeen)
+Pelikierroksen tarkistuslista kattaa kaikki viisi tehtävää ja sivun uudelleenlatauksen. [Tarkistus muutosten jälkeen](README.md#tarkistus-muutosten-jälkeen)

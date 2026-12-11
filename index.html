@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101513">
-  <meta name="description" content="FPV-selainpeli, jossa lennät dronella kuvitteellisessa Abadanin operaatiossa.">
+  <meta name="description" content="Suomenkielinen FPV-selainpeli, jossa lennät droonilla viidessä kuvitteellisessa tehtävässä.">
   <title>Drone War 3D</title>
   <link rel="stylesheet" href="style.css">
   <!-- defer käsittelee skriptit tässä järjestyksessä, kun HUDin elementit ovat valmiina. -->
   <script defer src="levels/abadan.js"></script>
   <script defer src="levels/strait.js"></script>
+  <script defer src="levels/minab.js"></script>
   <script defer src="mission.js"></script>
   <script defer src="missions/abadan-defense.js"></script>
   <script defer src="flight.js"></script>
@@ -75,6 +76,7 @@
           <div id="touch-stick" class="touch-stick" role="group" aria-label="Lentosauva"><i></i></div>
           <div id="touch-look" class="touch-look" aria-label="Käännä katsesuuntaa pyyhkäisemällä"></div>
           <div class="touch-buttons">
+            <button id="touch-fire" class="touch-fire" type="button" aria-label="Laukaise haulikko" hidden>AMMU</button>
             <button id="touch-up" type="button" aria-label="Nouse">↑</button>
             <button id="touch-down" type="button" aria-label="Laskeudu">↓</button>
           </div>
@@ -89,6 +91,7 @@
           <li><span class="keys"><kbd>Hiiri</kbd><kbd>↑↓←→</kbd></span><span>Katso</span></li>
           <li><span class="keys"><kbd>Välilyönti</kbd><kbd>Shift</kbd></span><span>Korkeus</span></li>
           <li><span class="keys"><kbd>Esc</kbd></span><span>Tauko</span></li>
+          <li id="fire-key-hint" hidden><span class="keys"><kbd>F</kbd></span><span>Haulikko</span></li>
         </ul>
         <p class="touch-help">Lennä sauvalla ja käänny pyyhkäisemällä oikealla.</p>
       </div>

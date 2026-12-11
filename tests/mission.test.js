@@ -83,6 +83,25 @@ test('Tiedustelu vaatii yhtäjaksoisen havainnon kummastakin rakennuksesta', () 
   assert.equal(objective.outcome, 'won');
 });
 
+test('Minabin tehtävä päättyy torille saapumisen ja vahvistetun osuman jälkeen', () => {
+  const objective = window.MissionRules.findCommander();
+  objective.confirmHit(1);
+  objective.update(3);
+  assert.equal(objective.hitAt, null);
+  assert.equal(objective.outcome, null);
+
+  objective.enter(4);
+  objective.enter(6);
+  assert.equal(objective.enteredAt, 4);
+  objective.confirmHit(7);
+  objective.confirmHit(8);
+  assert.equal(objective.hitAt, 7);
+  objective.update(8.64);
+  assert.equal(objective.outcome, null);
+  objective.update(8.65);
+  assert.equal(objective.outcome, 'won');
+});
+
 test('Maayksikkö odottaa lähtöään, kulkee mutkan ja pysähtyy reitin päähän', () => {
   const unit = { order: { start: 5, speed: 2, path: [[0, 0], [4, 0], [4, 6]] } };
   const height = (x, z) => x + z;
