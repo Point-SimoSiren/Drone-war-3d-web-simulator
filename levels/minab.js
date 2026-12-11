@@ -34,6 +34,7 @@
   }
 
   window.MinabLevel = {
+    scene: 'town',
     location: 'Minab',
     bounds: { minX: -164, maxX: 164, minZ: -168, maxZ: 164, ceiling: 34 },
     launch: { x: 0, z: 111, clearance: 3.8, yaw: 0, pitch: 0 },

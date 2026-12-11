@@ -1,4 +1,4 @@
-// Kentän mitat ja maamerkit. Lataa valittu kenttä ennen flight.js:ää.
+// Abadanin lentorajat, maaston muodot ja kohteiden sijainnit.
 (() => {
   'use strict';
   // Korkeusverkko jatkuu lentorajojen ulkopuolelle, jotta näkymä ei pääty pelialueen laitaan.

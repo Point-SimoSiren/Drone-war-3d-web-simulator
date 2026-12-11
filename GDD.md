@@ -98,7 +98,7 @@ Miehistön tunnistaa ilmasta kypärän, repun ja kahdella kädellä kannetun kiv
 - **Vauriot.** Pelaajan rungossa on kolme kuntopistettä. Osuma vie yhden pisteen ja lyhyt osumasuoja estää peräkkäisiä laukauksia kuluttamasta runkoa samassa hetkessä. Ympäristötörmäys tuhoaa droonin heti.
 - **Paluurytmi.** Droonin menetyksen jälkeen pelaaja palaa tukikohtaan tai rannalle 2,7 sekunnin kuluttua täydellä rungolla. Paluu säilyttää tehtävän etenemisen ja tyhjentää ilmassa olleet laukaukset.
 
-Säädöt tukevat väistettävää arcade-tulitusta. Miehistö luo lähialueella tiheän mutta lyhyen uhan, tankit vaikuttavat kauempaa ja ilmassa liikkuvia drooneja vastaan pitää huomioida myös korkeus. [Laukausasetukset](game.js)
+Säädöt tukevat väistettävää arcade-tulitusta. Miehistö luo lähialueella tiheän mutta lyhyen uhan, tankit vaikuttavat kauempaa ja ilmassa liikkuvia drooneja vastaan pitää huomioida myös korkeus. [Laukausasetukset](gameplay/weapons.js)
 
 ## Palaute ja visuaalinen tyyli
 

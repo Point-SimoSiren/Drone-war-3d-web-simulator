@@ -1,6 +1,7 @@
-// Abadanin tehtäväkortti. Ajat ovat sekunteja lennon alusta ja pisteet kartan [x, z] -pareja.
+// Tukikohdan puolustus ja Abadanin alkuasetelma.
 (() => {
   'use strict';
+
   const { base } = window.FlightLevel;
   const strength = 3;
   const ground = [];
@@ -42,7 +43,32 @@
     [-53, -429], [89, -388], [230, -374], [-166, -470], [-14, -497], [182, -487]]);
   reserve('crew', [[47, -18], [69, -213], [-137, -394], [42, -399], [195, -438]]);
 
-  window.FlightMission = {
+  // Kohteet ovat samoja olioita kuin pelisilmukassa. Tuhottu miehistö poistuu
+  // näkymästä, mutta sen tuhoutumisaika säilyy tehtävän kirjanpidossa.
+  function defendBase(units, strength, yard) {
+    const targets = units.filter(unit => unit.order.path);
+    return {
+      targets, strength, remaining: targets.length, outcome: null,
+      update() {
+        if (this.outcome) return;
+        this.remaining = 0;
+        for (const unit of targets) {
+          if (unit.destroyedAt !== null) continue;
+          this.remaining++;
+          if (!unit.breached && unit.z >= yard.minZ && unit.z <= yard.maxZ &&
+              unit.x >= yard.minX && unit.x <= yard.maxX) {
+            unit.breached = true;
+            this.strength = Math.max(0, this.strength - 1);
+          }
+        }
+        if (this.strength === 0) this.outcome = 'lost';
+        else if (this.remaining === 0) this.outcome = 'won';
+      }
+    };
+  }
+
+  window.FlightMissions = { defense: {
+    id: 'abadan-defense', level: window.FlightLevel,
     location: 'Abadan, Iran', operation: 'Halukkaiden koalition operaatio',
     title: 'Tukikohdan puolustus',
     briefing: 'Droonitiiminne on komennettu Halukkaiden koalition tukikohtaan Abadaniin. Vahtitorni ilmoittaa panssarivaunuista ja jalkaväestä portin edustalla. Tiedustelun mukaan joen takana odottaa lisää joukkoja.',
@@ -50,54 +76,10 @@
     victory: 'Hyökkäys torjuttu', victoryDetail: 'Hyökkäys on torjuttu. Hyvää työtä kaverit!',
     defeat: 'Tukikohta menetetty', defeatDetail: 'Vihollisyksikkö sai tukikohdan hallintaansa. Droonitiimi on määrätty vetäytymään.',
     startLabel: 'Aloita puolustus',
-    followUp: {
-      title: 'Alueelle jääneet tankit',
-      briefing: 'Hyökkäys on torjuttu. Tiedusteludroonit ovat havainneet vihollisen panssarivaunuja yhä alueella. Droonitiimille on uusi komennus.',
-      objectiveText: 'Tuhoa alueelle jääneet vihollistankit. Voit hyödyntää tutkaa niiden löytämisessä',
-      startLabel: 'Aloita toinen tehtävä',
-      quota: 4,
-      crewReminder: 'Tehtävänäsi on nyt tuhota vain tankkeja!',
-      // Jos reservi on jo kärsinyt suuret tappiot, täydennys
-      // saapuu uusista asemista. Aiemman taistelun hylyt jäävät paikoilleen.
-      reinforcements: [[-90, -34], [77, -39], [-118, -15], [112, -5]],
-      interrupted: 'Tehtävä keskeytetty',
-      dispatch: 'Esikunta droonitiimille. Vihollinen on aloittanut vetäytymisen. Loppujen vihollisjoukkojen eliminointitehtävä on keskeytetty.',
-      closing: 'Pysy valmiudessa. Esikunta valmistelee tiedustelulentoa kauimmaiseen laaksoon.'
-    },
-    recon: {
-      title: 'Tiedustelu vuorten takana',
-      briefing: 'Esikunta droonitiimille. Pohjoisen vuorijonon takana on vuorten välinen laakso. Siellä on ammusvarasto ja vahvasti vartioitu komentokeskus. Lennätte tällä kertaa aseettomalla tiedusteludroonilla.',
-      objectiveText: 'Seuraa tutkaa viimeisen harjanteen yli laaksoon. Pidä kumpikin rakennus vuorollaan tähtäimen keskellä, kunnes tunnistus valmistuu. Omat joukot hoitavat iskun.',
-      startLabel: 'Aloita tiedustelulento',
-      guards: [[-37, -727], [-21, -724], [-3, -728], [-37, -741], [-35, -755], [-18, -754], [-2, -747], [1, -762]],
-      victory: 'Abadanin operaatio päättynyt',
-      dispatch: 'Esikunta droonitiimille. Osuma ammusvarastoon vahvistettu. Ketjuräjähdys tuhosi myös komentokeskuksen. Kaikki tehtävät Abadanissa on suoritettu.',
-      closing: 'Esikunta siirtää droonitiimin rannikolle. Rahtiliikenne odottaa salmen avautumista.'
-    },
-    naval: {
-      title: 'Salmen avaus',
-      briefing: 'Esikunta droonitiimille. Öljytankkerit odottavat vuorten ympäröimässä merisalmessa. Sotalaiva tukkii väylän. Nousette rannalta kuorma-auton vierestä osana drooniparvea.',
-      objectiveText: 'Seuraa tutkan reittimerkkejä salmen mutkan ympäri. Sotalaiva tulittaa lähestyvää parvea. Osu laivaan, jotta tankkerit pääsevät jatkamaan matkaa.',
-      startLabel: 'Aloita meritehtävä',
-      victory: 'Salmi avattu',
-      dispatch: 'Esikunta droonitiimille. Sotalaiva on uponnut. Öljytankkerit ovat päässeet jatkamaan matkaa salmen läpi.',
-      closing: 'Esikunta on saanut uuden tiedustelutiedon Minabista.'
-    },
-    minab: {
-      title: 'Minabin tori',
-      briefing: 'Esikunta droonitiimille. Tiedustelun mukaan vihollisjoukkojen komentaja on Minabin torilla siviilien joukossa. Komentajalla on valkoinen kaapu ja valkoinen huivi sekä pistooli kädessään.',
-      objectiveText: 'Lennä talojen välissä alle seitsemän metrin korkeudella, jotta komentajaa ei ehditä varoittaa. Tunnista hänet näköhavainnosta ja laukaise haulikko näppäimellä F tai AMMU-painikkeella, kun tähtäyslinja on vapaa.',
-      startLabel: 'Aloita Minabin tehtävä',
-      victory: 'Minabin tehtävä suoritettu',
-      dispatch: 'Esikunta droonitiimille. Komentaja on eliminoitu. Minabin tehtävä on päättynyt.',
-      spottedTitle: 'Drooni paljastui',
-      spottedDetail: 'Viholliset havaitsivat droonin kattojen yllä ja varoittivat komentajaa. Komentaja pakeni torilta.',
-      closing: 'Hyvää työtä. Pysykää valmiudessa uusia komennuksia varten.'
-    },
     ground, strength, maxAllies: 1,
-    createObjective: units => window.MissionRules.defendBase(units, strength,
+    createObjective: units => defendBase(units, strength,
       { minX: -5.3, maxX: 5.3, minZ: 46, maxZ: 76 }),
     dronePatrols: [[18, -35, 18, 13, 16, .43], [41, -148, 21, 17, 18, .38],
       [75, -277, 11, 20, 19, .45], [-32, -416, 27, 21, 22, .35]]
-  };
+  } };
 })();

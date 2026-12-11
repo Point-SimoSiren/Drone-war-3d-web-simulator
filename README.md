@@ -60,14 +60,26 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | [levels/abadan.js](levels/abadan.js) | Lentorajat, pinnanmuodot, silta, tukikohta, tiedustelukohteet ja iskun kuvakulma |
 | [levels/strait.js](levels/strait.js) | Erillisen merikentän maasto, rannan lähtöpaikka, parvi ja alusten lähtöpaikat |
 | [levels/minab.js](levels/minab.js) | Minabin korttelit, lähtökatu, havaintoraja, torikojut ja siviilien pakoreitit |
-| [missions/abadan-defense.js](missions/abadan-defense.js) | Viiden tehtävän tekstit, Abadanin hyökkäysreitit, reservi, täydennykset ja droonipartiot |
-| [mission.js](mission.js) | Reittien eteneminen peliajalla ja tehtävien tavoite- ja päättymissäännöt |
-| [flight.js](flight.js) | Korkeusverkko, WebGL-näkymä, 3D-mallit ja rauniot, ympäristön osumatestit sekä HUD-projektio |
-| [game.js](game.js) | Ohjaus, pelisilmukka, tehtäväsiirtymät ja tallennus, yksiköiden toiminta, tehosteet ja äänet |
-| [tests/mission.test.js](tests/mission.test.js) | Maayksikön reitin ja tehtävien tavoitesääntöjen testit |
+| [missions/](missions/) | Tehtäväkortit, tehtävänannot, yksiköiden alkuasetelmat ja tavoitteen päättymissäännöt |
+| [campaign/progress.js](campaign/progress.js) | Tehtäväjärjestys, siirtymäehdot ja tallennus selaimeen |
+| [gameplay/modes/](gameplay/modes/) | Tehtävien käynnistys, toiminta lennon aikana ja tehtäväkohtaiset HUD-laskurit |
+| [gameplay/](gameplay/) | Yksiköiden reitit, vihollistulitus, laukaukset ja osumat |
+| [rendering/worlds/](rendering/worlds/) | Kenttäkohtainen geometria, kuten jokiuoma, alukset ja Minabin rakennukset |
+| [rendering/models/](rendering/models/) | Yhteiset 3D-mallit tankille, miehistölle ja droonille |
+| [rendering/renderer.js](rendering/renderer.js) | WebGL-puskurit, piirtojärjestys, maailman osumatestit ja HUD-projektio |
+| [ui/](ui/) ja [audio/](audio/) | Lento-ohjaimet, tutkan piirto ja peliäänet |
+| [game.js](game.js) | Pelisilmukka, pelaajan lento, yhteinen HUD ja tehtävien kytkentä |
+| [tests/mission.test.js](tests/mission.test.js) | Maayksikön reitit, tehtävien tavoitteet ja kampanjan eteneminen |
 | [GDD.md](GDD.md) | Pelisuunnitelma, kentän rakenne, taistelusäännöt ja käyttöliittymän palaute |
 
-`index.html` lataa kenttien asetukset, tehtäväsäännöt ja tehtäväkortin ennen renderöintiä ja pelisilmukkaa. Pelisilmukka avaa tehtävät järjestyksessä, vaihtaa kenttää ja päivittää HUDin kunkin tavoitteen mukaan. Jokiuoma, rakennus- ja alusmallit sekä materiaalit määritellään `flight.js`:ssä.
+`index.html` lataa tavalliset `defer`-skriptit riippuvuusjärjestyksessä, joten pelin voi avata suoraan tiedostosta.
+
+### Uuden tehtävän tai kentän lisääminen
+
+1. Lisää tehtäväkortti kansioon `missions/`. Määritä tehtävän tunniste, kenttä, tehtävänanto ja tavoitteen etenemissäännöt.
+2. Kytke sama tunniste tehtävän toteutukseen kansiossa `gameplay/modes/`. Toteutus alustaa tehtävän, päivittää sen tilan lennon aikana ja antaa laskurien tiedot HUDille.
+3. Lisää tehtävä kampanjan `stages`-listaan ja uudet skriptit `index.html`:ään ennen niitä käyttäviä skriptejä. Tallennukset viittaavat tehtävänumeroihin, joten lisää uudet tehtävät listan loppuun, jotta aiemmat tallennukset osoittavat edelleen samaan tehtävään.
+4. Jos tehtävälle tulee uusi kenttä, lisää sen rajat, lähtöpaikka ja kohteet kansioon `levels/`. Kenttäkohtainen 3D-geometria kuuluu kansioon `rendering/worlds/`. Uudenlaisen kentän piirto ja törmäystarkistukset kytketään renderöijään.
 
 ### Tavalliset muutokset
 
@@ -75,23 +87,16 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | --- | --- |
 | Joen mutkia, tietä tai sillan sijaintia | Pidä `terrainHeight`, `worldFragment` ja sillan näkyvä geometria linjassa. Tarkista sillan yli kulkevan hyökkääjäryhmän reitti. |
 | Tankkeja tai partioita | Muokkaa tehtävätiedoston hyökkäysreittejä, reservin asemapisteitä tai ilmapartioita. Lennä reitti läpi ja tarkista, että yksiköt pysyvät kuivalla maalla, kannella tai niille tarkoitetussa ilmatilassa. |
-| Vihollistulitusta | Säädä `weapons`-asetuksia. Tarkista näkyvät luotiviivat, maaston suoja, sarjan laukaisuväli ja väistämiseen jäävä aika. |
+| Vihollistulitusta | Säädä [aseasetuksia](gameplay/weapons.js). Tarkista näkyvät luotiviivat, maaston suoja, sarjan laukaisuväli ja väistämiseen jäävä aika. |
 | Tiedustelukohteita tai iskun kuvakulmaa | Tarkista kohteiden sijainti suhteessa maastoon, tunnistamisen näkölinjat ja molempien rakennusten näkyvyys loppukohtauksessa myös kapealla näytöllä. |
-| HUDia tai ohjaimia | Pidä HTML:n tunnisteet ja `game.js`:n elementtihaut yhteensopivina. Tarkista sekä hiiri- että kosketusasettelu. |
+| HUDia tai ohjaimia | Pidä HTML:n tunnisteet ja elementtihaut yhteensopivina. Tarkista sekä hiiri- että kosketusasettelu. |
 
 ## Tarkistus muutosten jälkeen
 
-Node.js:llä voi tarkistaa skriptien syntaksin ja Gitillä muutosten välilyönnit.
+Tehtäväsäännöt ja kampanjan etenemisen voi tarkistaa Node.js:llä.
 
 ```sh
-node --check levels/abadan.js
-node --check levels/strait.js
-node --check levels/minab.js
-node --check mission.js
-node --check missions/abadan-defense.js
-node --check flight.js
-node --check game.js
-node --test tests/mission.test.js
+node --test
 git diff --check
 ```
 

@@ -32,10 +32,11 @@
   }
 
   window.StraitLevel = {
+    scene: 'sea',
     location: 'Vuoristosalmi',
     bounds: { minX: -230, maxX: 230, minZ: -630, maxZ: 162, ceiling: 195 },
     terrainHeight, channelPoint,
-    launch: { x: -11, z: 131, clearance: 3.25 },
+    launch: { x: -11, z: 131, clearance: 3.25, pitch: 0 },
     truck: { x: -14, z: 113 },
     crates: [[-7, 112], [-5.4, 111.8], [-6.6, 109.7], [-8.2, 110]],
     crew: [[-7.5, 116], [-6, 112.3], [-8.5, 107]],

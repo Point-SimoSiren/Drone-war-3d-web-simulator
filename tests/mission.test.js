@@ -6,16 +6,19 @@ const { resolve } = require('node:path');
 const { runInNewContext } = require('node:vm');
 
 const window = {};
-for (const file of ['levels/abadan.js', 'levels/strait.js', 'levels/minab.js', 'mission.js', 'missions/abadan-defense.js']) {
+const html = readFileSync(resolve(__dirname, '..', 'index.html'), 'utf8');
+const scripts = Array.from(html.matchAll(/<script defer src="([^"]+)"/g), match => match[1]);
+for (const file of scripts.filter(path => /^(levels|missions|campaign)\//.test(path) || path === 'gameplay/ground-paths.js')) {
   runInNewContext(readFileSync(resolve(__dirname, '..', file), 'utf8'), { window });
 }
-const { positionGround } = window.MissionRules;
-const mission = window.FlightMission;
+const { positionGround } = window.GroundPaths;
+const { defense: mission, armor, recon, naval, town } = window.FlightMissions;
+const { nextMissionNumber, readSavedMission, saveMission } = window.FlightCampaign;
 
 test('Vetäytyminen alkaa vasta jatkotehtävän neljännestä omasta tankkituhoamisesta', () => {
   const tanks = Array.from({ length: 10 }, () => ({ destroyedAt: null }));
   tanks[0].destroyedAt = 0;
-  const objective = window.MissionRules.clearArmor(tanks, 8, mission.followUp.quota);
+  const objective = armor.createObjective(tanks, 8, armor.quota);
   objective.update(8);
   assert.equal(objective.remaining, 9);
   assert.equal(objective.personalKills, 0);
@@ -33,7 +36,7 @@ test('Vetäytyminen alkaa vasta jatkotehtävän neljännestä omasta tankkituhoa
 
 test('Sotalaiva syttyy vasta koko parven osuttua ja väylä avautuu sen upottua', () => {
   const companions = window.StraitLevel.formation.length;
-  const objective = window.MissionRules.openStrait(companions);
+  const objective = naval.createObjective(companions);
   objective.update(20);
   assert.equal(objective.hits, 0);
   assert.equal(objective.fireAt, null);
@@ -60,7 +63,7 @@ test('Sotalaiva syttyy vasta koko parven osuttua ja väylä avautuu sen upottua'
 
 test('Tiedustelu vaatii yhtäjaksoisen havainnon kummastakin rakennuksesta', () => {
   const [command, depot] = window.FlightLevel.reconArea.sites;
-  const objective = window.MissionRules.reconAndStrike([command, depot]);
+  const objective = recon.createObjective([command, depot]);
   objective.update(.7, .7, command);
   assert.ok(objective.scanProgress > 0);
   objective.update(.8, .1, null);
@@ -84,7 +87,7 @@ test('Tiedustelu vaatii yhtäjaksoisen havainnon kummastakin rakennuksesta', () 
 });
 
 test('Minabin tehtävä päättyy torille saapumisen ja vahvistetun osuman jälkeen', () => {
-  const objective = window.MissionRules.findCommander(window.MinabLevel.alertDelay);
+  const objective = town.createObjective(window.MinabLevel.alertDelay);
   objective.confirmHit(1);
   objective.update(3);
   assert.equal(objective.hitAt, null);
@@ -104,7 +107,7 @@ test('Minabin tehtävä päättyy torille saapumisen ja vahvistetun osuman jälk
 
 test('Minabissa lyhyt ylitys katkeaa laskeutuessa ja pitkittynyt havainto keskeyttää tehtävän', () => {
   const delay = window.MinabLevel.alertDelay;
-  const objective = window.MissionRules.findCommander(delay);
+  const objective = town.createObjective(delay);
   objective.observeHeight(1, true);
   objective.observeHeight(1 + delay / 2, false);
   assert.equal(objective.exposedAt, null);
@@ -120,6 +123,27 @@ test('Minabissa lyhyt ylitys katkeaa laskeutuessa ja pitkittynyt havainto keskey
   objective.update(15);
   assert.equal(objective.hitAt, null);
   assert.equal(objective.outcome, 'lost');
+});
+
+test('Kampanja etenee tehtäväkortin tavoitteen perusteella järjestyksessä', () => {
+  assert.equal(nextMissionNumber(mission, 'lost'), 0);
+  assert.equal(nextMissionNumber(mission, 'won'), 2);
+  assert.equal(nextMissionNumber(armor, 'won'), 0);
+  assert.equal(nextMissionNumber(armor, 'withdrawal'), 3);
+  assert.equal(nextMissionNumber(recon, 'won'), 4);
+  assert.equal(nextMissionNumber(naval, 'won'), 5);
+  assert.equal(nextMissionNumber(town, 'won'), 0);
+});
+
+test('Kampanja lukee aiemman tallennuksen ja säilyttää pisimmälle avatun tehtävän', () => {
+  assert.equal(readSavedMission(), 1);
+  const storage = new Map([['dronewar3d.abadan.mission.3', '3']]);
+  window.localStorage = { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) };
+  assert.equal(readSavedMission(), 3);
+  saveMission(5);
+  saveMission(2);
+  assert.equal(readSavedMission(), 5);
+  assert.equal(storage.get('dronewar3d.abadan.mission.5'), '5');
 });
 
 test('Maayksikkö odottaa lähtöään, kulkee mutkan ja pysähtyy reitin päähän', () => {
