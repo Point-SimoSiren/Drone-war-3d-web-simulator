@@ -43,7 +43,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | **2. Alueelle jääneet tankit** | Tuhoa itse neljä tankkia. Neljäs oma osuma käynnistää radioviestin vihollisen vetäytymisestä. |
 | **3. Tiedustelu vuorten takana** | Seuraa tutkaa aseettomalla tiedusteludroonilla pohjoisen harjanteen yli laaksoon. Varo komentokeskuksen vartijoita ja tunnista komentokeskus sekä ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Ohjusisku ja ketjuräjähdys päättävät Abadanin tehtävät. |
 | **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja seuraa parven mukana tutkan reittimerkkejä mutkan ympäri. Väistä sotalaivan tulitusta ja osu laivaan. Kun koko parvi on osunut ja laiva uponnut, kaksi öljytankkeria jatkaa matkaa salmen läpi. |
-| **5. Minabin tori** | Lennä kaakkoiskortteleista vilkkaalle torille. Lähellä droonin näkevät ihmiset pakenevat. Valkoiseen kaapuun ja huiviin pukeutunut komentaja vuorottelee juoksun ja tulituksen välillä. Hauliparven kantama on lyhyt. Viisi sekuntia yhtäjaksoisesti yli seitsemän pelimetrin korkeudessa laukaisee kattovartijan puhelun ja keskeyttää tehtävän. |
+| **5. Minabin tori** | Lennä kaakkoiskortteleista torille. Ensimmäisen osuman jälkeen valkoasuinen komentaja linkuttaa korkeaan varastoon. Kun välianimaatio päättyy, lennä lastausovesta sisään ja etsi hänet. Tehtävä päättyy varastossa vahvistettuun osumaan. Ulkona viisi sekuntia yhtäjaksoisesti yli seitsemän pelimetrin korkeudessa laukaisee kattovartijan puhelun. |
 
 **Seuraava tehtävänanto** avaa seuraavan tehtävän. Abadanissa saman pelikerran aiemmat tankkihylyt jäävät maastoon. Vuoristosalmi ja Minab ovat omia kenttiään.
 

@@ -380,7 +380,9 @@
     const scanning = recon && session.objective.scanning !== null;
     const origin = [session.camera.x, session.camera.y, session.camera.z];
     const forward = cameraAxes(session.camera).forward;
-    reticle.hidden = (recon && session.objective.launchAt !== null) || (!!session.naval && session.objective.playerHitAt !== null);
+    const escapeScene = !!session.town && session.objective.stage === 'escape';
+    viewport.classList.toggle('escape-scene', escapeScene);
+    reticle.hidden = escapeScene || (recon && session.objective.launchAt !== null) || (!!session.naval && session.objective.playerHitAt !== null);
     let locked = scanning;
     if (!recon && !session.naval && !session.town) locked = aimedTank(origin, forward, 170) !== null;
     if (session.naval && !reticle.hidden && session.respawnAt === Infinity) {
@@ -389,7 +391,7 @@
     }
     reticle.classList.toggle('locked', locked);
     reticle.classList.toggle('hit', !recon && session.time < session.hitUntil);
-    reticle.classList.toggle('market-aim', !!session.town && session.phase === 'playing' && session.respawnAt === Infinity && session.objective.hitAt === null);
+    reticle.classList.toggle('market-aim', !!session.town && session.phase === 'playing' && playerExposed());
     viewport.classList.toggle('taking-fire', session.time + hitRecovery - .24 < session.damageUntil);
     viewport.classList.toggle('height-alert', !!session.town && session.phase === 'playing' && session.objective.exposedAt !== null);
     const feedback = session.town ? session.time < session.town.nextShot ? 'LADATAAN' : 'HAULIKKO VALMIS' : 'KOHDE';
@@ -413,9 +415,13 @@
   }
 
   // Sama ehto estää uuden tulituksen ja pelaajan saamat osumat tukikohdassa sekä paluuviiveen aikana.
+  function townCameraLocked() {
+    return session.town && (session.objective.stage === 'escape' || session.objective.hitAt !== null);
+  }
+
   function playerExposed() {
     if (session.respawnAt !== Infinity) return false;
-    if (session.town) return session.objective.hitAt === null;
+    if (session.town) return !townCameraLocked();
     if (session.naval) return session.objective.playerHitAt === null;
     return Math.hypot(session.camera.x - base.x, session.camera.z - base.z) > baseSafeRadius;
   }
@@ -652,7 +658,7 @@
 
   function look(dx, dy) {
     if (session.respawnAt !== Infinity || (session.assignment === reconMission && session.objective.launchAt !== null) ||
-        (session.naval && session.objective.playerHitAt !== null) || (session.town && session.objective.hitAt !== null)) return;
+        (session.naval && session.objective.playerHitAt !== null) || townCameraLocked()) return;
     session.camera.yaw = (session.camera.yaw + dx + TAU) % TAU;
     session.camera.pitch = clamp(session.camera.pitch - dy, -1.22, 1.22);
   }
@@ -859,7 +865,7 @@
   }
 
   function updateAudio() {
-    const ending = session.naval ? session.objective.playerHitAt !== null : session.town && session.objective.hitAt !== null;
+    const ending = session.naval ? session.objective.playerHitAt !== null : townCameraLocked();
     flightAudio.setFlying(session.phase === 'playing' && session.respawnAt === Infinity && !ending);
   }
 
@@ -903,7 +909,7 @@
       redraw = true;
     }
     if (redraw) {
-      if (session.town) session.town.showWeapon = session.phase === 'playing' && session.respawnAt === Infinity && session.objective.hitAt === null;
+      if (session.town) session.town.showWeapon = session.phase === 'playing' && playerExposed();
       session.renderer.render(session.camera, session.tanks, session.allies, session.naval ? session.naval.crew : session.hostiles, session.particles, session.time, session.shots, session.naval, session.town);
       updateMarkers();
       redraw = false;

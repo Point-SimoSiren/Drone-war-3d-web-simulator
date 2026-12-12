@@ -42,7 +42,9 @@ Drooni lähtee kaakkoiskortteleista. Kujat ja risteykset johtavat torille pysäk
 
 Kaduilla ja torilla jokainen siviili lähtee pakoon omalta paikaltaan nähdessään droonin läheltä. Toria reunustavat katetut kojut ja avoimet myyntipöydät. Tutka osoittaa torin sijainnin. Valkoinen kaapu, valkoinen huivi ja pistooli erottavat komentajan muusta toriväestä. Hän juoksee torilla ja pysähtyy välillä kääntymään ja ampumaan.
 
-Pelaaja laukaisee lyhyen kantaman hauliparven näppäimistöllä, lukitulla hiirellä tai kosketuspainikkeella. Kukin hauli pysähtyy ensimmäiseen esteeseen. Osuma komentajaan päättää tehtävän.
+Pelaaja laukaisee lyhyen kantaman hauliparven näppäimistöllä, lukitulla hiirellä tai kosketuspainikkeella. Kukin hauli pysähtyy ensimmäiseen esteeseen. Ensimmäinen osuma käynnistää pelimoottorissa animoidun kohtauksen. Komentaja haavoittuu ja linkuttaa torin laidalla olevan korkean varaston lastausovesta sisään.
+
+Kohtauksen jälkeen pelaaja saa droonin takaisin samassa paikassa. Tutka osoittaa varaston sisäänkäynnin. Pelaajan täytyy lentää sisään, löytää komentaja laatikoiden takaa ja saada toinen osuma rakennuksen sisältä. Kattovartijan korkeusvaroitus koskee ulkotilaa.
 
 ## Tauko, paluu ja tallennus
 

@@ -47,6 +47,14 @@
   }
 
   const guardBuilding = [46, 20, 20, 18, 11];
+  const warehouse = {
+    x: 19, z: -52, width: 24, depth: 20, height: 17, doorWidth: 8, doorHeight: 6.5,
+    contains({ x, y, z }) {
+      return Math.abs(x - this.x) < this.width / 2 - .45 && Math.abs(z - this.z) < this.depth / 2 - .45 &&
+        y >= 0 && y < this.height - .3;
+    }
+  };
+  warehouse.entrance = { x: warehouse.x, y: 0, z: warehouse.z + warehouse.depth / 2 };
   window.MinabLevel = {
     scene: 'town',
     location: 'Minab',
@@ -59,7 +67,7 @@
     buildings: [
       [-45, 20, 20, 17, 8], [-46, -18, 19, 20, 10], [-46, -39, 20, 15, 8],
       guardBuilding, [46, -17, 20, 19, 9], [46, -39, 20, 15, 12],
-      [-17, -51, 21, 12, 9], [19, -52, 23, 12, 10],
+      [-17, -51, 21, 12, 9],
       [-19, 43, 21, 15, 8], [19, 43, 20, 15, 9],
       [-66, -22, 19, 24, 11], [66, -18, 19, 22, 10], [-64, 21, 17, 20, 7], [65, 27, 24, 23, 11],
       [-21, -71, 23, 15, 12], [23, -73, 21, 15, 13], [-20, 65, 26, 16, 8], [24, 66, 23, 18, 8],
@@ -72,6 +80,7 @@
     cars: [[132, 151, 'z'], [121, 135, 'x'], [82, 86, 'z'], [69, 102, 'x'],
       [41, 74, 'x'], [-4.7, 66, 'z'], [-36, 55, 'x'], [-109, -16, 'z'], [69, -56, 'x']],
     roofGuard: { x: guardBuilding[0] - 3, y: guardBuilding[4] + .66, z: guardBuilding[1] + 6, yaw: Math.PI },
+    warehouse,
     crowd,
     commander: { start: 0, speed: 4.1, path: [[9, -12], [9, -22], [-7, -22], [-7, 4], [9, 4], [9, -12]] }
   };

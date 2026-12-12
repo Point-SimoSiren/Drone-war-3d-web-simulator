@@ -1,9 +1,60 @@
-// Minabin korttelit, toriväki ja droonin ensimmäisen persoonan asemalli.
+// Minabin korttelit, varastohalli, toriväki ja kattovartija.
 (() => {
   'use strict';
 
   const { Mesh, randomFrom, tint } = window.FlightGeometry;
   const { crewShape } = window.CrewModels;
+
+  function buildWarehouse(mesh, warehouse) {
+    const { x, z, width, depth, height, doorWidth, doorHeight } = warehouse;
+    const front = warehouse.entrance.z, wing = (width - doorWidth) / 2;
+    const steel = [.22, .39, .42], ribs = [.33, .50, .51], trim = [.85, .58, .22];
+    mesh.box(x, height / 2, z - depth / 2, width, height, .5, steel);
+    for (const side of [-1, 1]) {
+      mesh.box(x + side * width / 2, height / 2, z, .5, height, depth, steel);
+      mesh.box(x + side * (doorWidth + wing) / 2, height / 2, front, wing, height, .5, steel);
+      mesh.box(x + side * (doorWidth / 2 + .12), doorHeight / 2, front + .26, .24, doorHeight, .25, trim);
+    }
+    mesh.box(x, (height + doorHeight) / 2, front, doorWidth, height - doorHeight, .5, steel);
+    mesh.box(x, doorHeight + .24, front + .4, doorWidth + .8, .48, .8, trim, .09);
+    mesh.box(x, height, z, width + .9, .55, depth + 1, [.30, .32, .32]);
+    mesh.face([[x-width/2,.025,front], [x+width/2,.025,front],
+      [x+width/2,.025,front-depth], [x-width/2,.025,front-depth]], [.51, .51, .46]);
+    for (let dx = -width / 2 + 1; dx < width / 2; dx += 1.5) {
+      const base = Math.abs(dx) < doorWidth / 2 + .3 ? doorHeight + .5 : 0;
+      mesh.box(x + dx, (height + base) / 2, front + .25, .10, height - base, .12, ribs);
+    }
+    for (const dx of [-8, -4, 0, 4, 8]) {
+      mesh.box(x + dx, 12, front + .37, 3.2, 1.65, .12, [.56, .71, .72], .07);
+      mesh.box(x + dx, 12, front + .46, .10, 1.7, .07, ribs);
+    }
+    // Lastausoven valo ja sisäkaton valaisimet erottavat sisäänkäynnin kujasta.
+    mesh.box(x, doorHeight + .02, front + .5, doorWidth * .78, .12, .17, [1, .87, .55]);
+    for (const dz of [-5, 2, 7]) {
+      mesh.box(x, height - .65, z + dz, width, .7, .38, ribs);
+      mesh.box(x, height - 1.1, z + dz, 5, .15, .55, [1, .92, .74]);
+    }
+    for (const [dx, dz, w, h] of [[5, 0, 6, 3.7], [-8, -4, 4, 2.4], [-8, 3, 4, 4.5], [8, -7, 3, 2]]) {
+      mesh.box(x + dx, h / 2, z + dz, w, h, 2.4, [.55, .40, .25], .06);
+      for (const strap of [-.3, .3]) mesh.box(x + dx + w * strap, h / 2, z + dz, .13, h + .05, 2.45, [.32, .32, .25]);
+      mesh.box(x + dx - w * .18, h * .72, z + dz + 1.21, .5, .28, .035, [.77, .70, .52]);
+    }
+    // Takaseinän tavarahylly ja varastohallin sisäpuoliset tukipilarit.
+    const rackZ = z - depth / 2 + 1.6;
+    for (const dx of [-8, -4, 0, 4]) {
+      mesh.box(x + dx, 3.1, rackZ + .65, .16, 6.2, .18, trim);
+    }
+    for (const shelf of [.4, 2.65, 4.9]) {
+      mesh.box(x - 2, shelf, rackZ, 12.4, .18, 1.7, ribs);
+      for (const dx of [-6.9, -5.3, -2.6, .7, 2.2]) {
+        mesh.box(x + dx, shelf + .64, rackZ, 1.3, 1.1, 1.2, [.66, .53, .36], .04);
+        mesh.box(x + dx, shelf + .65, rackZ + .61, .14, 1.1, .025, [.78, .65, .43]);
+      }
+    }
+    for (const side of [-1, 1]) {
+      for (const dz of [-7, 0, 7]) mesh.box(x + side * (width / 2 - .35), height / 2, z + dz, .34, height, .5, ribs);
+    }
+  }
 
   function parkedCar(mesh, x, z, axis, paint) {
     const alongZ = axis === 'z';
@@ -88,21 +139,20 @@
       }
     });
     level.cars.forEach(([x, z, axis], index) => parkedCar(mesh, x, z, axis, shades[index % shades.length]));
+    buildWarehouse(mesh, level.warehouse);
     return { mesh, paving };
   }
 
   function marketPerson(variant, pose = 'civilian') {
-    const commander = pose === 'commander' || pose === 'aiming';
-    const aiming = pose === 'aiming';
     const guard = pose === 'guard' || pose === 'calling';
     const colors = [[.46, .22, .30], [.32, .47, .39], [.66, .42, .21], [.25, .34, .48],
       [.56, .32, .26], [.44, .34, .55], [.32, .42, .29], [.25, .47, .49], [.58, .41, .32]];
     const mesh = new Mesh();
-    const robe = commander ? [.92, .91, .86] : colors[variant];
-    const scarf = commander ? [.99, .98, .93] : tint(colors[(variant + 3) % colors.length], .86);
+    const robe = colors[variant];
+    const scarf = tint(colors[(variant + 3) % colors.length], .86);
     const skin = [.60, .40, .28], dark = [.17, .14, .12];
     const ring = (rx, rz) => [[0, rx, rz], [1, rx, rz]];
-    const tunic = guard || (!commander && variant % 3 === 1);
+    const tunic = guard || variant % 3 === 1;
     crewShape(mesh, [0, tunic ? .72 : .33, .02], [0, 1.50, 0],
       [[0, .28, .21], [.45, .23, .17], [.78, .24, .18], [.94, .29, .16], [1, .17, .13]], robe, 12);
     crewShape(mesh, [0, 1.45, -.015], [0, 1.88, -.045],
@@ -118,32 +168,16 @@
     for (const side of [-1, 1]) {
       if (!tunic) mesh.box(side * .13, 1.61, .016, .072, .28, .22, scarf, .028);
       mesh.box(side * .048, 1.71, -.156, .035, .019, .025, dark, .005);
-      const raised = commander && side === 1;
       const phone = pose === 'calling' && side === 1;
-      const hand = phone ? [.18, 1.69, -.08] :
-        raised ? [.31, aiming ? 1.39 : .99, aiming ? -.55 : -.27] : [side * .35, .91, .011];
+      const hand = phone ? [.18, 1.69, -.08] : [side * .35, .91, .011];
       crewShape(mesh, [side * .235, 1.42, 0], hand, [[0, .089, .096], [.64, .076, .071], [1, .06, .058]], robe, 9);
       mesh.box(...hand, .115, .13, .119, skin, .022);
       if (phone) mesh.box(.153, 1.73, -.085, .04, .18, .09, dark, .015);
       crewShape(mesh, [side * .115, .13, 0], [side * .115, tunic ? .79 : .44, .005], ring(.071, .071), tint(robe, .63), 8);
-      if (raised) {
-        mesh.box(hand[0], hand[1] + .065, hand[2] - .095, .115, .092, .30, [.078, .087, .083], .023);
-        mesh.box(hand[0], hand[1], hand[2] + .01, .098, .165, .11, dark, .025);
-      }
     }
     if (!tunic) mesh.box(.09, 1.48, .168, .18, .24, .072, scarf, .028);
     return mesh;
   }
 
-  function playerShotgun() {
-    const mesh = new Mesh();
-    const dark = [.11, .13, .12];
-    mesh.box(0, .04, .20, .24, .23, .44, [.30, .32, .27], .052);
-    mesh.box(0, .15, .16, .37, .10, .28, dark, .039);
-    mesh.cylinder(0, .023, -.38, .071, .90, dark, 'z', 10);
-    mesh.box(0, -.048, -.26, .14, .12, .37, [.36, .27, .19], .023);
-    return mesh;
-  }
-
-  window.MinabWorld = { minabMarket, marketPerson, playerShotgun };
+  window.MinabWorld = { minabMarket, marketPerson };
 })();

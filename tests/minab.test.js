@@ -36,6 +36,18 @@ test('Minabin jalankulkureiteillä on tilaa myös pysäköityjen autojen ja koju
   }
 });
 
+test('Varaston oviaukko on lennettävä ja seinät, oven yläpuoli ja katto ovat kiinteitä', () => {
+  const w = level.warehouse;
+  const front = w.entrance.z;
+  assert.equal(worldImpact([w.x, 3, front + 2], [0, 0, -1], 10), Infinity);
+  assert.ok(worldImpact([w.x + w.doorWidth / 2 + 1, 3, front + 2], [0, 0, -1], 5) < 2);
+  assert.ok(worldImpact([w.x, w.doorHeight + 1, front + 2], [0, 0, -1], 5) < 2);
+  assert.ok(worldImpact([w.x, 3, w.z], [0, 1, 0], w.height) < w.height);
+  assert.equal(w.contains({ x: w.x, y: 3, z: front + 1 }), false);
+  assert.equal(w.contains({ x: w.x, y: 3, z: front - 2 }), true);
+  assert.equal(w.contains({ x: w.x, y: w.height + 1, z: w.z }), false);
+});
+
 test('Katuväki reagoi paikallisesti jo ennen torille saapumista', () => {
   const session = {
     assignment: window.FlightMissions.town, time: 1, respawnAt: Infinity,

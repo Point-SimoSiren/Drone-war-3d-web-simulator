@@ -11,7 +11,7 @@
     river, crossing, decorate, outpost, reconStructure } = window.AbadanWorld;
   const { seaWater, shoreCamp, seaVessel, warshipGunMount, warshipGunBarrels, warshipShell,
     warshipGunPose } = window.StraitWorld;
-  const { minabMarket, marketPerson, playerShotgun } = window.MinabWorld;
+  const { minabMarket, marketPerson } = window.MinabWorld;
   const { tankModel, tank, turret, barrel, scorched, looseTrack } = window.TankModels;
   const { crewBody, crewThigh, crewShin, crewBoot, crewLimbLength } = window.CrewModels;
   const drone = window.droneMesh;
@@ -103,9 +103,10 @@
       this.town = {
         colliders, buildings: this.upload(mesh), paving: this.upload(paving),
         civilians: Array.from({ length: 9 }, (_, index) => this.upload(marketPerson(index))),
-        commander: this.upload(marketPerson(0, 'commander')), aiming: this.upload(marketPerson(0, 'aiming')),
+        commander: this.upload(window.buildMinabCommander()), aiming: this.upload(window.buildMinabCommander('aiming')),
+        wounded: this.upload(window.buildMinabCommander('wounded')),
         guard: this.upload(marketPerson(6, 'guard')), callingGuard: this.upload(marketPerson(6, 'calling')),
-        shotgun: this.upload(playerShotgun())
+        shotgun: this.upload(window.buildPlayerShotgun())
       };
       this.townLevel = level;
     }
@@ -278,17 +279,20 @@
       const { x, y, z, yaw } = person;
       let model = this.town.civilians[person.index % this.town.civilians.length];
       if (person.commander) model = person.aiming ? this.town.aiming : this.town.commander;
+      if (person.wounded) model = this.town.wounded;
       if (person.isGuard) model = person.calling ? this.town.callingGuard : this.town.guard;
       if (person.downAt !== null) {
         const progress = clamp((time - person.downAt) / .55, 0, 1);
         this.draw(model, modelMatrix(x, y + .14 * progress, z, yaw, 1, 1, 1, 1.53 * progress));
         return;
       }
-      const stride = person.moving ? Math.sin(time * 16 + person.index * 1.78) : 0;
-      this.draw(model, modelMatrix(x, y + .055 * Math.abs(stride), z, yaw, 1, 1, 1, person.moving ? -.1 : 0));
+      const stride = person.moving ? Math.sin(time * (person.wounded ? 6.8 : 16) + person.index * 1.78) : 0;
+      const dip = person.wounded ? -.09 * Math.max(0, stride) : .055 * Math.abs(stride);
+      const lean = person.wounded ? -.17 - .05 * stride : person.moving ? -.1 : 0;
+      this.draw(model, modelMatrix(x, y + dip, z, yaw, 1, 1, 1, lean));
       const sine = Math.sin(yaw), cosine = Math.cos(yaw);
       for (const side of [-1, 1]) {
-        const swing = side * stride;
+        const swing = side * stride * (person.wounded && side === 1 ? .23 : 1);
         this.draw(this.crewBoot, modelMatrix(x + side * .115 * cosine + .26 * swing * sine,
           y + .10 + .21 * Math.max(0, swing), z + side * .115 * sine - .26 * swing * cosine, yaw, 1, 1, 1, .24 * swing));
       }
@@ -298,9 +302,10 @@
       const recoil = Math.max(0, 1 - (time - town.firedAt) / .19);
       const position = [camera.x, camera.y, camera.z].map((value, axis) =>
         value + .22 * axes.right[axis] - .27 * axes.up[axis] + (1.10 - .11 * recoil) * axes.forward[axis]);
-      this.gl.disable(this.gl.DEPTH_TEST);
-      this.draw(this.town.shotgun, modelMatrix(...position, camera.yaw, .63, .63, .63, camera.pitch + recoil * .12));
-      this.gl.enable(this.gl.DEPTH_TEST);
+      // Etualan malli peittää maailman, mutta sen omat pinnat peittävät toisensa syvyyden mukaan.
+      this.gl.depthRange(0, .01);
+      this.draw(this.town.shotgun, modelMatrix(...position, camera.yaw - .12, .63, .63, .63, camera.pitch + .065 + recoil * .12));
+      this.gl.depthRange(0, 1);
     }
 
     drawWreck(tank, inView) {

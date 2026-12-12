@@ -4,15 +4,25 @@
 
   function findCommander(alertDelay) {
     return {
-      enteredAt: null, hitAt: null, exposedAt: null, outcome: null,
+      stage: 'market', enteredAt: null, woundedAt: null, hitAt: null, exposedAt: null, outcome: null,
       enter(time) {
         this.enteredAt ??= time;
       },
-      confirmHit(time) {
-        if (this.enteredAt !== null && !this.outcome) this.hitAt ??= time;
+      confirmHit(time, insideWarehouse) {
+        if (this.enteredAt === null || this.outcome) return;
+        if (this.stage === 'market') {
+          this.woundedAt = time;
+          this.exposedAt = null;
+          this.stage = 'escape';
+        } else if (this.stage === 'warehouse' && insideWarehouse) {
+          this.hitAt ??= time;
+        }
+      },
+      finishEscape() {
+        if (this.stage === 'escape') this.stage = 'warehouse';
       },
       observeHeight(time, exposed) {
-        if (this.hitAt !== null || this.outcome) return;
+        if (this.stage === 'escape' || this.hitAt !== null || this.outcome) return;
         if (!exposed) {
           this.exposedAt = null;
           return;
@@ -34,7 +44,7 @@
     objectiveText: 'Lennä katuja pitkin torille. Jos ylität seitsemän metrin korkeusrajan, sinulla on viisi sekuntia aikaa laskeutua ennen vartijan puhelua. Hauliparvi kantaa vain lähelle. Laukaise F-näppäimellä tai AMMU-painikkeella.',
     startLabel: 'Aloita Minabin tehtävä',
     victory: 'Minabin tehtävä suoritettu',
-    dispatch: 'Esikunta droonitiimille. Komentaja on eliminoitu. Minabin tehtävä on päättynyt.',
+    dispatch: 'Esikunta droonitiimille. Varastoon paennut komentaja on eliminoitu. Minabin tehtävä on päättynyt.',
     spottedTitle: 'Drooni paljastui',
     spottedDetail: '”Vihollinen uhkaa komentajaa!” Kattovartijan puhelu meni perille. Tehtävä keskeytetty.',
     closing: 'Hyvää työtä. Pysykää valmiudessa uusia komennuksia varten.',

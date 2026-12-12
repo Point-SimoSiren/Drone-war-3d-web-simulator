@@ -10,6 +10,7 @@
     const { cameraAxes } = window.FlightGeometry;
     const { positionGround } = window.GroundPaths;
     const minab = session.assignment.level;
+    const warehouse = minab.warehouse;
     const shotgun = { range: 12, size: 1.15, cooldown: .82, color: [1, .77, .39] };
     const pelletPattern = [[0, 0], [-.09, .01], [.08, -.02], [-.04, .07], [.05, .06], [-.05, -.06], [.03, -.08]];
     const runPath = minab.commander.path;
@@ -59,14 +60,64 @@
       }
       playShot(0, shotgun);
       if (!hitCommander) return;
-      session.objective.confirmHit(session.time);
-      session.town.commander.downAt = session.time;
-      session.town.commander.aiming = false;
+      const { objective, town, camera, time } = session;
+      objective.confirmHit(time, warehouse.contains(camera));
+      if (objective.stage === 'escape') {
+        town.escape = { originX: town.commander.x, originZ: town.commander.z,
+          flightCamera: { ...camera, vx: 0, vy: 0, vz: 0 } };
+        town.commander.wounded = true;
+        notice('Komentaja haavoittui', 2);
+      } else if (objective.hitAt !== null) {
+        town.commander.downAt = time;
+        notice('Komentaja eliminoitu', 1.65);
+      } else {
+        notice('Etsi komentaja varaston sisältä');
+        return;
+      }
+      town.commander.aiming = false;
       session.shots = [];
       clearInput();
       updateAudio();
       session.hitUntil = session.time + .38;
-      notice('Komentaja eliminoitu', 1.65);
+    }
+
+    // Kaksi peräkkäistä kuvakulmaa pelimaailmassa. Pelikello pysähtyy tauolla.
+    function updateEscape() {
+      const { commander, escape } = session.town;
+      const t = session.time - session.objective.woundedAt;
+      const door = warehouse.entrance;
+      commander.moving = true;
+      if (t < 1.7) {
+        commander.x = escape.originX;
+        commander.z = escape.originZ - 1.35 * t;
+        commander.yaw = 0;
+        frameEscape(escape.originX + 2.4, 1.65, escape.originZ - 4.8, commander);
+      } else {
+        const distance = (t - 1.7) * 1.9;
+        commander.z = door.z + 4 - Math.min(7.5, distance);
+        commander.x = door.x + Math.max(0, distance - 7.5);
+        commander.yaw = distance < 7.5 ? 0 : Math.PI / 2;
+        frameEscape(door.x + 3.2, 4.1, door.z + 11, commander);
+        if (distance >= 13) {
+          // Kuvakulma vaihtuu, kun hahmo on kadonnut ovenpielen taakse.
+          commander.x = warehouse.x + 6.8;
+          commander.z = warehouse.z - 4.6;
+          commander.yaw = Math.PI;
+          commander.moving = false;
+          session.camera = escape.flightCamera;
+          session.town.escape = null;
+          session.objective.finishEscape();
+          clearInput();
+          updateAudio();
+          notice('Komentaja pakeni varastoon · Lennä sisään ja etsi hänet', 5);
+        }
+      }
+    }
+
+    function frameEscape(x, y, z, person) {
+      const dx = person.x - x, dz = person.z - z;
+      Object.assign(session.camera, { x, y, z, yaw: Math.atan2(dx, -dz),
+        pitch: Math.atan2(1.05 - y, Math.hypot(dx, dz)), vx: 0, vy: 0, vz: 0 });
     }
 
     function noticesDrone(person) {
@@ -78,11 +129,11 @@
       return distance < .01 || session.renderer.worldImpact(origin, delta.map(value => value / distance), distance) === Infinity;
     }
 
-    function moveCivilians() {
+    function moveCivilians(startleNearby = true) {
       for (const person of session.town.civilians) {
         if (person.hidden) continue;
         if (person.startledAt === null) {
-          if (!noticesDrone(person)) continue;
+          if (!startleNearby || !noticesDrone(person)) continue;
           person.startledAt = session.time;
         }
         positionGround(person, session.time - person.startledAt, streetHeight);
@@ -124,10 +175,16 @@
         session.objective.update(session.time);
         return;
       }
+      if (session.objective.stage === 'escape') {
+        moveCivilians(false);
+        updateEscape();
+        return;
+      }
       const player = { x: session.camera.x, y: session.camera.y, z: session.camera.z, yaw: 0 };
       moveCamera(dt);
       const wasExposed = session.objective.exposedAt !== null;
-      session.objective.observeHeight(session.time, session.respawnAt === Infinity && session.camera.y > minab.roofline);
+      session.objective.observeHeight(session.time, session.respawnAt === Infinity && session.camera.y > minab.roofline &&
+        !warehouse.contains(session.camera));
       const { guard, commander } = session.town;
       if (session.objective.outcome === 'lost') {
         guard.calling = true;
@@ -148,7 +205,7 @@
         if (session.objective.exposedAt === null) notice('Tori · Etsi valkoinen kaapu, huivi ja pistooli', 3.2);
       }
       moveCivilians();
-      moveCommander(dt);
+      if (session.objective.stage === 'market') moveCommander(dt);
       moveShots(dt, player);
       if (!playerExposed()) {
         commander.aiming = false;
@@ -175,13 +232,14 @@
     }
 
     function hud() {
-      const { exposedAt, outcome, hitAt } = session.objective;
-      const status = exposedAt === null ? 'Etsintä' : 'Varoitus ' + Math.ceil(minab.alertDelay - (session.time - exposedAt)) + ' s';
+      const { stage, exposedAt, outcome, hitAt } = session.objective;
+      const activity = { market: 'Etsintä', escape: 'Pakenee', warehouse: 'Etsi varastosta' };
+      const status = exposedAt === null ? activity[stage] : 'Varoitus ' + Math.ceil(minab.alertDelay - (session.time - exposedAt)) + ' s';
       return {
         statusLabel: 'Kohde', status: 'Komentaja',
         remainingLabel: 'Vaihe', remaining: outcome === 'lost' ? 'Paljastunut' : hitAt === null ? status : 'Osuma',
-        waypointLabel: 'TORI',
-        canFire: session.respawnAt === Infinity && session.time >= session.town.nextShot && hitAt === null && outcome === null
+        waypointLabel: stage === 'warehouse' ? 'VARASTO' : 'TORI',
+        canFire: stage !== 'escape' && session.respawnAt === Infinity && session.time >= session.town.nextShot && hitAt === null && outcome === null
       };
     }
 
@@ -189,7 +247,11 @@
       setup, hud, update: updateTown, queueShot: queueTownShot, collide: collideInTown, obstruction,
       clearInput() { session.town.fireQueued = false; },
       afterSpawn() { session.town.nextShot = session.time; },
-      waypoint: () => session.objective.enteredAt === null ? minab.market : null
+      waypoint() {
+        if (session.objective.enteredAt === null) return minab.market;
+        if (session.objective.stage === 'warehouse' && !warehouse.contains(session.camera)) return warehouse.entrance;
+        return null;
+      }
     };
   };
 })();

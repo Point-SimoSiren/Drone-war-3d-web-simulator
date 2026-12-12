@@ -86,7 +86,7 @@ test('Tiedustelu vaatii yhtäjaksoisen havainnon kummastakin rakennuksesta', () 
   assert.equal(objective.outcome, 'won');
 });
 
-test('Minabin tehtävä päättyy torille saapumisen ja vahvistetun osuman jälkeen', () => {
+test('Minabin ensimmäinen osuma käynnistää paon ja tehtävä vaatii toisen osuman varaston sisältä', () => {
   const objective = town.createObjective(window.MinabLevel.alertDelay);
   objective.confirmHit(1);
   objective.update(3);
@@ -97,11 +97,23 @@ test('Minabin tehtävä päättyy torille saapumisen ja vahvistetun osuman jälk
   objective.enter(6);
   assert.equal(objective.enteredAt, 4);
   objective.confirmHit(7);
-  objective.confirmHit(8);
-  assert.equal(objective.hitAt, 7);
-  objective.update(8.64);
+  assert.equal(objective.woundedAt, 7);
+  assert.equal(objective.stage, 'escape');
+  objective.confirmHit(8, true);
+  objective.observeHeight(8, true);
+  objective.observeHeight(20, true);
+  objective.update(20);
+  assert.equal(objective.hitAt, null);
   assert.equal(objective.outcome, null);
-  objective.update(8.65);
+  objective.finishEscape();
+  objective.confirmHit(21, false);
+  assert.equal(objective.hitAt, null);
+  objective.confirmHit(22, true);
+  objective.confirmHit(23, true);
+  assert.equal(objective.hitAt, 22);
+  objective.update(23.64);
+  assert.equal(objective.outcome, null);
+  objective.update(23.65);
   assert.equal(objective.outcome, 'won');
 });
 
