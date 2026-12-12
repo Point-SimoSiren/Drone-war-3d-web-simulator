@@ -682,13 +682,28 @@
     return crewHits;
   }
 
+  // Mittaa etäisyys kääntyneen rungon reunasta varsinaiseen törmäyspisteeseen.
+  function nearbyTanks([x, y, z], margin) {
+    const { hullHalfWidth, hullHalfLength, turretBaseY } = tankModel;
+    return session.tanks.filter(tank => {
+      if (tank.destroyedAt !== null) return false;
+      const dx = x - tank.x, dz = z - tank.z;
+      const c = Math.cos(tank.yaw), s = Math.sin(tank.yaw);
+      const across = Math.abs(dx * c + dz * s) - hullHalfWidth;
+      const along = Math.abs(dz * c - dx * s) - hullHalfLength;
+      const above = Math.max(tank.y - y, y - tank.y - turretBaseY);
+      return Math.hypot(Math.max(0, across), Math.max(0, along), Math.max(0, above)) <= margin;
+    });
+  }
+
   function collideAt(point, tank = null, directHit = null) {
     if (session.assignment === reconMission) {
       showImpact(point, null);
       return;
     }
     let crewHits = hitHostiles(point, session.assignment.crewImpactRadius ?? 3, directHit);
-    const tanks = session.mode.nearbyTanks?.(point) ?? [];
+    const margin = session.assignment.tankImpactMargin;
+    const tanks = margin === undefined ? [] : nearbyTanks(point, margin);
     if (tank && !tanks.includes(tank)) tanks.push(tank);
     for (const target of tanks) crewHits += blast(target, true);
     const messages = [];

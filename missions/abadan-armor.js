@@ -21,7 +21,7 @@
     briefing: 'Hyökkäys on torjuttu. Tiedusteludroonit ovat havainneet vihollisen panssarivaunuja yhä alueella. Droonitiimille on uusi komennus.',
     objectiveText: 'Tuhoa alueelle jääneet vihollistankit. Voit hyödyntää tutkaa niiden löytämisessä',
     startLabel: 'Aloita toinen tehtävä',
-    quota: 4,
+    quota: 4, tankImpactMargin: 2,
     crewReminder: 'Tehtävänäsi on nyt tuhota vain tankkeja!',
     // Jos reservi on jo kärsinyt suuret tappiot, täydennys
     // saapuu uusista asemista. Aiemman taistelun hylyt jäävät paikoilleen.

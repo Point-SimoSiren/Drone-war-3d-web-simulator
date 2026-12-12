@@ -40,12 +40,12 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | Tehtävä | Tavoite |
 | --- | --- |
 | **1. Tukikohdan puolustus** | Torju kymmenen hyökkäävää tankkia ja kolme sotilasta. Jokainen portin läpäisevä yksikkö kuluttaa yhden pisteen tukikohdan kolmesta pisteestä ja kuuluu edelleen tavoitteeseen. |
-| **2. Alueelle jääneet tankit** | Tuhoa itse neljä tankkia. Neljäs oma osuma käynnistää radioviestin vihollisen vetäytymisestä. |
+| **2. Alueelle jääneet tankit** | Tuhoa alueelle jääneitä tankkeja ja seuraa esikunnan ilmoituksia. |
 | **3. Tiedustelu vuorten takana** | Seuraa tutkaa aseettomalla tiedusteludroonilla pohjoisen harjanteen yli laaksoon. Varo komentokeskuksen vartijoita ja tunnista komentokeskus sekä ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Ohjusisku ja ketjuräjähdys päättävät Abadanin tehtävät. |
 | **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja seuraa parven mukana tutkan reittimerkkejä mutkan ympäri. Väistä sotalaivan tulitusta ja osu laivaan. Kun koko parvi on osunut ja laiva uponnut, kaksi öljytankkeria jatkaa matkaa salmen läpi. |
 | **5. Minabin tori** | Lennä kaakkoiskortteleista torille. Ensimmäisen osuman jälkeen valkoasuinen komentaja linkuttaa korkeaan varastoon. Kun välianimaatio päättyy, lennä lastausovesta sisään ja etsi hänet. Tehtävä päättyy varastossa vahvistettuun osumaan. Ulkona viisi sekuntia yhtäjaksoisesti yli seitsemän pelimetrin korkeudessa laukaisee kattovartijan puhelun. |
 
-Tukikohdan puolustuksessa droonin osuma kahden pelimetrin päähän tankin rungosta riittää tuhoamaan tankin. Sotilas kaatuu neljän pelimetrin säteellä osumasta tai viiden pelimetrin säteellä tuhoutuvasta tankista.
+Kahdessa ensimmäisessä tehtävässä droonin osuma kahden pelimetrin päähän tankin rungosta riittää tuhoamaan tankin. Tukikohdan puolustuksessa sotilas kaatuu neljän pelimetrin säteellä osumasta tai viiden pelimetrin säteellä tuhoutuvasta tankista.
 
 **Seuraava tehtävänanto** avaa seuraavan tehtävän. Abadanissa saman pelikerran tankkihylyt ja puolustustehtävässä kaatuneet sotilaat jäävät maastoon. Vuoristosalmi ja Minab ovat omia kenttiään.
 
@@ -111,7 +111,7 @@ Tarkista myös pelin toiminta selaimessa.
 2. Lennä joelle ja sillalle. Kokeile osumaa veteen tai kaiteeseen ja varmista paluu tukikohtaan.
 3. Tarkista tutkan lähimerkit ja reunanuoli. Katso tankin lepoasento ja tornin asteittainen kääntyminen. Varmista, että kiinteä este pysäyttää laukaukset ja liittolaisdrooni jättää tähtäämäsi lähitankin sinulle.
 4. Torju hyökkääjä ja tarkista laskuri sekä vihollistappioiden säilyminen paluun jälkeen. Varmista erillisellä yrityksellä, että sama portin läpäissyt yksikkö kuluttaa yhden pisteen ja kolmas eri tunkeutuja päättää tehtävän tappioon.
-5. Siirry puolustuksesta toiseen tehtävään. Tarkista, että laskuri alkaa nollasta ja vetäytymisviesti tulee neljännestä omasta tankkituhoamisesta.
+5. Siirry puolustuksesta toiseen tehtävään. Tarkista, että omien tuhojen laskuri alkaa nollasta ja vetäytymisviesti tulee tehtävän edetessä.
 6. Tunnista kolmannen tehtävän rakennukset. Katkaise yhden tunnistuksen näköyhteys ja tarkista, että tunnistus alkaa uudelleen. Varmista, että ohjusisku alkaa vasta molempien tunnistamisen jälkeen ja että loppuviesti seuraa ketjuräjähdystä.
 7. Avaa neljäs tehtävä. Varmista, että mutka peittää sotalaivan rannalta ja tutka ohjaa sen ympäri. Tarkista, että laiva avaa tulen kantamalla ja maasto pysäyttää laukaukset. Varmista, että laiva syttyy viimeisen parven osuman jälkeen ja tankkerit jatkavat matkaa vasta uppoamisen jälkeen.
 8. Avaa Minabin tehtävä. Lennä katuja pitkin torille ja varmista, että toriväki pakenee eri suuntiin. Tarkista toisella yrityksellä korkeusvaroitus, laskeutumisen vaikutus ja paluupainike, jos komentaja pakenee. Kokeile haulikkoa ja varmista, että rakennus tai siviili tähtäyslinjalla estää osuman.

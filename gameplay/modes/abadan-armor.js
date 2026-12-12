@@ -18,7 +18,7 @@
     }
     function hud() {
       return {
-        statusLabel: 'Omat tankkituhoamiset', status: session.objective.personalKills + ' / ' + session.assignment.quota,
+        statusLabel: 'Omat tankkituhoamiset', status: String(session.objective.personalKills),
         remainingLabel: 'Tankkeja', remaining: String(session.objective.remaining), waypointLabel: 'TANKKI'
       };
     }
