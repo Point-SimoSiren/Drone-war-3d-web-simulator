@@ -1,6 +1,6 @@
 # Drone War 3D – pelisuunnitelma
 
-Tämä dokumentti kuvaa kuuden tehtävän tavoitteet, pelisäännöt ja kolmen kentän rakenteen. Käynnistys-, ohjaus- ja tarkistusohjeet löytyvät README-tiedostosta. [README.md](README.md)
+Tämä dokumentti kuvaa seitsemän tehtävän tavoitteet, pelisäännöt ja kolmen kentän rakenteen. Käynnistys-, ohjaus- ja tarkistusohjeet löytyvät README-tiedostosta. [README.md](README.md)
 
 ## Pelin idea
 
@@ -50,11 +50,15 @@ Kohtauksen jälkeen pelaaja saa droonin takaisin samassa paikassa. Tutka osoitta
 
 Pelaaja palaa Vuoristosalmeen ilman tankkereita. Sukellusvene on sotalaivan aiempaa sijaintia kauempana ja näkyy tummana siluettina veden alla. Drooni pudottaa syvyyspommin, joka jatkaa pudotushetken vaakaliikettä. Ohilaukauksen jälkeen pelaaja saa uuden pommin. Osuma käynnistää vesipatsaan ja näyttää sukellusveneen nousevan pintaan ennen loppuilmoitusta.
 
+### 7. Sukellusveneen takaa-ajo
+
+Pintaan noussut sukellusvene pyrkii pakoon salmea pitkin. Pelaaja seuraa sitä räjähtävällä droonilla. Droonin törmäys käynnistää torpedojen räjähdykset, ja sukellusvene uppoaa.
+
 ## Tauko, paluu ja tallennus
 
 **Tauko** pysäyttää simulaatioajan. **Jatka lentoa** jatkaa samasta tilanteesta. Droonin menetys tuo korvaavan droonin lähtöpaikalle. Salmen avaustehtävässä parvi kokoontuu uudelleen rannalla.
 
-Tehtävät 2–6 kirjataan selaimen `localStorage`-tallennustilaan heti, kun edellisen tehtävän tavoite täyttyy. Uudelleenlatauksen jälkeen **Jatka tehtävästä** avaa pisimmälle avatun tehtävän alkuasetelman. Tehtävä alkaa lähtöpaikalta täydellä rungolla ja uusilla laskureilla. Pelikerran hylyt, vauriot ja keskeneräinen tunnistus kuuluvat käynnissä olevaan lentoon.
+Tehtävät 2–7 kirjataan selaimen `localStorage`-tallennustilaan heti, kun edellisen tehtävän tavoite täyttyy. Uudelleenlatauksen jälkeen **Jatka tehtävästä** avaa pisimmälle avatun tehtävän alkuasetelman. Tehtävä alkaa lähtöpaikalta täydellä rungolla ja uusilla laskureilla. Pelikerran hylyt, vauriot ja keskeneräinen tunnistus kuuluvat käynnissä olevaan lentoon.
 
 **Aloita peli alusta** ja **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät selaimeen tallennetun jatkovalinnan.
 
@@ -121,4 +125,4 @@ Säädöt tukevat väistettävää arcade-tulitusta. Miehistö luo lähialueella
 
 Maasto ja yksiköt ovat kulmikkaita ja värimaailma on hiekan, kiven ja tummanvihreän sävyinen. Sinivihreä joki, vaalea tieviiva ja eriväriset tutkakohteet helpottavat hahmottamista vauhdissa. Äänet ovat selaimessa luotuja ja oletuksena pois päältä. Käytössä ovat roottoriääni, lyhyet laukausäänet ja etäisyyden mukaan vaimeneva räjähdysääni.
 
-Pelikierroksen tarkistuslista kattaa kaikki viisi tehtävää ja sivun uudelleenlatauksen. [Tarkistus muutosten jälkeen](README.md#tarkistus-muutosten-jälkeen)
+Pelikierroksen tarkistuslista kattaa tehtävät ja sivun uudelleenlatauksen. [Tarkistus muutosten jälkeen](README.md#tarkistus-muutosten-jälkeen)

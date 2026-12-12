@@ -2,8 +2,8 @@
 (() => {
   'use strict';
 
-  const { defense, armor, recon, naval, town, submarine } = window.FlightMissions;
-  const stages = [defense, armor, recon, naval, town, submarine];
+  const { defense, armor, recon, naval, town, submarine, submarineStrike } = window.FlightMissions;
+  const stages = [defense, armor, recon, naval, town, submarine, submarineStrike];
   const savePrefix = 'dronewar3d.abadan.mission.';
 
   function readSavedMission() {

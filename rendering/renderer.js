@@ -428,10 +428,10 @@
         this.draw(this.sea.ground, this.identity, 7);
         this.draw(this.sea.water, this.identity, 6);
         this.draw(this.sea.camp, this.identity);
-        if (naval.submarine) {
+        if (naval.submarine && !naval.submarine.hidden) {
           const sub = naval.submarine;
-          if (sub.y < -3.8) this.draw(this.sea.submarineShadow, modelMatrix(sub.x, 0, sub.z, sub.yaw, 1, 1, 1, 0));
-          else this.draw(this.sea.submarine, modelMatrix(sub.x, sub.y, sub.z, sub.yaw, 1, 1, 1, 0));
+          if (sub.y < -3.8 && !sub.sinking) this.draw(this.sea.submarineShadow, modelMatrix(sub.x, 0, sub.z, sub.yaw, 1, 1, 1, 0));
+          else this.draw(this.sea.submarine, modelMatrix(sub.x, sub.y, sub.z, sub.yaw, 1, 1, 1, sub.pitch ?? 0));
         }
         if (naval.bomb) {
           const bomb = naval.bomb;

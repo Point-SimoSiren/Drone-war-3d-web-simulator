@@ -21,7 +21,7 @@
     fireLabel: 'PUDOTA', fireDescription: 'Pudota syvyyspommi',
     victory: 'Sukellusvene paikannettu',
     dispatch: 'Esikunta droonitiimille. Syvyyspommi osui ja sukellusvene nousi pintaan.',
-    closing: 'Hyvää työtä. Pysykää valmiudessa seuraavaan komennukseen.',
+    closing: 'Sukellusvene pyrkii pakoon. Valmistautukaa jatkotehtävään.',
     createObjective: locateSubmarine
   };
 })();

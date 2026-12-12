@@ -294,7 +294,7 @@
       if (target) mark(target, '#a3e6ee', distanceToUnit(target) > range ? 'arrow' : 'circle');
     } else if (session.naval) {
       if (target) {
-        const ship = target === session.naval.warship;
+        const ship = target === session.naval.warship || target === session.naval.submarine;
         const shape = distanceToUnit(target) > range ? 'arrow' : ship ? 'square' : 'circle';
         mark(target, ship ? '#f4c38e' : '#d6f69c', shape);
       }

@@ -1,6 +1,6 @@
 # Drone War 3D
 
-Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Neljännessä tehtävässä avataan öljytankkerien kulkureitti Vuoristosalmessa, viidennessä etsitään komentaja Minabin torilta ja kuudennessa palataan salmeen etsimään sukellusvenettä.
+Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Neljännessä tehtävässä avataan öljytankkerien kulkureitti Vuoristosalmessa, viidennessä etsitään komentaja Minabin torilta ja kahdessa viimeisessä etsitään ja pysäytetään sukellusvene salmessa.
 
 ## Käynnistys
 
@@ -20,7 +20,7 @@ Avaa pelisivu selaimessa. [Peli osoitteessa 127.0.0.1:8000](http://127.0.0.1:800
 
 ### Jatkaminen sivun lataamisen jälkeen
 
-Peli tallentaa tehtävän numeron selaimen `localStorage`-tallennustilaan heti, kun tehtävä avautuu. Kun lataat saman peliosoitteen uudelleen samalla selaimella, aloitusviestin jälkeen **Jatka tehtävästä** avaa pisimmälle avatun tehtävän 2–6 alkuasetelman. **Aloita peli alusta** ja työkalupalkin **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät jatkovalinnan seuraavaa sivulatausta varten.
+Peli tallentaa tehtävän numeron selaimen `localStorage`-tallennustilaan heti, kun tehtävä avautuu. Kun lataat saman peliosoitteen uudelleen samalla selaimella, aloitusviestin jälkeen **Jatka tehtävästä** avaa pisimmälle avatun tehtävän 2–7 alkuasetelman. **Aloita peli alusta** ja työkalupalkin **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät jatkovalinnan seuraavaa sivulatausta varten.
 
 ## Ohjaimet
 
@@ -45,6 +45,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja seuraa parven mukana tutkan reittimerkkejä mutkan ympäri. Väistä sotalaivan tulitusta ja osu laivaan. Kun koko parvi on osunut ja laiva uponnut, kaksi öljytankkeria jatkaa matkaa salmen läpi. |
 | **5. Minabin tori** | Lennä kaakkoiskortteleista torille. Ensimmäisen osuman jälkeen valkoasuinen komentaja linkuttaa korkeaan varastoon. Kun välianimaatio päättyy, lennä lastausovesta sisään ja etsi hänet. Tehtävä päättyy varastossa vahvistettuun osumaan. Ulkona viisi sekuntia yhtäjaksoisesti yli seitsemän pelimetrin korkeudessa laukaisee kattovartijan puhelun. |
 | **6. Sukellusvene salmessa** | Lennä salmea pitkin aiempaa sotalaivaa kauemmas ja etsi tumma vedenalainen siluetti. Pudota syvyyspommi F-näppäimellä tai PUDOTA-painikkeella. Osuman jälkeen vesipatsas nousee ja sukellusvene nousee pintaan. |
+| **7. Sukellusveneen takaa-ajo** | Seuraa pintaan noussutta sukellusvenettä ja törmää siihen räjähtävällä droonilla. Osuma räjäyttää veneen torpedot. |
 
 Kahdessa ensimmäisessä tehtävässä droonin osuma kahden pelimetrin päähän tankin rungosta riittää tuhoamaan tankin. Tukikohdan puolustuksessa sotilas kaatuu neljän pelimetrin säteellä osumasta tai viiden pelimetrin säteellä tuhoutuvasta tankista.
 

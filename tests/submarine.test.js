@@ -5,7 +5,8 @@ const { resolve } = require('node:path');
 const { runInNewContext } = require('node:vm');
 
 const window = { FlightMissions: {}, FlightModes: {} };
-for (const file of ['levels/strait.js', 'missions/strait-submarine.js', 'rendering/geometry.js', 'gameplay/modes/strait-submarine.js']) {
+for (const file of ['levels/strait.js', 'missions/strait-submarine.js', 'missions/strait-submarine-strike.js',
+  'rendering/geometry.js', 'gameplay/modes/strait-submarine.js', 'gameplay/modes/strait-submarine-strike.js']) {
   runInNewContext(readFileSync(resolve(__dirname, '..', file), 'utf8'), { window });
 }
 
@@ -46,5 +47,39 @@ test('Syvyyspommin ohilaukaus voidaan uusia ja osuma nostaa sukellusveneen pinta
   assert.equal(session.objective.outcome, null);
   for (let i = 0; i < 200; i++) step();
   assert.equal(sub.y, 0);
+  assert.equal(session.objective.outcome, 'won');
+});
+
+test('Takaa-ajossa este pysäyttää droonin ja osuma käynnistää torpedojen räjähdykset', () => {
+  const session = {
+    assignment: window.FlightMissions.submarineStrike, phase: 'playing', time: 0,
+    respawnAt: Infinity, camera: { x: 0, y: 10, z: 0, yaw: 0, pitch: 0 },
+    shots: [], allies: []
+  };
+  const blasts = [];
+  let blocked = 0;
+  const services = {
+    moveCamera() {}, showImpact() { blocked++; }, actorImpact: () => 2,
+    setHull() {}, clearInput() {}, updateAudio() {}, notice() {}, particle() {},
+    explosion(...args) { blasts.push(args); }, random: (a, b) => (a + b) / 2
+  };
+  const mode = window.FlightModes['strait-submarine-strike'](session, services);
+  mode.setup();
+  const initialZ = session.naval.submarine.z;
+  session.time = 10;
+  mode.update(.05);
+  assert.ok(session.naval.submarine.z < initialZ);
+  assert.equal(mode.collide([0, 3, 0], [0, 0, -1], 5, 1), true);
+  assert.equal(blocked, 1);
+  assert.equal(session.objective.playerHitAt, null);
+  assert.equal(mode.collide([0, 3, 0], [0, 0, -1], 5, Infinity), true);
+  assert.equal(session.objective.playerHitAt, 10);
+  session.time = 13;
+  mode.update(.05);
+  assert.equal(blasts.length, 4);
+  assert.equal(session.objective.outcome, null);
+  session.time = 19;
+  mode.update(.05);
+  assert.equal(session.naval.submarine.hidden, true);
   assert.equal(session.objective.outcome, 'won');
 });
