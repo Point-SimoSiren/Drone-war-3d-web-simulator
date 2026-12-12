@@ -20,7 +20,7 @@ Avaa pelisivu selaimessa. [Peli osoitteessa 127.0.0.1:8000](http://127.0.0.1:800
 
 ### Jatkaminen sivun lataamisen jälkeen
 
-Peli tallentaa tehtävän numeron selaimen `localStorage`-tallennustilaan heti, kun tehtävä avautuu. Kun lataat saman peliosoitteen uudelleen samalla selaimella, aloitusviestin jälkeen **Jatka tehtävästä** avaa pisimmälle avatun tehtävän 2–7 alkuasetelman. **Aloita peli alusta** ja työkalupalkin **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät jatkovalinnan seuraavaa sivulatausta varten.
+Peli tallentaa avatun tehtävän selaimen `localStorage`-tallennustilaan. Sivun uudelleenlatauksen jälkeen voit valita minkä tahansa avatun tehtävän ja aloittaa sen alusta. Työkalupalkin **Valitse tehtävä** avaa saman valinnan myös pelin aikana. Jos avaat valinnan lennon aikana ja palaat siitä takaisin, lento jää tauolle. **Aloita peli alusta** ja **Uusi lento** palauttavat ensimmäiseen tehtävään säilyttäen avatun etenemisen.
 
 ## Ohjaimet
 

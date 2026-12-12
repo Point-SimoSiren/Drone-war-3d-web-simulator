@@ -9,7 +9,8 @@
   const { defense: mission, armor, recon: reconMission } = window.FlightMissions;
   const { stages, readSavedMission, nextMissionNumber, saveMission } = window.FlightCampaign;
   const { positionGround, nearPath } = window.GroundPaths;
-  const savedMission = readSavedMission();
+  let savedMission = readSavedMission();
+  let phaseBeforeMissionChoice = 'ready';
   const { base, reconArea } = window.FlightLevel;
   const reconSites = (reconArea?.sites ?? []).map(site => ({ ...site, y: surfaceHeight(site.x, site.z), destroyedAt: null }));
   const depot = reconSites.find(site => site.id === 'depot');
@@ -28,6 +29,9 @@
   const start = byId('start');
   const startLabel = start.querySelector('span');
   const restartCampaign = byId('restart-campaign');
+  const missionChoice = byId('mission-choice');
+  const missionSelect = byId('mission-select');
+  const cancelMission = byId('cancel-mission');
   const overlayTitle = byId('overlay-title');
   const overlayDetail = byId('overlay-detail');
   const flightState = byId('flight-state').lastElementChild;
@@ -99,6 +103,26 @@
     prepareMission(1);
   }
 
+  function populateMissionChoice(selected) {
+    savedMission = Math.max(savedMission, readSavedMission());
+    missionSelect.replaceChildren();
+    stages.slice(0, savedMission).forEach((stage, index) => {
+      const option = document.createElement('option');
+      option.value = String(index + 1);
+      option.textContent = (index + 1) + '. ' + stage.title;
+      missionSelect.append(option);
+    });
+    missionSelect.value = String(selected);
+  }
+
+  function selectMission() {
+    const number = Number(missionSelect.value);
+    if (!Number.isInteger(number) || number < 1 || number > savedMission) return;
+    // Rakenna Abadanin reservi uudelleen, jotta jatkotehtävän lähtö vastaa tallennettua alkutilaa.
+    prepareMission(1);
+    if (number > 1) prepareMission(number, true);
+  }
+
   function applyScene() {
     session.renderer.setLevel(session.assignment.level);
   }
@@ -158,7 +182,7 @@
     session.phase = next;
     viewport.dataset.state = next;
     const resultLabel = { lost: 'MENETETTY', won: 'SUORITETTU', withdrawal: 'KESKEYTETTY' };
-    setText(flightState, { ready: 'VALMIINA', resume: 'VALMIINA', playing: 'LENNOSSA', paused: 'TAUOLLA', finished: resultLabel[session.objective?.outcome], error: 'EI YHTEYTTÄ' }[next]);
+    setText(flightState, { ready: 'VALMIINA', resume: 'VALMIINA', select: 'TAUOLLA', playing: 'LENNOSSA', paused: 'TAUOLLA', finished: resultLabel[session.objective?.outcome], error: 'EI YHTEYTTÄ' }[next]);
     overlayTitle.hidden = next === 'playing';
     const withdrawal = next === 'finished' && session.objective.outcome === 'withdrawal';
     const won = next === 'finished' && session.objective.outcome === 'won';
@@ -173,13 +197,20 @@
     touchFire.setAttribute('aria-label', session.assignment.fireDescription ?? 'Laukaise haulikko');
     byId('fire-key-hint').lastElementChild.textContent = session.assignment.fireDescription ?? 'Haulikko';
     restartCampaign.hidden = next !== 'resume';
+    missionChoice.hidden = next !== 'resume' && next !== 'select';
+    cancelMission.hidden = next !== 'select';
     const advances = next === 'finished' && nextMissionNumber(session.assignment, session.objective.outcome) > 0;
     for (const marker of allyMarkers) marker.hidden = true;
     if (next === 'resume') {
-      const savedAssignment = stages[savedMission - 1];
+      populateMissionChoice(savedMission);
       setText(overlayTitle, 'Jatka operaatiota');
-      setText(overlayDetail, savedAssignment.title);
-      setText(startLabel, 'Jatka tehtävästä ' + savedMission);
+      setText(overlayDetail, 'Valitse tehtävä, jonka haluat aloittaa alusta.');
+      setText(startLabel, 'Valitse tehtävä');
+    } else if (next === 'select') {
+      populateMissionChoice(stages.indexOf(session.assignment) + 1);
+      setText(overlayTitle, 'Valitse tehtävä');
+      setText(overlayDetail, 'Valitse avattu tehtävä aloitettavaksi alusta.');
+      setText(startLabel, 'Valitse tehtävä');
     } else if (next === 'paused') {
       setText(overlayTitle, 'Lento tauolla');
       setText(overlayDetail, 'Jatka samasta kohdasta.');
@@ -231,12 +262,15 @@
   }
 
   function startFlight() {
-    if (session.phase === 'resume' || session.phase === 'finished') {
-      const fromSave = session.phase === 'resume';
-      const retry = !fromSave && session.assignment.retryOnLost && session.objective.outcome === 'lost';
-      const number = fromSave ? savedMission : retry ? stages.indexOf(session.assignment) + 1 :
+    if (session.phase === 'resume' || session.phase === 'select') {
+      selectMission();
+      return;
+    }
+    if (session.phase === 'finished') {
+      const retry = session.assignment.retryOnLost && session.objective.outcome === 'lost';
+      const number = retry ? stages.indexOf(session.assignment) + 1 :
         nextMissionNumber(session.assignment, session.objective.outcome);
-      prepareMission(number || 1, fromSave);
+      prepareMission(number || 1);
       return;
     }
     if (session.phase !== 'ready' && session.phase !== 'paused') return;
@@ -877,7 +911,9 @@
     if (session.time >= session.eventUntil) eventLabel.hidden = true;
     updateCount();
     if (session.objective.outcome) {
-      saveMission(nextMissionNumber(session.assignment, session.objective.outcome));
+      const next = nextMissionNumber(session.assignment, session.objective.outcome);
+      savedMission = Math.max(savedMission, next);
+      saveMission(next);
       setPhase('finished');
     } else if (session.objective.strength < previousStrength) {
       notice('Portti murrettu · Tukikohta ' + session.objective.strength + ' / ' + mission.strength);
@@ -917,6 +953,12 @@
   function attachControls() {
     start.addEventListener('click', startFlight);
     restartCampaign.addEventListener('click', resetFlight);
+    byId('choose-mission').addEventListener('click', () => {
+      if (session.phase === 'error' || session.phase === 'select') return;
+      phaseBeforeMissionChoice = session.phase === 'playing' ? 'paused' : session.phase;
+      setPhase('select');
+    });
+    cancelMission.addEventListener('click', () => setPhase(phaseBeforeMissionChoice));
     byId('sound').addEventListener('click', toggleSound);
     byId('reset').addEventListener('click', resetFlight);
     byId('touch-pause').addEventListener('click', pause);

@@ -60,7 +60,7 @@ Pintaan noussut sukellusvene pyrkii pakoon salmea pitkin. Pelaaja seuraa sitä r
 
 **Tauko** pysäyttää simulaatioajan. **Jatka lentoa** jatkaa samasta tilanteesta. Droonin menetys tuo korvaavan droonin lähtöpaikalle. Salmen avaustehtävässä parvi kokoontuu uudelleen rannalla.
 
-Tehtävät 2–7 kirjataan selaimen `localStorage`-tallennustilaan heti, kun edellisen tehtävän tavoite täyttyy. Uudelleenlatauksen jälkeen **Jatka tehtävästä** avaa pisimmälle avatun tehtävän alkuasetelman. Tehtävä alkaa lähtöpaikalta täydellä rungolla ja uusilla laskureilla. Pelikerran hylyt, vauriot ja keskeneräinen tunnistus kuuluvat käynnissä olevaan lentoon.
+Tehtävät 2–7 kirjataan selaimen `localStorage`-tallennustilaan heti, kun edellisen tehtävän tavoite täyttyy. Uudelleenlatauksen jälkeen ja työkalupalkista voi valita minkä tahansa avatun tehtävän. Valittu tehtävä alkaa lähtöpaikalta täydellä rungolla ja uusilla laskureilla. Pelikerran hylyt, vauriot ja keskeneräinen tunnistus kuuluvat käynnissä olevaan lentoon.
 
 **Aloita peli alusta** ja **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät selaimeen tallennetun jatkovalinnan.
 
