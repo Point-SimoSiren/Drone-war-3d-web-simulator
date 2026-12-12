@@ -103,7 +103,8 @@
       this.town = {
         colliders, buildings: this.upload(mesh), paving: this.upload(paving),
         civilians: Array.from({ length: 9 }, (_, index) => this.upload(marketPerson(index))),
-        commander: this.upload(marketPerson(0, true)), aiming: this.upload(marketPerson(0, true, true)),
+        commander: this.upload(marketPerson(0, 'commander')), aiming: this.upload(marketPerson(0, 'aiming')),
+        guard: this.upload(marketPerson(6, 'guard')), callingGuard: this.upload(marketPerson(6, 'calling')),
         shotgun: this.upload(playerShotgun())
       };
       this.townLevel = level;
@@ -223,7 +224,8 @@
       // Sovita pehmeä varjo kaltevaan maahan mittaamalla korko sen reunoilta.
       const x = actor.x - .16, z = actor.z + .12;
       const rx = .53, rz = .61;
-      const model = modelMatrix(x, this.surfaceHeight(x, z) + .025, z, 0, rx, 1, rz, 0);
+      const y = this.inTown ? actor.y : this.surfaceHeight(x, z);
+      const model = modelMatrix(x, y + .025, z, 0, rx, 1, rz, 0);
       model[1] = (this.surfaceHeight(x + rx, z) - this.surfaceHeight(x - rx, z)) * .5;
       model[9] = (this.surfaceHeight(x, z + rz) - this.surfaceHeight(x, z - rz)) * .5;
       this.draw(this.shadow, model, 2, .53);
@@ -274,8 +276,9 @@
 
     drawMarketPerson(person, time) {
       const { x, y, z, yaw } = person;
-      const model = person.commander ? (person.aiming ? this.town.aiming : this.town.commander) :
-        this.town.civilians[person.index % this.town.civilians.length];
+      let model = this.town.civilians[person.index % this.town.civilians.length];
+      if (person.commander) model = person.aiming ? this.town.aiming : this.town.commander;
+      if (person.isGuard) model = person.calling ? this.town.callingGuard : this.town.guard;
       if (person.downAt !== null) {
         const progress = clamp((time - person.downAt) / .55, 0, 1);
         this.draw(model, modelMatrix(x, y + .14 * progress, z, yaw, 1, 1, 1, 1.53 * progress));

@@ -38,11 +38,11 @@ Pelaajan osuma sotalaivaan käynnistää parven animoidun loppukohtauksen. Tulip
 
 ### 5. Minabin tori
 
-Drooni lähtee torista etelään korttelien välistä. Lento jatkuu talojen välissä alle seitsemän pelimetrin korkeudella kadunpinnasta. Korkeusrajan saavuttaminen antaa varoituksen. Jos drooni pysyy rajan yläpuolella 1,2 sekuntia yhtäjaksoisesti, viholliset varoittavat komentajaa ja tämä pakenee. Pelaaja voi yrittää Minabin tehtävää uudelleen lähtökadulta.
+Drooni lähtee kaakkoiskortteleista. Kujat ja risteykset johtavat torille pysäköityjen autojen ohi. Seitsemän pelimetrin korkeusrajan ylitys käynnistää viiden sekunnin laskurin. Laskeutuminen katkaisee laskennan. Jos aika täyttyy, kattovartija ilmoittaa uhasta puhelimella, lento keskeytyy ja pelaaja voi yrittää uudelleen.
 
-Kun drooni saapuu aukiolle, siviilit juoksevat neljään eri suuntaan. Valkoinen kaapu, valkoinen huivi ja kädessä näkyvä pistooli erottavat komentajan muusta toriväestä. Tutka osoittaa torin sijainnin lennon alussa, ja komentaja tunnistetaan näköhavainnosta. Komentaja kääntyy droonia kohti ja tulittaa lähietäisyydeltä.
+Kaduilla ja torilla jokainen siviili lähtee pakoon omalta paikaltaan nähdessään droonin läheltä. Toria reunustavat katetut kojut ja avoimet myyntipöydät. Tutka osoittaa torin sijainnin. Valkoinen kaapu, valkoinen huivi ja pistooli erottavat komentajan muusta toriväestä. Hän juoksee torilla ja pysähtyy välillä kääntymään ja ampumaan.
 
-Pelaaja laukaisee droonin haulikon näppäimistöllä, lukitulla hiirellä tai kosketuspainikkeella. Rakennukset, kojut ja siviilit katkaisevat tähtäyslinjan. Peli vahvistaa tehtävän suoritetuksi, kun pelaaja osuu komentajaan vapaalta linjalta.
+Pelaaja laukaisee lyhyen kantaman hauliparven näppäimistöllä, lukitulla hiirellä tai kosketuspainikkeella. Kukin hauli pysähtyy ensimmäiseen esteeseen. Osuma komentajaan päättää tehtävän.
 
 ## Tauko, paluu ja tallennus
 
@@ -74,7 +74,7 @@ Merikenttä on noin 460 × 792 pelimetriä. Eteläpään ranta avautuu kapeaan m
 
 ### Minab
 
-Kaupunkikentän keskellä on tori, jota reunustavat myyntikojut ja matalat rakennukset. Kortteleita on joka suunnassa, ja sama kiveys jatkuu torilta kaduille, kujille ja talojen taakse. Kujat yhdistävät aukion ympäröiviin katuihin ja toimivat toriväen pakoreitteinä. Drooni palaa eteläiselle lähtökadulle törmäyksen tai runkovaurion jälkeen.
+Kaupunkikentän keskellä on tori, jota reunustavat myyntikojut ja matalat rakennukset. Kortteleita on joka suunnassa, ja sama kiveys jatkuu torilta kaduille, kujille ja talojen taakse. Kujat yhdistävät aukion ympäröiviin katuihin ja toimivat toriväen pakoreitteinä. Drooni palaa kaakkoiselle lähtökadulle törmäyksen tai runkovaurion jälkeen.
 
 ## Yksiköt
 

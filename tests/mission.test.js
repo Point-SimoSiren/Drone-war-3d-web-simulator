@@ -107,6 +107,7 @@ test('Minabin tehtävä päättyy torille saapumisen ja vahvistetun osuman jälk
 
 test('Minabissa lyhyt ylitys katkeaa laskeutuessa ja pitkittynyt havainto keskeyttää tehtävän', () => {
   const delay = window.MinabLevel.alertDelay;
+  assert.equal(delay, 5);
   const objective = town.createObjective(delay);
   objective.observeHeight(1, true);
   objective.observeHeight(1 + delay / 2, false);
