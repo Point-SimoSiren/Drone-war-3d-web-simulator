@@ -162,9 +162,10 @@
     setText(flightState, { ready: 'VALMIINA', resume: 'VALMIINA', playing: 'LENNOSSA', paused: 'TAUOLLA', finished: resultLabel[session.objective?.outcome], error: 'EI YHTEYTTÄ' }[next]);
     overlayTitle.hidden = next === 'playing';
     const withdrawal = next === 'finished' && session.objective.outcome === 'withdrawal';
-    const operationComplete = next === 'finished' && session.objective.outcome === 'won' &&
-      session.assignment.closing !== undefined;
+    const won = next === 'finished' && session.objective.outcome === 'won';
+    const operationComplete = won && session.assignment.closing !== undefined;
     byId('briefing-objective').hidden = next !== 'ready' && !withdrawal && !operationComplete;
+    byId('support-note').hidden = !(won && session.assignment.showSupportNote);
     overlayDetail.hidden = next === 'playing';
     start.hidden = next === 'error';
     touchFire.hidden = !session.mode?.queueShot;
@@ -194,7 +195,6 @@
       setText(startLabel, advances ? 'Seuraava tehtävänanto' : 'Aloita peli alusta');
       eventLabel.hidden = true;
     } else if (next === 'finished') {
-      const won = session.objective.outcome === 'won';
       setText(overlayTitle, won ? mission.victory : mission.defeat);
       setText(overlayDetail, (won ? mission.victoryDetail : mission.defeatDetail) + ' Omat tankkiosumat ' + session.playerHits + '.');
       setText(startLabel, advances ? 'Seuraava tehtävänanto' : 'Palaa tehtävänantoon');

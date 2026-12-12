@@ -35,6 +35,7 @@
     victory: 'Salmi avattu',
     dispatch: 'Esikunta droonitiimille. Sotalaiva on uponnut. Öljytankkerit ovat päässeet jatkamaan matkaa salmen läpi.',
     closing: 'Esikunta on saanut uuden tiedustelutiedon Minabista.',
+    showSupportNote: true,
     createObjective: openStrait
   };
 })();

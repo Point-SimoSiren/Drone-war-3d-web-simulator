@@ -47,6 +47,8 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 
 **Seuraava tehtävänanto** avaa seuraavan tehtävän. Abadanissa saman pelikerran aiemmat tankkihylyt jäävät maastoon. Vuoristosalmi ja Minab ovat omia kenttiään.
 
+Vuoristosalmen loppunäkymässä on tiedot vapaaehtoisesta MobilePay-tuesta pelin kehittämiseen.
+
 - **Seuraa tutkaa.** Vaaleanoranssi neliö on viholliskohde, punertava piste on miehistön jäsen, punertava vinoneliö on vihollisdrooni ja vihreä ympyrä on liittolainen tai salmen reittimerkki. Harmaa maayksikkö on reserviä. Reunanuoli ohjaa tehtävän kohteeseen tai seuraavalle reittimerkille. Tunnistetut rakennukset ja öljytankkerit näkyvät vaaleansinisinä neliöinä.
 - **Hyödynnä maastoa.** Joen yli kulkee silta ja sen takana tie johtaa vuoristosolan kautta seuraavaan laaksoon. Rakennukset, sillan rakenteet ja rinteet pysäyttävät vihollisen laukaukset.
 - **Seuraa rungon kuntoa.** Drooni kestää kaksi osumaa. Kolmas osuma tai törmäys tuhoaa sen. Uusi drooni ilmestyy 2,7 sekunnin kuluttua tehtävän lähtöpaikalle.
