@@ -44,8 +44,8 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | **3. Tiedustelu vuorten takana** | Seuraa tutkaa aseettomalla tiedusteludroonilla pohjoisen harjanteen yli laaksoon. Varo komentokeskuksen vartijoita ja tunnista komentokeskus sekä ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Ohjusisku ja ketjuräjähdys päättävät Abadanin tehtävät. |
 | **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja seuraa parven mukana tutkan reittimerkkejä mutkan ympäri. Väistä sotalaivan tulitusta ja osu laivaan. Kun koko parvi on osunut ja laiva uponnut, kaksi öljytankkeria jatkaa matkaa salmen läpi. |
 | **5. Minabin tori** | Lennä kaakkoiskortteleista torille. Ensimmäisen osuman jälkeen valkoasuinen komentaja linkuttaa korkeaan varastoon. Kun välianimaatio päättyy, lennä lastausovesta sisään ja etsi hänet. Tehtävä päättyy varastossa vahvistettuun osumaan. Ulkona viisi sekuntia yhtäjaksoisesti yli seitsemän pelimetrin korkeudessa laukaisee kattovartijan puhelun. |
-| **6. Sukellusvene salmessa** | Lennä salmea pitkin aiempaa sotalaivaa kauemmas ja etsi tumma vedenalainen siluetti. Pudota syvyyspommi F-näppäimellä tai PUDOTA-painikkeella. Osuman jälkeen vesipatsas nousee ja sukellusvene nousee pintaan. |
-| **7. Sukellusveneen takaa-ajo** | Seuraa pintaan noussutta sukellusvenettä ja törmää siihen räjähtävällä droonilla. Osuma räjäyttää veneen torpedot. |
+| **6. Sukellusvene salmessa** | Lennä vihollisdroonien vartioimaa salmea pitkin ja etsi tumma vedenalainen siluetti. Pudota syvyyspommi F-näppäimellä tai PUDOTA-painikkeella. Osuman jälkeen vesipatsas nousee ja sukellusvene nousee pintaan. |
+| **7. Sukellusveneen takaa-ajo** | Väistä vihollisdrooneja, seuraa pintaan noussutta sukellusvenettä ja törmää siihen räjähtävällä droonilla. Osuma räjäyttää veneen torpedot. |
 
 Kahdessa ensimmäisessä tehtävässä droonin osuma kahden pelimetrin päähän tankin rungosta riittää tuhoamaan tankin. Tukikohdan puolustuksessa sotilas kaatuu neljän pelimetrin säteellä osumasta tai viiden pelimetrin säteellä tuhoutuvasta tankista.
 

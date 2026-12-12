@@ -6,6 +6,7 @@
     const { moveCamera, showImpact, actorImpact, setHull, clearInput, updateAudio, explosion, notice, particle, random } = services;
     const { clamp } = window.FlightGeometry;
     const level = session.assignment.level;
+    let patrols;
 
     function setup() {
       session.naval = {
@@ -15,6 +16,8 @@
       };
       session.objective = session.assignment.createObjective();
       session.allies = [];
+      patrols = window.createStraitPatrols(session, services);
+      session.naval.crew = patrols.patrols;
     }
 
     function startYaw({ x, z }) {
@@ -24,12 +27,19 @@
 
     function collide(origin, direction, length, obstruction) {
       const sub = session.naval.submarine;
-      const hit = actorImpact(sub, 1.5, [4.6, 4.5, 20.5], origin, direction, Math.min(length, obstruction));
-      const impact = Math.min(hit, obstruction);
+      const enemy = patrols.impact(origin, direction, Math.min(length, obstruction));
+      const hit = actorImpact(sub, 1.5, [4.6, 4.5, 20.5], origin, direction,
+        Math.min(length, obstruction, enemy?.distance ?? Infinity));
+      const impact = Math.min(hit, obstruction, enemy?.distance ?? Infinity);
       if (impact === Infinity) return false;
       const point = origin.map((value, i) => value + direction[i] * impact);
-      if (hit >= obstruction) {
+      if (obstruction <= hit && obstruction <= (enemy?.distance ?? Infinity)) {
         showImpact(point, null);
+        return true;
+      }
+      if (enemy && enemy.distance <= hit) {
+        patrols.destroy(enemy.patrol);
+        showImpact(point, null, 'Vihollisdrooni tuhoutui');
         return true;
       }
 
@@ -57,8 +67,10 @@
         const z = level.submarine.z - (north ? distance : 200 - distance);
         const position = level.channelPoint(z);
         Object.assign(sub, position, { yaw: position.yaw + (north ? 0 : Math.PI) });
+        const player = { x: session.camera.x, y: session.camera.y, z: session.camera.z, yaw: 0 };
         moveCamera(dt);
         if (session.objective.playerHitAt !== null) return;
+        patrols.update(dt, player);
         while (session.naval.waypointIndex < level.waypoints.length &&
             session.camera.z <= level.waypoints[session.naval.waypointIndex].z + 15) session.naval.waypointIndex++;
         if (session.time >= session.naval.nextEffectAt) {

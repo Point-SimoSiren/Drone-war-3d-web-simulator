@@ -6,6 +6,7 @@
     const { moveCamera, showImpact, clearInput, updateAudio, notice, particle, random } = services;
     const { clamp } = window.FlightGeometry;
     const level = session.assignment.level;
+    let patrols;
 
     function setup() {
       session.naval = {
@@ -14,6 +15,8 @@
       };
       session.objective = session.assignment.createObjective();
       session.allies = [];
+      patrols = window.createStraitPatrols(session, services);
+      session.naval.crew = patrols.patrols;
     }
 
     function startYaw({ x, z }) {
@@ -54,6 +57,7 @@
       const across = dx * c + dz * s, along = dz * c - dx * s;
       if (waterImpact && Math.hypot(across / 7, along / 23) <= 1) {
         session.objective.registerImpact(session.time);
+        session.shots = [];
         const view = level.channelPoint(sub.z + 75);
         const vx = sub.x - view.x, vz = sub.z - view.z;
         Object.assign(session.camera, { x: view.x, y: 38, z: view.z,
@@ -88,8 +92,11 @@
       const { submarine: sub } = session.naval;
       updateSplashes();
       if (session.objective.playerHitAt === null) {
+        const player = { x: session.camera.x, y: session.camera.y, z: session.camera.z, yaw: 0 };
         moveCamera(dt);
         updateBomb(dt);
+        if (session.objective.playerHitAt !== null) return;
+        patrols.update(dt, player);
         while (session.naval.waypointIndex < level.waypoints.length &&
             session.camera.z <= level.waypoints[session.naval.waypointIndex].z + 15) session.naval.waypointIndex++;
         return;
@@ -101,8 +108,13 @@
     }
 
     function collide(origin, direction, length, obstruction) {
-      if (obstruction === Infinity) return false;
-      showImpact(origin.map((value, i) => value + direction[i] * obstruction), null);
+      const enemy = patrols.impact(origin, direction, Math.min(length, obstruction));
+      const distance = Math.min(obstruction, enemy?.distance ?? Infinity);
+      if (distance === Infinity) return false;
+      const hitEnemy = enemy && enemy.distance < obstruction;
+      if (hitEnemy) patrols.destroy(enemy.patrol);
+      showImpact(origin.map((value, i) => value + direction[i] * distance), null,
+        hitEnemy ? 'Vihollisdrooni tuhoutui' : undefined);
       return true;
     }
 

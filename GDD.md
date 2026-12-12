@@ -50,6 +50,8 @@ Kohtauksen jälkeen pelaaja saa droonin takaisin samassa paikassa. Tutka osoitta
 
 Pelaaja palaa Vuoristosalmeen ilman tankkereita. Sukellusvene on sotalaivan aiempaa sijaintia kauempana ja näkyy tummana siluettina veden alla. Drooni pudottaa syvyyspommin, joka jatkaa pudotushetken vaakaliikettä. Ohilaukauksen jälkeen pelaaja saa uuden pommin. Osuma käynnistää vesipatsaan ja näyttää sukellusveneen nousevan pintaan ennen loppuilmoitusta.
 
+Molemmissa sukellusvenetehtävissä vihollisdroonit partioivat salmessa ja ampuvat pelaajaa kantamalle ja näköyhteyteen päästyään. Ne näkyvät tutkassa.
+
 ### 7. Sukellusveneen takaa-ajo
 
 Pintaan noussut sukellusvene pyrkii pakoon salmea pitkin. Pelaaja seuraa sitä räjähtävällä droonilla. Droonin törmäys käynnistää torpedojen räjähdykset, ja sukellusvene uppoaa.

@@ -299,6 +299,9 @@
         mark(target, ship ? '#f4c38e' : '#d6f69c', shape);
       }
       for (const ship of session.naval.tankers) mark(ship, '#a3e6ee', 'square');
+      for (const actor of session.naval.crew) {
+        if (actor.kind === 'drone') mark(actor, '#ff8975', 'diamond');
+      }
     } else if (session.assignment === reconMission) {
       mark(target, '#a3e6ee', distanceToUnit(target) > range ? 'arrow' : 'circle');
       for (const site of session.objective.located) mark(site, '#a3e6ee', 'square');

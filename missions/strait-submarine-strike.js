@@ -15,12 +15,12 @@
   window.FlightMissions.submarineStrike = {
     id: 'strait-submarine-strike', level: window.StraitLevel,
     title: 'Sukellusveneen takaa-ajo',
-    briefing: 'Esikunta droonitiimille. Syvyyspommin jälkeen pintaan noussut sukellusvene yrittää paeta salmea pitkin.',
+    briefing: 'Esikunta droonitiimille. Syvyyspommin jälkeen pintaan noussut ja vaurioitunut sukellusvene yrittää paeta salmea pitkin. Vihollisdroonit puolustavat sitä.',
     objectiveText: 'Seuraa tutkaa ja iske sukellusveneeseen räjähtävällä droonilla.',
     startLabel: 'Aloita takaa-ajo',
     victory: 'Sukellusvene tuhottu',
     dispatch: 'Esikunta droonitiimille. Osuma räjäytti sukellusveneen torpedot ja vene upposi.',
-    closing: 'Hyvää työtä. Pysykää valmiudessa seuraavaan komennukseen.',
+    closing: 'Hyvää työtä! Peliä kehitetään jatkuvasti eteenpäin. Pysykää kuulolla seuraavia komennuksia varten.',
     createObjective: strikeSubmarine
   };
 })();

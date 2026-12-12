@@ -15,7 +15,7 @@
   window.FlightMissions.submarine = {
     id: 'strait-submarine', level: window.StraitLevel,
     title: 'Sukellusvene salmessa',
-    briefing: 'Esikunta droonitiimille. Vuoristosalmesta on havaittu sukellusvene aiempaa sotalaivaa kauempana. Etsikää sen tumma siluetti veden alta.',
+    briefing: 'Esikunta droonitiimille. Vuoristosalmesta on havaittu sukellusvene aiempaa sotalaivaa kauempana. Vihollisdroonit vartioivat salmea. Etsikää veneen tumma siluetti veden alta.',
     objectiveText: 'Lennä salmea pitkin kohteelle ja pudota syvyyspommi vedenalaiseen siluettiin F-näppäimellä tai PUDOTA-painikkeella. Ohi pudonneen pommin jälkeen saat uuden.',
     startLabel: 'Aloita sukellusvenetehtävä',
     fireLabel: 'PUDOTA', fireDescription: 'Pudota syvyyspommi',
