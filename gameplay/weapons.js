@@ -22,8 +22,8 @@
       tracer: 1.25, color: [1, .92, .48], source: 'Vihollisdroonin tulitus'
     },
     warship: {
-      range: 148, cooldown: 1.1, speed: 74, size: .98, lift: 0, muzzle: warshipGunModel.length, spread: .024,
-      rounds: 8, interval: .12, tracer: 5.0, color: [1, .67, .30], source: 'Sotalaivan tulitus'
+      range: 148, cooldown: .55, speed: 105, size: .98, lift: 0, muzzle: warshipGunModel.length, spread: .020,
+      rounds: 12, interval: .08, tracer: 5.0, color: [1, .67, .30], source: 'Sotalaivan tulitus'
     },
     commander: {
       range: 25, cooldown: 1.45, speed: 37, size: .35, lift: 1.42, muzzle: .66, spread: .075,
