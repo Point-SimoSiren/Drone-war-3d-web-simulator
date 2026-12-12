@@ -281,9 +281,15 @@
       if (person.commander) model = person.aiming ? this.town.aiming : this.town.commander;
       if (person.wounded) model = this.town.wounded;
       if (person.isGuard) model = person.calling ? this.town.callingGuard : this.town.guard;
-      if (person.downAt !== null) {
-        const progress = clamp((time - person.downAt) / .55, 0, 1);
-        this.draw(model, modelMatrix(x, y + .14 * progress, z, yaw, 1, 1, 1, 1.53 * progress));
+      if (person.fallPose) {
+        const pose = person.fallPose;
+        const body = modelMatrix(pose.x, pose.y, pose.z, pose.yaw, 1, pose.heightScale, 1, pose.pitch);
+        this.draw(model, body);
+        for (const side of [-.115, .115]) {
+          this.draw(this.crewBoot, modelMatrix(
+            pose.x + side * body[0] + .10 * body[4], pose.y + .10 * body[5],
+            pose.z + side * body[2] + .10 * body[6], pose.yaw, 1, 1, 1, pose.pitch));
+        }
         return;
       }
       const stride = person.moving ? Math.sin(time * (person.wounded ? 6.8 : 16) + person.index * 1.78) : 0;

@@ -111,9 +111,9 @@ test('Minabin ensimmäinen osuma käynnistää paon ja tehtävä vaatii toisen o
   objective.confirmHit(22, true);
   objective.confirmHit(23, true);
   assert.equal(objective.hitAt, 22);
-  objective.update(23.64);
+  objective.update(22 + town.fallDuration);
   assert.equal(objective.outcome, null);
-  objective.update(23.65);
+  objective.update(22 + town.fallDuration + .55);
   assert.equal(objective.outcome, 'won');
 });
 

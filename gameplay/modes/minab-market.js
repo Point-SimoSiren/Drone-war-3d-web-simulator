@@ -7,12 +7,14 @@
   modes['minab-market'] = (session, services) => {
     const { playerExposed, flightObstruction, actorImpact, crewRadii, particle, reducedMotion, playShot,
       clearInput, updateAudio, notice, moveCamera, moveShots, eventLabel, weapons, engage, showImpact } = services;
-    const { cameraAxes } = window.FlightGeometry;
+    const { cameraAxes, clamp, dot } = window.FlightGeometry;
     const { positionGround } = window.GroundPaths;
     const minab = session.assignment.level;
     const warehouse = minab.warehouse;
-    const shotgun = { range: 12, size: 1.15, cooldown: .82, color: [1, .77, .39] };
-    const pelletPattern = [[0, 0], [-.09, .01], [.08, -.02], [-.04, .07], [.05, .06], [-.05, -.06], [.03, -.08]];
+    const shotgun = { range: 12, spread: .22, size: 1.15, cooldown: .82, color: [1, .77, .39] };
+    // Poikkeamat tähtäyspisteestä hauliparven säteen osuuksina.
+    const pelletPattern = [[0, 0], [-.46, .10], [.38, .32], [.16, -.48],
+      [-.93, -.28], [-.55, .82], [.26, .93], [.95, .19], [.64, -.71], [-.32, -.90]];
     const runPath = minab.commander.path;
     const lapTime = runPath.slice(1).reduce((length, [x, z], i) =>
       length + Math.hypot(x - runPath[i][0], z - runPath[i][1]), 0) / minab.commander.speed;
@@ -22,12 +24,12 @@
       const person = (order, index, commander = false) => {
         const [[x, z]] = order.path;
         return { x, y: 0, z, order, index, commander, yaw: commander ? Math.PI : index * 1.13,
-          downAt: null, startledAt: null, nextShot: 0, roundsLeft: 0 };
+          startledAt: null, nextShot: 0, roundsLeft: 0 };
       };
       const civilians = minab.crowd.map((order, index) => person(order, index));
       const commander = person(minab.commander, civilians.length, true);
       commander.runTime = 0;
-      const guard = { ...minab.roofGuard, isGuard: true, index: 6, downAt: null, calling: false };
+      const guard = { ...minab.roofGuard, isGuard: true, index: 6, calling: false };
       session.town = { civilians, commander, guard, people: [...civilians, commander, guard], firedAt: -Infinity, nextShot: 0, fireQueued: false };
       session.objective = session.assignment.createObjective(minab.alertDelay);
     }
@@ -45,7 +47,7 @@
       const muzzle = origin.map((value, i) => value + forward[i] * 1.53 + right[i] * .22 - up[i] * .25);
       particle(...muzzle, 0, 0, 0, shotgun.color, .37, .105, 1, .40, reducedMotion.matches ? .52 : .88);
       let hitCommander = false;
-      for (const [across, rise] of pelletPattern) {
+      function tracePellet(across, rise) {
         const scale = Math.hypot(1, across, rise);
         const ray = forward.map((value, i) => (value + across * right[i] + rise * up[i]) / scale);
         const blocked = flightObstruction(origin, ray, shotgun.range);
@@ -58,6 +60,19 @@
           particle(...start, ray[0] * 40, ray[1] * 40, ray[2] * 40, shotgun.color, .085, (distance - 1) / 40, 1, .05, .82);
         }
       }
+      for (const [across, rise] of pelletPattern) tracePellet(across * shotgun.spread, rise * shotgun.spread);
+      if (!hitCommander && session.objective.enteredAt !== null) {
+        // Kokeile myös parven sisältä kohdetta lähintä suuntaa, jotta kiinteiden
+        // haulien väliin ei jää aukkoa. Sama este- ja kantamatarkistus pätee.
+        const target = session.town.commander;
+        const delta = [target.x - origin[0], target.y + .94 - origin[1], target.z - origin[2]];
+        const depth = dot(delta, forward);
+        if (depth > 0) {
+          const across = dot(delta, right), rise = dot(delta, up);
+          const divisor = Math.max(depth, Math.hypot(across, rise) / shotgun.spread);
+          tracePellet(across / divisor, rise / divisor);
+        }
+      }
       playShot(0, shotgun);
       if (!hitCommander) return;
       const { objective, town, camera, time } = session;
@@ -68,8 +83,8 @@
         town.commander.wounded = true;
         notice('Komentaja haavoittui', 2);
       } else if (objective.hitAt !== null) {
-        town.commander.downAt = time;
-        notice('Komentaja eliminoitu', 1.65);
+        updateFall(0);
+        notice('Komentaja eliminoitu', session.assignment.fallDuration);
       } else {
         notice('Etsi komentaja varaston sisältä');
         return;
@@ -118,6 +133,34 @@
       const dx = person.x - x, dz = person.z - z;
       Object.assign(session.camera, { x, y, z, yaw: Math.atan2(dx, -dz),
         pitch: Math.atan2(1.05 - y, Math.hypot(dx, dz)), vx: 0, vy: 0, vz: 0 });
+    }
+
+    function updateFall(dt) {
+      const { camera, town, objective, assignment } = session;
+      const person = town.commander;
+      const progress = (session.time - objective.hitAt) / assignment.fallDuration;
+      const ease = (start, end) => {
+        const t = clamp((progress - start) / (end - start), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const recoil = ease(0, .13), step = ease(.08, .36);
+      const fall = ease(.27, .91), rest = ease(.91, 1);
+      const yaw = person.yaw + .21 * recoil + .28 * fall;
+      const pitch = -.17 + .43 * recoil - .24 * step - 1.60 * fall + .05 * rest;
+      const pose = person.fallPose = {
+        x: person.x + .26 * step * Math.cos(person.yaw), y: person.y + .30 * fall - .04 * rest,
+        z: person.z + .26 * step * Math.sin(person.yaw), yaw, pitch, heightScale: 1 - .13 * step * (1 - fall)
+      };
+
+      // Drooni pysyy laukaisupaikalla. Katse seuraa vartaloa myös parven reunaosumassa.
+      const bodyHeight = 1.05 * pose.heightScale;
+      const dx = pose.x - Math.sin(yaw) * Math.sin(pitch) * bodyHeight - camera.x;
+      const dz = pose.z + Math.cos(yaw) * Math.sin(pitch) * bodyHeight - camera.z;
+      const dy = pose.y + Math.cos(pitch) * bodyHeight - camera.y;
+      const turn = Math.atan2(dx, -dz) - camera.yaw;
+      const blend = 1 - Math.exp(-5 * dt);
+      camera.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend;
+      camera.pitch += (Math.atan2(dy, Math.hypot(dx, dz)) - camera.pitch) * blend;
     }
 
     function noticesDrone(person) {
@@ -172,6 +215,7 @@
 
     function updateTown(dt) {
       if (session.objective.hitAt !== null) {
+        updateFall(dt);
         session.objective.update(session.time);
         return;
       }

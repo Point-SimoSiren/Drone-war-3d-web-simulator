@@ -2,6 +2,8 @@
 (() => {
   'use strict';
 
+  const fallDuration = 1.8;
+
   function findCommander(alertDelay) {
     return {
       stage: 'market', enteredAt: null, woundedAt: null, hitAt: null, exposedAt: null, outcome: null,
@@ -31,13 +33,13 @@
         if (time >= this.exposedAt + alertDelay) this.outcome = 'lost';
       },
       update(time) {
-        if (this.hitAt !== null && time >= this.hitAt + 1.65) this.outcome = 'won';
+        if (this.hitAt !== null && time >= this.hitAt + fallDuration + .55) this.outcome = 'won';
       }
     };
   }
 
   window.FlightMissions.town = {
-    id: 'minab-market', level: window.MinabLevel,
+    id: 'minab-market', level: window.MinabLevel, fallDuration,
     retryOnLost: true, retryLabel: 'Yritä Minabia uudelleen',
     title: 'Minabin tori',
     briefing: 'Esikunta droonitiimille. Tiedustelun mukaan vihollisjoukkojen komentaja on Minabin torilla siviilien joukossa. Komentajalla on valkoinen kaapu ja valkoinen huivi sekä pistooli kädessään.',

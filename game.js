@@ -380,9 +380,9 @@
     const scanning = recon && session.objective.scanning !== null;
     const origin = [session.camera.x, session.camera.y, session.camera.z];
     const forward = cameraAxes(session.camera).forward;
-    const escapeScene = !!session.town && session.objective.stage === 'escape';
-    viewport.classList.toggle('escape-scene', escapeScene);
-    reticle.hidden = escapeScene || (recon && session.objective.launchAt !== null) || (!!session.naval && session.objective.playerHitAt !== null);
+    const townCutscene = townCameraLocked();
+    viewport.classList.toggle('town-cutscene', !!townCutscene);
+    reticle.hidden = townCutscene || (recon && session.objective.launchAt !== null) || (!!session.naval && session.objective.playerHitAt !== null);
     let locked = scanning;
     if (!recon && !session.naval && !session.town) locked = aimedTank(origin, forward, 170) !== null;
     if (session.naval && !reticle.hidden && session.respawnAt === Infinity) {
