@@ -21,8 +21,10 @@ test('Syvyyspommin ohilaukaus voidaan uusia ja osuma nostaa sukellusveneen pinta
       }
     }
   };
+  const particles = [];
   const services = {
-    moveCamera() {}, showImpact() {}, clearInput() {}, updateAudio() {}, notice() {}, particle() {},
+    moveCamera() {}, showImpact() {}, clearInput() {}, updateAudio() {}, notice() {},
+    particle(...args) { particles.push(args); },
     random: (a, b) => (a + b) / 2
   };
   const mode = window.FlightModes['strait-submarine'](session, services);
@@ -32,12 +34,15 @@ test('Syvyyspommin ohilaukaus voidaan uusia ja osuma nostaa sukellusveneen pinta
   for (let i = 0; i < 50; i++) step();
   assert.equal(session.objective.playerHitAt, null);
   assert.equal(session.naval.bomb, null);
+  assert.ok(particles.some(p => Math.abs(p[0]) <= 8 && p[4] > 45), 'ohilaukaus tuottaa korkean vesipatsaan');
+  particles.length = 0;
   const sub = session.naval.submarine;
   Object.assign(session.camera, { x: sub.x, y: 10, z: sub.z, vx: 0, vy: 0, vz: 0 });
   session.time += 2;
   mode.queueShot();
   for (let i = 0; i < 50; i++) step();
   assert.notEqual(session.objective.playerHitAt, null);
+  assert.ok(particles.some(p => Math.abs(p[0] - sub.x) <= 8 && p[4] > 45), 'osuma tuottaa vesipatsaan');
   assert.equal(session.objective.outcome, null);
   for (let i = 0; i < 200; i++) step();
   assert.equal(sub.y, 0);
