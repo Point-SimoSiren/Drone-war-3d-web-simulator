@@ -45,7 +45,9 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja seuraa parven mukana tutkan reittimerkkejä mutkan ympäri. Väistä sotalaivan tulitusta ja osu laivaan. Kun koko parvi on osunut ja laiva uponnut, kaksi öljytankkeria jatkaa matkaa salmen läpi. |
 | **5. Minabin tori** | Lennä kaakkoiskortteleista torille. Ensimmäisen osuman jälkeen valkoasuinen komentaja linkuttaa korkeaan varastoon. Kun välianimaatio päättyy, lennä lastausovesta sisään ja etsi hänet. Tehtävä päättyy varastossa vahvistettuun osumaan. Ulkona viisi sekuntia yhtäjaksoisesti yli seitsemän pelimetrin korkeudessa laukaisee kattovartijan puhelun. |
 
-**Seuraava tehtävänanto** avaa seuraavan tehtävän. Abadanissa saman pelikerran aiemmat tankkihylyt jäävät maastoon. Vuoristosalmi ja Minab ovat omia kenttiään.
+Tukikohdan puolustuksessa droonin osuma kahden pelimetrin päähän tankin rungosta riittää tuhoamaan tankin. Sotilas kaatuu neljän pelimetrin säteellä osumasta tai viiden pelimetrin säteellä tuhoutuvasta tankista.
+
+**Seuraava tehtävänanto** avaa seuraavan tehtävän. Abadanissa saman pelikerran tankkihylyt ja puolustustehtävässä kaatuneet sotilaat jäävät maastoon. Vuoristosalmi ja Minab ovat omia kenttiään.
 
 Vuoristosalmen loppunäkymässä on tiedot vapaaehtoisesta MobilePay-tuesta pelin kehittämiseen.
 

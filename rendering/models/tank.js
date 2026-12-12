@@ -6,6 +6,7 @@
 
   // Pelimallin kiinnityspisteet. Myös game.js käyttää näitä irtoavien osien ja suuliekin paikoitukseen.
   const tankModel = {
+    hullHalfWidth: 1.82, hullHalfLength: 3.32,
     trackX: 1.42, trackY: .61, trackHalfLength: 3.14,
     turretBaseY: 1.46, barrelPivotY: .47, barrelPivotForward: 1.10, barrelLength: 4.30
   };

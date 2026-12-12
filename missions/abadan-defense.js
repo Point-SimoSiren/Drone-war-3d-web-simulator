@@ -43,8 +43,8 @@
     [-53, -429], [89, -388], [230, -374], [-166, -470], [-14, -497], [182, -487]]);
   reserve('crew', [[47, -18], [69, -213], [-137, -394], [42, -399], [195, -438]]);
 
-  // Kohteet ovat samoja olioita kuin pelisilmukassa. Tuhottu miehistö poistuu
-  // näkymästä, mutta sen tuhoutumisaika säilyy tehtävän kirjanpidossa.
+  // Kohteet ovat samoja olioita kuin pelisilmukassa. Tuhoutumisaika
+  // poistaa yksikön hyökkääjälaskurista ja portin tarkistuksesta.
   function defendBase(units, strength, yard) {
     const targets = units.filter(unit => unit.order.path);
     return {
@@ -77,6 +77,7 @@
     defeat: 'Tukikohta menetetty', defeatDetail: 'Vihollisyksikkö sai tukikohdan hallintaansa. Droonitiimi on määrätty vetäytymään.',
     startLabel: 'Aloita puolustus',
     ground, strength, maxAllies: 1,
+    crewImpactRadius: 4, tankImpactMargin: 2, tankBlastRadius: 5,
     createObjective: units => defendBase(units, strength,
       { minX: -5.3, maxX: 5.3, minZ: 46, maxZ: 76 }),
     dronePatrols: [[18, -35, 18, 13, 16, .43], [41, -148, 21, 17, 18, .38],

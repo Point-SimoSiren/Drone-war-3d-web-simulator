@@ -221,14 +221,13 @@
       this.draw({ buffer: tracerBuffer, count: vertices.length / 9 }, this.identity, 3, 1, gl.LINES);
     }
 
-    drawCrewShadow(actor) {
+    drawCrewShadow(actor, rx = .53, rz = .61, yaw = 0) {
       // Sovita pehmeä varjo kaltevaan maahan mittaamalla korko sen reunoilta.
       const x = actor.x - .16, z = actor.z + .12;
-      const rx = .53, rz = .61;
       const y = this.inTown ? actor.y : this.surfaceHeight(x, z);
-      const model = modelMatrix(x, y + .025, z, 0, rx, 1, rz, 0);
-      model[1] = (this.surfaceHeight(x + rx, z) - this.surfaceHeight(x - rx, z)) * .5;
-      model[9] = (this.surfaceHeight(x, z + rz) - this.surfaceHeight(x, z - rz)) * .5;
+      const model = modelMatrix(x, y + .025, z, yaw, rx, 1, rz, 0);
+      model[1] = (this.surfaceHeight(x + model[0], z + model[2]) - this.surfaceHeight(x - model[0], z - model[2])) * .5;
+      model[9] = (this.surfaceHeight(x + model[8], z + model[10]) - this.surfaceHeight(x - model[8], z - model[10])) * .5;
       this.draw(this.shadow, model, 2, .53);
     }
 
@@ -261,6 +260,29 @@
         this.draw(this.crewShin, modelMatrix(hipX + sinYaw * kneeForward, hipY - crewLimbLength * Math.cos(thighPitch),
           hipZ - cosYaw * kneeForward, yaw, 1, 1, 1, legAngle - bend));
         this.draw(this.crewBoot, modelMatrix(footX, ankleY, footZ, yaw, 1, 1, 1, 0));
+      }
+    }
+
+    drawFallenCrew({ x, z, yaw, index }) {
+      // Lantio jää kaatumispaikalle. Aseta vartalo rinteen suuntaiseksi myös sillalla.
+      const s = Math.sin(yaw), c = Math.cos(yaw);
+      const headY = this.surfaceHeight(x - s, z + c), footY = this.surfaceHeight(x + s, z - c);
+      const pitch = Math.PI / 2 - Math.atan2(headY - footY, 2);
+      const hipY = this.surfaceHeight(x, z) + .32;
+      const up = [-s * Math.sin(pitch), Math.cos(pitch), c * Math.sin(pitch)];
+      const body = modelMatrix(x - .91 * up[0], hipY - .91 * up[1], z - .91 * up[2], yaw, 1, 1, 1, pitch);
+      this.draw(this.crewBodies[index % this.crewBodies.length], body);
+      for (const side of [-1, 1]) {
+        const legYaw = yaw + side * .17;
+        const legX = Math.sin(legYaw), legZ = -Math.cos(legYaw);
+        const hipX = x + side * .116 * c, hipZ = z + side * .116 * s;
+        const thighPitch = pitch - .20, shinPitch = pitch - .12;
+        const thigh = crewLimbLength * Math.sin(thighPitch), shin = crewLimbLength * Math.sin(shinPitch);
+        const kneeX = hipX + legX * thigh, kneeY = hipY - crewLimbLength * Math.cos(thighPitch), kneeZ = hipZ + legZ * thigh;
+        this.draw(this.crewThigh, modelMatrix(hipX, hipY, hipZ, legYaw, side, 1, 1, thighPitch));
+        this.draw(this.crewShin, modelMatrix(kneeX, kneeY, kneeZ, legYaw, 1, 1, 1, shinPitch));
+        this.draw(this.crewBoot, modelMatrix(kneeX + legX * shin, kneeY - crewLimbLength * Math.cos(shinPitch),
+          kneeZ + legZ * shin, legYaw, 1, 1, 1, pitch));
       }
     }
 
@@ -362,7 +384,7 @@
       for (const attribute of ['aPosition', 'aColor', 'aEffect', 'aAlpha']) gl.disableVertexAttribArray(effects[attribute]);
     }
 
-    render(camera, tanks, allies, hostiles, particles, time, shots, naval, town) {
+    render(camera, tanks, allies, hostiles, particles, time, shots, naval, town, fallenCrew) {
       this.resize();
       const { gl, sky, world } = this;
       const axes = cameraAxes(camera);
@@ -444,6 +466,9 @@
       for (const actor of hostiles) {
         if (actor.kind === 'crew') this.drawCrewShadow(actor);
       }
+      for (const actor of fallenCrew) {
+        if (inView(actor.x, actor.y + .32, actor.z, 1.4)) this.drawCrewShadow(actor, .46, 1.05, actor.yaw);
+      }
       if (town) {
         for (const person of town.people) {
           if (!person.hidden && inView(person.x, person.y + .95, person.z, 1.4)) this.drawCrewShadow(person);
@@ -471,6 +496,9 @@
         } else if (inView(x, y + .95, z, 1.3)) {
           this.drawCrew(actor, time);
         }
+      }
+      for (const actor of fallenCrew) {
+        if (inView(actor.x, actor.y + .32, actor.z, 1.4)) this.drawFallenCrew(actor);
       }
       if (town) {
         for (const person of town.people) {

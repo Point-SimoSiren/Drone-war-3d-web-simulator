@@ -96,7 +96,8 @@ Miehistön tunnistaa ilmasta kypärän, repun ja kahdella kädellä kannetun kiv
 ## Taistelu ja tasapaino
 
 - **Pelaajan osuma.** Kahdessa ensimmäisessä tehtävässä FPV-drooni tekee iskun törmäämällä. Lähin osumapinta ratkaisee, osuuko drooni ympäristöön, hylkyyn vai toimivaan viholliseen. Kolmannessa tehtävässä törmäys tuhoaa aseettoman droonin ja jättää osutun yksikön ennalleen.
-- **Sotilaan lähiosuma.** Kahden ensimmäisen tehtävän törmäyksessä enintään kolmen pelimetrin päässä olevat sotilaat voivat kukistua. Toisessa tehtävässä sotilaan kukistamisesta tulee muistutus tankkitavoitteesta. Neljän tankin henkilökohtainen laskuri kasvaa pelaajan omasta tankkiosumasta.
+- **Tukikohdan puolustuksen lähiosumat.** Droonin törmäys enintään kahden pelimetrin päähän tankin rungosta tuhoaa tankin. Sotilas kaatuu enintään neljän pelimetrin päässä törmäyksestä tai viiden pelimetrin päässä tuhoutuvan tankin keskipisteestä. Myös liittolaisen tuhoama tankki vaikuttaa lähellä oleviin sotilaisiin. Kaatuneet jäävät maahan ja poistuvat tutkalta.
+- **Toisen tehtävän osumat.** Sotilaan kukistaminen kolmen pelimetrin säteellä törmäyksestä tuo muistutuksen tankkitavoitteesta. Neljän tankin henkilökohtainen laskuri kasvaa pelaajan omasta tankkiosumasta.
 - **Vihollisen laukaus.** Tulitus vaatii kantaman ja avoimen näkölinjan. Laukaus saa hajontaa ja lentää rajallisen matkan. Pelaaja voi väistää sitä, ja ensimmäinen tiellä oleva kiinteä pinta pysäyttää sen.
 - **Tulituksen rytmi.** Vihollisyksiköiden tulenavausten välissä on yhteinen viive. Käynnissä olevan miehistön sarjan tahdin määrää yksikön oma laukaisuväli.
 - **Vauriot.** Pelaajan rungossa on kolme kuntopistettä. Osuma vie yhden pisteen ja lyhyt osumasuoja estää peräkkäisiä laukauksia kuluttamasta runkoa samassa hetkessä. Ympäristötörmäys tuhoaa droonin heti.

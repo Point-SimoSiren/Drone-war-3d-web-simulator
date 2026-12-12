@@ -57,7 +57,6 @@
   const hitRecovery = 1.05;
   const droneRadii = [1.32, .48, 1.06];
   const crewRadii = [.54, 1.03, .55];
-  const crewImpactRadius = 3;
   const wreckTurretRadii = [1.54, .69, 1.56];
   const looseTrackRadii = [.34, .58, tankModel.trackHalfLength];
   const weapons = window.FlightWeapons;
@@ -113,7 +112,7 @@
       Object.assign(session, {
         naval: null, town: null, time: 0, nextAlly: Infinity, nextEnemyShot: 0, nextHud: 0,
         hitUntil: 0, eventUntil: 0, playerHits: 0, lastCrewHit: -Infinity,
-        tanks: [], hostiles: [], allies: [], particles: []
+        tanks: [], hostiles: [], fallenCrew: [], allies: [], particles: []
       });
       if (stage === mission) for (const site of reconSites) site.destroyedAt = null;
     }
@@ -335,8 +334,8 @@
     for (const tank of session.tanks) {
       const wreck = tank.destroyedAt !== null;
       const lift = wreck ? .79 : 1.22;
-      const width = tank.detachedTracks === 3 ? 1.43 : 1.82;
-      const radii = [width + padding, lift + .11 + padding, 3.32 + padding];
+      const width = tank.detachedTracks === 3 ? 1.43 : tankModel.hullHalfWidth;
+      const radii = [width + padding, lift + .11 + padding, tankModel.hullHalfLength + padding];
       const distance = actorImpact(tank, lift, radii, origin, direction, limit);
       if (distance === Infinity) continue;
       nearest = { tank, distance };
@@ -499,7 +498,7 @@
 
   // Yhteinen tankin tuhoutumisreitti synnyttää hylyn osat sekä pelaajan että liittolaisen osumista.
   function blast(tank, byPlayer) {
-    if (tank.destroyedAt !== null) return;
+    if (tank.destroyedAt !== null) return 0;
     tank.destroyedAt = session.time;
     tank.nextSmoke = session.time;
     const viewBearing = Math.atan2(tank.x - session.camera.x, session.camera.z - tank.z);
@@ -517,6 +516,8 @@
       notice('Liittolaisdroonin osuma tankkiin');
     }
     explosion(tank.x, tank.y + 1.8, tank.z);
+    const radius = session.assignment.tankBlastRadius;
+    return radius ? hitHostiles([tank.x, tank.y + 1, tank.z], radius) : 0;
   }
 
   // Rakennetaan samaan kohtaan välähdys, kipinät ja pöly. Liikeasetusta
@@ -663,36 +664,42 @@
     session.camera.pitch = clamp(session.camera.pitch - dy, -1.22, 1.22);
   }
 
-  // Vain pelaajan törmäys aiheuttaa lähiosuman. Mittaa etäisyys osumapisteestä
-  // sotilaan jalkojen ja pään väliseen janaan, jotta myös korkeusero vaikuttaa.
-  function collideAt(point, tank = null, directHit = null) {
-    if (session.assignment === reconMission) {
-      showImpact(point, null);
-      return;
-    }
-    const [x, y, z] = point;
+  // Etäisyys jalkojen ja pään väliseen janaan huomioi myös korkeuseron.
+  function hitHostiles([x, y, z], radius, directHit = null) {
     let crewHits = 0;
     session.hostiles = session.hostiles.filter(actor => {
       if (actor.kind === 'crew') {
         const nearestY = clamp(y, actor.y, actor.y + 1 + crewRadii[1]);
-        if (actor !== directHit && Math.hypot(x - actor.x, y - nearestY, z - actor.z) > crewImpactRadius) return true;
+        if (actor !== directHit && Math.hypot(x - actor.x, y - nearestY, z - actor.z) > radius) return true;
         crewHits++;
+        if (session.assignment === mission) session.fallenCrew.push(actor);
       } else if (actor !== directHit) {
         return true;
       }
       actor.destroyedAt = session.time;
       return false;
     });
+    return crewHits;
+  }
 
+  function collideAt(point, tank = null, directHit = null) {
+    if (session.assignment === reconMission) {
+      showImpact(point, null);
+      return;
+    }
+    let crewHits = hitHostiles(point, session.assignment.crewImpactRadius ?? 3, directHit);
+    const tanks = session.mode.nearbyTanks?.(point) ?? [];
+    if (tank && !tanks.includes(tank)) tanks.push(tank);
+    for (const target of tanks) crewHits += blast(target, true);
     const messages = [];
-    if (tank) messages.push('Osuma tankkiin');
+    if (tanks.length) messages.push(tanks.length === 1 ? 'Osuma tankkiin' : tanks.length + ' tankkia tuhottu');
     if (directHit?.kind === 'drone') messages.push('Vihollisdrooni tuhoutui');
     if (crewHits) {
       session.lastCrewHit = session.time;
       messages.push(session.assignment.crewReminder || (crewHits === 1 ? 'Sotilas kukistettu' : crewHits + ' sotilasta kukistettu'));
     }
     if (directHit || crewHits) session.hitUntil = session.time + .38;
-    showImpact(point, tank, messages.join(' · ') || 'Drooni tuhoutui');
+    showImpact(point, tank ?? tanks[0], messages.join(' · ') || 'Drooni tuhoutui');
   }
 
   // Siirrä kamera irti osumapisteestä ja pysäytä ohjaus paluuviiveen ajaksi.
@@ -721,11 +728,9 @@
     setHull(0);
     clearInput();
     updateAudio();
-    if (tank) {
-      blast(tank, true);
-    } else if (session.assignment === reconMission || session.town) {
+    if (session.assignment === reconMission || session.town) {
       particle(...point, 0, 2, 0, [.62, .60, .51], 1.2, .75, 0, 1.6, .75);
-    } else {
+    } else if (!tank) {
       explosion(impactX, impactY, impactZ, .55);
     }
     notice(reason + (session.town ? ' · Paluu lähtökadulle' : session.naval ? ' · Paluu rannalle' : ' · Paluu tukikohtaan'), respawnDelay);
@@ -910,7 +915,7 @@
     }
     if (redraw) {
       if (session.town) session.town.showWeapon = session.phase === 'playing' && playerExposed();
-      session.renderer.render(session.camera, session.tanks, session.allies, session.naval ? session.naval.crew : session.hostiles, session.particles, session.time, session.shots, session.naval, session.town);
+      session.renderer.render(session.camera, session.tanks, session.allies, session.naval ? session.naval.crew : session.hostiles, session.particles, session.time, session.shots, session.naval, session.town, session.fallenCrew);
       updateMarkers();
       redraw = false;
     }
