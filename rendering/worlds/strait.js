@@ -31,6 +31,26 @@
     return mesh;
   }
 
+  function submarine() {
+    const mesh = new Mesh();
+    const hull = [.12, .17, .18], upper = [.19, .23, .23];
+    mesh.cylinder(0, 0, 0, 4.2, 35, hull, 'z', 24);
+    mesh.box(0, 1.0, -16.8, 7.8, 4.5, 6, hull, 2.4);
+    mesh.box(0, 1, 17, 7.2, 4, 5, hull, 1.7);
+    mesh.box(0, 4, -1.5, 3.4, 4.3, 7, upper, .6);
+    mesh.cylinder(.5, 7, -2, .14, 3, hull, 'y', 10);
+    for (const side of [-1, 1]) mesh.box(side * 4.2, 0, 13, 3.5, .42, 3.6, hull, .2);
+    return mesh;
+  }
+
+  function submarineShadow() {
+    const mesh = new Mesh();
+    mesh.face([[0, .04, -22], [-3.6, .04, -17], [-4.3, .04, -10], [-4.3, .04, 13],
+      [-3, .04, 18], [0, .04, 21], [3, .04, 18], [4.3, .04, 13],
+      [4.3, .04, -10], [3.6, .04, -17]], [.045, .12, .15]);
+    return mesh;
+  }
+
   function shoreCamp(level, samples, colliders) {
     const mesh = new Mesh(colliders);
     const { x, z } = level.truck;
@@ -143,5 +163,5 @@
     return mesh;
   }
 
-  window.StraitWorld = { seaWater, shoreCamp, seaVessel, warshipGunMount, warshipGunBarrels, warshipShell, warshipGunModel, warshipGunPose };
+  window.StraitWorld = { seaWater, shoreCamp, seaVessel, submarine, submarineShadow, warshipGunMount, warshipGunBarrels, warshipShell, warshipGunModel, warshipGunPose };
 })();

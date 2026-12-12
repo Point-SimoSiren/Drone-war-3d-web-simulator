@@ -1,0 +1,45 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
+const { runInNewContext } = require('node:vm');
+
+const window = { FlightMissions: {}, FlightModes: {} };
+for (const file of ['levels/strait.js', 'missions/strait-submarine.js', 'rendering/geometry.js', 'gameplay/modes/strait-submarine.js']) {
+  runInNewContext(readFileSync(resolve(__dirname, '..', file), 'utf8'), { window });
+}
+
+test('Syvyyspommin ohilaukaus voidaan uusia ja osuma nostaa sukellusveneen pintaan', () => {
+  const assignment = window.FlightMissions.submarine;
+  const session = {
+    assignment, phase: 'playing', time: 0, respawnAt: Infinity,
+    camera: { x: 0, y: 10, z: 0, vx: 0, vy: 0, vz: 0 },
+    renderer: {
+      worldImpact(origin, direction, length) {
+        const distance = -origin[1] / direction[1];
+        return distance >= 0 && distance <= length ? distance : Infinity;
+      }
+    }
+  };
+  const services = {
+    moveCamera() {}, showImpact() {}, clearInput() {}, updateAudio() {}, notice() {}, particle() {},
+    random: (a, b) => (a + b) / 2
+  };
+  const mode = window.FlightModes['strait-submarine'](session, services);
+  mode.setup();
+  const step = () => { session.time += .05; mode.update(.05); };
+  mode.queueShot();
+  for (let i = 0; i < 50; i++) step();
+  assert.equal(session.objective.playerHitAt, null);
+  assert.equal(session.naval.bomb, null);
+  const sub = session.naval.submarine;
+  Object.assign(session.camera, { x: sub.x, y: 10, z: sub.z, vx: 0, vy: 0, vz: 0 });
+  session.time += 2;
+  mode.queueShot();
+  for (let i = 0; i < 50; i++) step();
+  assert.notEqual(session.objective.playerHitAt, null);
+  assert.equal(session.objective.outcome, null);
+  for (let i = 0; i < 200; i++) step();
+  assert.equal(sub.y, 0);
+  assert.equal(session.objective.outcome, 'won');
+});

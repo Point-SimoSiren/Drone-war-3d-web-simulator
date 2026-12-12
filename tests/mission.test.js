@@ -12,7 +12,7 @@ for (const file of scripts.filter(path => /^(levels|missions|campaign)\//.test(p
   runInNewContext(readFileSync(resolve(__dirname, '..', file), 'utf8'), { window });
 }
 const { positionGround } = window.GroundPaths;
-const { defense: mission, armor, recon, naval, town } = window.FlightMissions;
+const { defense: mission, armor, recon, naval, town, submarine } = window.FlightMissions;
 const { nextMissionNumber, readSavedMission, saveMission } = window.FlightCampaign;
 
 test('Vetäytyminen alkaa vasta jatkotehtävän neljännestä omasta tankkituhoamisesta', () => {
@@ -145,7 +145,21 @@ test('Kampanja etenee tehtäväkortin tavoitteen perusteella järjestyksessä', 
   assert.equal(nextMissionNumber(armor, 'withdrawal'), 3);
   assert.equal(nextMissionNumber(recon, 'won'), 4);
   assert.equal(nextMissionNumber(naval, 'won'), 5);
-  assert.equal(nextMissionNumber(town, 'won'), 0);
+  assert.equal(nextMissionNumber(town, 'won'), 6);
+  assert.equal(nextMissionNumber(submarine, 'won'), 0);
+});
+
+test('Sukellusvenetehtävä päättyy vasta pintaan nousun jälkeen', () => {
+  const objective = submarine.createObjective();
+  objective.update(20);
+  assert.equal(objective.outcome, null);
+  objective.registerImpact(21);
+  objective.registerImpact(22);
+  objective.update(31.99);
+  assert.equal(objective.outcome, null);
+  objective.update(32);
+  assert.equal(objective.outcome, 'won');
+  assert.equal(objective.playerHitAt, 21);
 });
 
 test('Kampanja lukee aiemman tallennuksen ja säilyttää pisimmälle avatun tehtävän', () => {
@@ -157,6 +171,8 @@ test('Kampanja lukee aiemman tallennuksen ja säilyttää pisimmälle avatun teh
   saveMission(2);
   assert.equal(readSavedMission(), 5);
   assert.equal(storage.get('dronewar3d.abadan.mission.5'), '5');
+  saveMission(6);
+  assert.equal(readSavedMission(), 6);
 });
 
 test('Maayksikkö odottaa lähtöään, kulkee mutkan ja pysähtyy reitin päähän', () => {

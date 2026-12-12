@@ -9,7 +9,7 @@
   const { sampleHeights, groundHeight, terrainImpact, colliderImpact, terrain } = window.FlightHeightfield;
   const { WATER_LEVEL, heights, surfaceHeight, riverCenter, riverHalfWidth,
     river, crossing, decorate, outpost, reconStructure } = window.AbadanWorld;
-  const { seaWater, shoreCamp, seaVessel, warshipGunMount, warshipGunBarrels, warshipShell,
+  const { seaWater, shoreCamp, seaVessel, submarine, submarineShadow, warshipGunMount, warshipGunBarrels, warshipShell,
     warshipGunPose } = window.StraitWorld;
   const { minabMarket, marketPerson } = window.MinabWorld;
   const { tankModel, tank, turret, barrel, scorched, looseTrack } = window.TankModels;
@@ -91,7 +91,7 @@
         camp: this.upload(shoreCamp(level, samples, colliders)),
         warship: this.upload(seaVessel(false, hullColliders)), tanker: this.upload(seaVessel(true, tankerColliders)),
         gunMount: this.upload(warshipGunMount(mountColliders)), gunBarrels: this.upload(warshipGunBarrels(barrelColliders)),
-        shell: this.upload(warshipShell())
+        shell: this.upload(warshipShell()), submarine: this.upload(submarine()), submarineShadow: this.upload(submarineShadow())
       };
       this.seaLevel = level;
     }
@@ -428,7 +428,16 @@
         this.draw(this.sea.ground, this.identity, 7);
         this.draw(this.sea.water, this.identity, 6);
         this.draw(this.sea.camp, this.identity);
-        for (const ship of [naval.warship, ...naval.tankers]) {
+        if (naval.submarine) {
+          const sub = naval.submarine;
+          if (sub.y < -3.8) this.draw(this.sea.submarineShadow, modelMatrix(sub.x, 0, sub.z, sub.yaw, 1, 1, 1, 0));
+          else this.draw(this.sea.submarine, modelMatrix(sub.x, sub.y, sub.z, sub.yaw, 1, 1, 1, 0));
+        }
+        if (naval.bomb) {
+          const bomb = naval.bomb;
+          this.draw(this.sea.shell, modelMatrix(bomb.x, bomb.y, bomb.z, 0, .8, .8, .8, -Math.PI / 2));
+        }
+        for (const ship of [naval.warship, ...naval.tankers].filter(Boolean)) {
           if (!ship.hidden && inView(ship.x, ship.y + 4, ship.z, 34)) {
             this.draw(ship.tanker ? this.sea.tanker : this.sea.warship, modelMatrix(ship.x, ship.y, ship.z, ship.yaw, 1, 1, 1, ship.pitch));
             if (!ship.tanker) {

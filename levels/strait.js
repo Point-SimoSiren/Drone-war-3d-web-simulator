@@ -42,6 +42,7 @@
     crew: [[-7.5, 116], [-6, 112.3], [-8.5, 107]],
     waypoints: [-66, -130, -188, -240, -282].map(z => ({ ...channelPoint(z), y: 0 })),
     warship: channelPoint(-331),
+    submarine: channelPoint(-465),
     tankers: [{ offset: -20, z: -225 }, { offset: 20, z: -172 }],
     formation: [[-2, .15, -11.3], [2.5, .95, -13.6], [-4.3, 2.75, -24.5], [3.6, 2.8, -23.7], [-.2, 3.3, -20.2]],
     strikeView: { x: 52, y: 43, z: -231 }

@@ -169,6 +169,9 @@
     start.hidden = next === 'error';
     touchFire.hidden = !session.mode?.queueShot;
     byId('fire-key-hint').hidden = !session.mode?.queueShot;
+    touchFire.textContent = session.assignment.fireLabel ?? 'AMMU';
+    touchFire.setAttribute('aria-label', session.assignment.fireDescription ?? 'Laukaise haulikko');
+    byId('fire-key-hint').lastElementChild.textContent = session.assignment.fireDescription ?? 'Haulikko';
     restartCampaign.hidden = next !== 'resume';
     const advances = next === 'finished' && nextMissionNumber(session.assignment, session.objective.outcome) > 0;
     for (const marker of allyMarkers) marker.hidden = true;
@@ -384,7 +387,7 @@
     reticle.hidden = townCutscene || (recon && session.objective.launchAt !== null) || (!!session.naval && session.objective.playerHitAt !== null);
     let locked = scanning;
     if (!recon && !session.naval && !session.town) locked = aimedTank(origin, forward, 170) !== null;
-    if (session.naval && !reticle.hidden && session.respawnAt === Infinity) {
+    if (session.naval?.gun && !reticle.hidden && session.respawnAt === Infinity) {
       const impact = session.renderer.vesselImpact(session.naval.warship, origin, forward, 175, session.naval.gun);
       locked = impact !== Infinity && flightObstruction(origin, forward, impact) === Infinity;
     }

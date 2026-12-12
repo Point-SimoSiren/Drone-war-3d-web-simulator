@@ -49,7 +49,7 @@
     dispatch: 'Esikunta droonitiimille. Varastoon paennut komentaja on eliminoitu. Minabin tehtävä on päättynyt.',
     spottedTitle: 'Drooni paljastui',
     spottedDetail: '”Vihollinen uhkaa komentajaa!” Kattovartijan puhelu meni perille. Tehtävä keskeytetty.',
-    closing: 'Hyvää työtä. Pysykää valmiudessa uusia komennuksia varten.',
+    closing: 'Hyvää työtä. Pysykää valmiudessa uutta komennusta varten.',
     createObjective: findCommander
   };
 })();
