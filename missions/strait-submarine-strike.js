@@ -15,7 +15,7 @@
   window.FlightMissions.submarineStrike = {
     id: 'strait-submarine-strike', level: window.StraitLevel,
     title: 'Sukellusveneen takaa-ajo',
-    briefing: 'Esikunta droonitiimille. Syvyyspommin jälkeen pintaan noussut ja vaurioitunut sukellusvene yrittää paeta salmea pitkin. Vihollisdroonit puolustavat sitä.',
+    briefing: 'Esikunta droonitiimille. Syvyyspommin vaurioittama sukellusvene pakenee avomerellä pinnassa. Vihollisdroonit vartioivat salmea.',
     objectiveText: 'Seuraa tutkaa ja iske sukellusveneeseen räjähtävällä droonilla.',
     startLabel: 'Aloita takaa-ajo',
     victory: 'Sukellusvene tuhottu',

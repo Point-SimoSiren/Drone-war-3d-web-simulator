@@ -61,12 +61,12 @@
     function update(dt) {
       const sub = session.naval.submarine;
       if (session.objective.playerHitAt === null) {
-        // Vene jatkaa pakenemista salmen vesialueella myös droonin paluun aikana.
+        // Vene jatkaa matkaa pintaan nousun paikalta myös droonin paluun aikana.
         const distance = (session.time * 3.2) % 200;
         const north = distance <= 100;
         const z = level.submarine.z - (north ? distance : 200 - distance);
-        const position = level.channelPoint(z);
-        Object.assign(sub, position, { yaw: position.yaw + (north ? 0 : Math.PI) });
+        sub.z = z;
+        sub.yaw = north ? 0 : Math.PI;
         const player = { x: session.camera.x, y: session.camera.y, z: session.camera.z, yaw: 0 };
         moveCamera(dt);
         if (session.objective.playerHitAt !== null) return;

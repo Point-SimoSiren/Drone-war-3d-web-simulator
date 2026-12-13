@@ -46,15 +46,15 @@ Pelaaja laukaisee lyhyen kantaman hauliparven näppäimistöllä, lukitulla hiir
 
 Kohtauksen jälkeen pelaaja saa droonin takaisin samassa paikassa. Tutka osoittaa varaston sisäänkäynnin. Pelaajan täytyy lentää sisään, löytää komentaja laatikoiden takaa ja saada toinen osuma rakennuksen sisältä. Komentaja horjahtaa osumasta ja kaatuu hitaasti lattialle. Droonin kamera seuraa kaatumista ennen loppuilmoitusta. Kattovartijan korkeusvaroitus koskee ulkotilaa.
 
-### 6. Sukellusvene salmessa
+### 6. Sukellusvene avomerellä
 
-Pelaaja palaa Vuoristosalmeen ilman tankkereita. Sukellusvene on sotalaivan aiempaa sijaintia kauempana ja näkyy tummana siluettina veden alla. Drooni pudottaa syvyyspommin, joka jatkaa pudotushetken vaakaliikettä. Ohilaukauksen jälkeen pelaaja saa uuden pommin. Osuma käynnistää vesipatsaan ja näyttää sukellusveneen nousevan pintaan ennen loppuilmoitusta.
+Pelaaja lentää Vuoristosalmen läpi avomerelle. Reittimerkit opastavat salmen mutkien läpi. Avomerellä pelaaja etsii veneen katsomalla veden läpi. Aallokossa erottuva tumma siluetti selkenee ylhäältä katsottuna. Drooni pudottaa syvyyspommin, joka jatkaa pudotushetken vaakaliikettä. Ohilaukauksen jälkeen pelaaja saa uuden pommin. Osuma käynnistää vesipatsaan ja näyttää sukellusveneen nousevan pintaan ennen loppuilmoitusta.
 
-Molemmissa sukellusvenetehtävissä vihollisdroonit partioivat salmessa ja ampuvat pelaajaa kantamalle ja näköyhteyteen päästyään. Ne näkyvät tutkassa.
+Molemmissa sukellusvenetehtävissä vihollisdroonit partioivat eri korkeuksilla salmen suulle asti ja ampuvat pelaajaa kantamalle ja näköyhteyteen päästyään. Ne näkyvät tutkassa.
 
 ### 7. Sukellusveneen takaa-ajo
 
-Pintaan noussut sukellusvene pyrkii pakoon salmea pitkin. Pelaaja seuraa sitä räjähtävällä droonilla. Droonin törmäys käynnistää torpedojen räjähdykset, ja sukellusvene uppoaa.
+Pintaan noussut sukellusvene pyrkii pakoon avomerellä. Pelaaja seuraa sitä räjähtävällä droonilla. Droonin törmäys käynnistää torpedojen räjähdykset, ja sukellusvene uppoaa.
 
 ## Tauko, paluu ja tallennus
 
@@ -82,7 +82,7 @@ Lennettävä alue on noin 784 × 1 016 pelimetriä ja lentokatto on 195 pelimetr
 
 ### Vuoristosalmi
 
-Merikenttä on noin 460 × 792 pelimetriä. Eteläpään ranta avautuu kapeaan merisalmeen, joka kaartuu vuorisen niemen ympäri. Tankkerit seuraavat samaa kaarretta salmen avauduttua. Rannan maasto, vesi, kuorma-auto, varustelaatikot ja alukset toimivat lennon osumapintoina.
+Merikentän lentoalue on noin 550 × 1 440 pelimetriä. Eteläpään rannalta reitti kaartuu vuorisen niemen ympäri ja jatkuu salmen pohjoispäästä avomerelle. Tankkerit seuraavat samaa kaarretta salmen avauduttua. Rannan maasto, vesi, kuorma-auto, varustelaatikot ja alukset toimivat lennon osumapintoina.
 
 ### Minab
 

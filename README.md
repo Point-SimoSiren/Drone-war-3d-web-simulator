@@ -1,6 +1,6 @@
 # Drone War 3D
 
-Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Neljännessä tehtävässä avataan öljytankkerien kulkureitti Vuoristosalmessa, viidennessä etsitään komentaja Minabin torilta ja kahdessa viimeisessä etsitään ja pysäytetään sukellusvene salmessa.
+Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Neljännessä tehtävässä avataan öljytankkerien kulkureitti Vuoristosalmessa, viidennessä etsitään komentaja Minabin torilta ja kahdessa viimeisessä etsitään ja pysäytetään sukellusvene salmen takana avomerellä.
 
 ## Käynnistys
 
@@ -44,7 +44,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | **3. Tiedustelu vuorten takana** | Seuraa tutkaa aseettomalla tiedusteludroonilla pohjoisen harjanteen yli laaksoon. Varo komentokeskuksen vartijoita ja tunnista komentokeskus sekä ammusvarasto pitämällä kumpikin vuorollaan hetken tähtäimen keskellä. Ohjusisku ja ketjuräjähdys päättävät Abadanin tehtävät. |
 | **4. Salmen avaus** | Nouse rannalta kuorma-auton vierestä ja seuraa parven mukana tutkan reittimerkkejä mutkan ympäri. Väistä sotalaivan tulitusta ja osu laivaan. Kun koko parvi on osunut ja laiva uponnut, kaksi öljytankkeria jatkaa matkaa salmen läpi. |
 | **5. Minabin tori** | Lennä kaakkoiskortteleista torille. Ensimmäisen osuman jälkeen valkoasuinen komentaja linkuttaa korkeaan varastoon. Kun välianimaatio päättyy, lennä lastausovesta sisään ja etsi hänet. Tehtävä päättyy varastossa vahvistettuun osumaan. Ulkona viisi sekuntia yhtäjaksoisesti yli seitsemän pelimetrin korkeudessa laukaisee kattovartijan puhelun. |
-| **6. Sukellusvene salmessa** | Lennä vihollisdroonien vartioimaa salmea pitkin ja etsi tumma vedenalainen siluetti. Pudota syvyyspommi F-näppäimellä tai PUDOTA-painikkeella. Osuman jälkeen vesipatsas nousee ja sukellusvene nousee pintaan. |
+| **6. Sukellusvene avomerellä** | Lennä vartioidun salmen läpi avomerelle. Etsi vedenpinnan alta himmeä siluetti omin silmin ja pudota syvyyspommi F-näppäimellä tai PUDOTA-painikkeella. Osuma nostaa vesipatsaan ja pakottaa sukellusveneen pintaan. |
 | **7. Sukellusveneen takaa-ajo** | Väistä vihollisdrooneja, seuraa pintaan noussutta sukellusvenettä ja törmää siihen räjähtävällä droonilla. Osuma räjäyttää veneen torpedot. |
 
 Kahdessa ensimmäisessä tehtävässä droonin osuma kahden pelimetrin päähän tankin rungosta riittää tuhoamaan tankin. Tukikohdan puolustuksessa sotilas kaatuu neljän pelimetrin säteellä osumasta tai viiden pelimetrin säteellä tuhoutuvasta tankista.

@@ -122,7 +122,7 @@
       return {
         statusLabel: 'Kohde', status: 'Sukellusvene',
         remainingLabel: 'Vaihe', remaining: session.objective.playerHitAt === null ? 'Etsintä' : 'Nousee pintaan',
-        waypointLabel: session.naval.waypointIndex < level.waypoints.length ? 'SALMEN REITTI' : 'HAVAINTOALUE',
+        waypointLabel: 'SALMEN REITTI',
         canFire: session.respawnAt === Infinity && session.objective.playerHitAt === null &&
           !session.naval.bomb && session.time >= session.naval.nextDrop
       };
@@ -131,7 +131,7 @@
     return {
       setup, startYaw, queueShot, update, collide, hud,
       waypoint: () => session.objective.playerHitAt === null ?
-        level.waypoints[session.naval.waypointIndex] ?? session.naval.submarine : null
+        level.waypoints[session.naval.waypointIndex] ?? null : null
     };
   };
 })();

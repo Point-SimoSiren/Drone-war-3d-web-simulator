@@ -67,7 +67,8 @@
     }
   `;
   // draw() välittää materiaalin uType-arvona. 0 on valaistu malli, 1 maasto, 2 varjo,
-  // 3 valaiseva luotiviiva, 4 vesi ja 5 sillan asfaltti.
+  // 3 valaiseva luotiviiva, 4 jokivesi, 5 sillan asfaltti, 6 meri,
+  // 7 rantamaasto ja 8 meri vedenalaisen sukellusveneen kohdalla.
   const worldFragment = `
     precision highp float;
     varying vec3 vWorld, vNormal, vColor, vLocal;
@@ -145,7 +146,7 @@
         base = mix(base, asphalt(alongBank, vWorld.x, ${roadHalfWidth}, junction, grain), highway);
         base = mix(base, asphalt(acrossBridge, vWorld.z, ${bridge.halfWidth}, 1.0 - highway, grain), sideRoad);
       }
-      if (uType == 4.0 || uType == 6.0) {
+      if (uType == 4.0 || uType == 6.0 || uType == 8.0) {
         vec2 point = vWorld.xz;
         float flow = point.x - uTime * 2.8;
         float wave = sin(flow * .42 + point.y * .53) + .56 * sin(flow * .16 - point.y * .88);
@@ -153,6 +154,11 @@
         float shore = riverWidth(point.x) - abs(point.y - riverCenter(point.x));
         if (uType == 4.0) base = mix(vec3(.30, .49, .43), base, smoothstep(-1.0, 9.0, shore));
         vec3 view = normalize(uEye - vWorld);
+        if (uType == 8.0) {
+          float outline = 1.0 - smoothstep(.72, 1.0, length(vLocal.xz / vec2(4.4, 22.0)));
+          float contrast = mix(.10, .34, smoothstep(.10, .72, abs(view.y)));
+          base *= 1.0 - outline * contrast;
+        }
         float reflection = pow(1.0 - abs(view.y), 3.0);
         base = mix(base, vec3(.45, .63, .66), .56 * reflection);
         base += vec3(.17, .24, .24) * (smoothstep(.42, .94, ripples) * .34 + wave * .048);
