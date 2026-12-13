@@ -1,6 +1,6 @@
 # Drone War 3D – pelisuunnitelma
 
-Tämä dokumentti kuvaa seitsemän tehtävän tavoitteet, pelisäännöt ja kolmen kentän rakenteen. Käynnistys-, ohjaus- ja tarkistusohjeet löytyvät README-tiedostosta. [README.md](README.md)
+Tämä dokumentti kuvaa kahdeksan tehtävän tavoitteet, pelisäännöt ja neljän kentän rakenteen. Käynnistys-, ohjaus- ja tarkistusohjeet löytyvät README-tiedostosta. [README.md](README.md)
 
 ## Pelin idea
 
@@ -56,11 +56,17 @@ Molemmissa sukellusvenetehtävissä vihollisdroonit partioivat eri korkeuksilla 
 
 Pintaan noussut sukellusvene pyrkii pakoon avomerellä. Pelaaja seuraa sitä räjähtävällä droonilla. Droonin törmäys käynnistää torpedojen räjähdykset, ja sukellusvene uppoaa.
 
+### 8. Tehtaan takana
+
+Yhdeksän droonijoukkueen vapaaehtoista hyppää Chinookin takarampilta raunioituneen tehtaan taakse. Pelimoottori näyttää kopterin ylilennon ja laskuvarjojen avautumisen. Ryhmä jää lastauspaikan viereen, josta omat droonit lähtevät vuorotellen huoltolennoille.
+
+Pelaaja toimittaa kolme tarvikepakettia kansainvälisen divisioonan juoksuhautaan. Sininen viiri ja reittimerkki osoittavat vastaanottopaikan. Uuden paketin saa palaamalla tehtaan lastauspisteelle alle seitsemän metrin korkeudessa. Ristitulessa tai törmäyksessä menetetty drooni korvataan ja toimitetut paketit jäävät kentälle.
+
 ## Tauko, paluu ja tallennus
 
 **Tauko** pysäyttää simulaatioajan. **Jatka lentoa** jatkaa samasta tilanteesta. Droonin menetys tuo korvaavan droonin lähtöpaikalle. Salmen avaustehtävässä parvi kokoontuu uudelleen rannalla.
 
-Tehtävät 2–7 kirjataan selaimen `localStorage`-tallennustilaan heti, kun edellisen tehtävän tavoite täyttyy. Uudelleenlatauksen jälkeen ja työkalupalkista voi valita minkä tahansa avatun tehtävän. Valittu tehtävä alkaa lähtöpaikalta täydellä rungolla ja uusilla laskureilla. Pelikerran hylyt, vauriot ja keskeneräinen tunnistus kuuluvat käynnissä olevaan lentoon.
+Tehtävät 2–8 kirjataan selaimen `localStorage`-tallennustilaan heti, kun edellisen tehtävän tavoite täyttyy. Uudelleenlatauksen jälkeen ja työkalupalkista voi valita minkä tahansa avatun tehtävän. Valittu tehtävä alkaa lähtöpaikalta täydellä rungolla ja uusilla laskureilla. Pelikerran hylyt, vauriot ja keskeneräinen tunnistus kuuluvat käynnissä olevaan lentoon.
 
 **Aloita peli alusta** ja **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät selaimeen tallennetun jatkovalinnan.
 
@@ -87,6 +93,10 @@ Merikentän lentoalue on noin 550 × 1 440 pelimetriä. Eteläpään rannalta re
 ### Minab
 
 Kaupunkikentän keskellä on tori, jota reunustavat myyntikojut ja matalat rakennukset. Kortteleita on joka suunnassa, ja sama kiveys jatkuu torilta kaduille, kujille ja talojen taakse. Kujat yhdistävät aukion ympäröiviin katuihin ja toimivat toriväen pakoreitteinä. Drooni palaa kaakkoiselle lähtökadulle törmäyksen tai runkovaurion jälkeen.
+
+### Kramatorskin tehdasalue
+
+Tumman multamaan läpi kulkee tehtaan edustalla kansainvälisen divisioonan juoksuhauta. Sen ja vastapuolen kahden yhdyskäytävillä yhdistetyn hautalinjan välissä on katkenneita puita, kaatuneita runkoja ja kiviä. Aukean takana näkyy vaurioituneita rakennuksia.
 
 ## Yksiköt
 

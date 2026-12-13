@@ -20,7 +20,7 @@
     startLabel: 'Aloita takaa-ajo',
     victory: 'Sukellusvene tuhottu',
     dispatch: 'Esikunta droonitiimille. Osuma räjäytti sukellusveneen torpedot ja vene upposi.',
-    closing: 'Hyvää työtä! Peliä kehitetään jatkuvasti eteenpäin. Pysykää kuulolla seuraavia komennuksia varten. Pelin kehitystä on mahdollista tukea 1-20€:lla maksamalla summa MobilePaylla 050-910 9926.',
+    closing: 'Hyvää työtä! Droonijoukkueesta etsitään yhdeksää vapaaehtoista komennukselle Ukrainaan. Pelin kehitystä on mahdollista tukea 1-20€:lla maksamalla summa MobilePaylla 050-910 9926.',
     createObjective: strikeSubmarine
   };
 })();

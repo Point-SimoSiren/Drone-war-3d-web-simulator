@@ -124,8 +124,8 @@ button:focus-visible { outline: 2px solid #e8ffc5; outline-offset: 4px; }
 /* game.js vaihtaa näkymää data-state-arvolla. */
 .start-panel { position: absolute; bottom: clamp(75px, 13%, 108px); left: 50%; width: max-content; max-width: 90%; transform: translateX(-50%); text-align: center; }
 .viewport[data-state='playing'] .start-panel { display: none; }
-.viewport.town-cutscene[data-state='playing'] :is(.frame, .camera-hud, .compass, .flight-hud, .telemetry, .radar, .touch-stick, .touch-look, .touch-buttons) { visibility: hidden; }
-.viewport.town-cutscene[data-state='playing'] .film { background: linear-gradient(to bottom, #101413 5%, transparent 5%, transparent 95%, #101413 95%); }
+.viewport.cutscene[data-state='playing'] :is(.frame, .camera-hud, .compass, .flight-hud, .telemetry, .radar, .touch-stick, .touch-look, .touch-buttons) { visibility: hidden; }
+.viewport.cutscene[data-state='playing'] .film { background: linear-gradient(to bottom, #101413 5%, transparent 5%, transparent 95%, #101413 95%); }
 .briefing-label { display: none; }
 .viewport:is([data-state='ready'], [data-state='resume'], [data-state='select']) { touch-action: pan-y; }
 .viewport[data-state='finished'] { touch-action: pan-y; }

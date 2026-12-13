@@ -147,7 +147,8 @@ test('Kampanja etenee tehtäväkortin tavoitteen perusteella järjestyksessä', 
   assert.equal(nextMissionNumber(naval, 'won'), 5);
   assert.equal(nextMissionNumber(town, 'won'), 6);
   assert.equal(nextMissionNumber(submarine, 'won'), 7);
-  assert.equal(nextMissionNumber(submarineStrike, 'won'), 0);
+  assert.equal(nextMissionNumber(submarineStrike, 'won'), 8);
+  assert.equal(nextMissionNumber(window.FlightMissions.factory, 'won'), 0);
 });
 
 test('Sukellusvenetehtävä päättyy vasta pintaan nousun jälkeen', () => {
@@ -176,6 +177,8 @@ test('Kampanja lukee aiemman tallennuksen ja säilyttää pisimmälle avatun teh
   assert.equal(readSavedMission(), 6);
   saveMission(7);
   assert.equal(readSavedMission(), 7);
+  saveMission(8);
+  assert.equal(readSavedMission(), 8);
 });
 
 test('Maayksikkö odottaa lähtöään, kulkee mutkan ja pysähtyy reitin päähän', () => {

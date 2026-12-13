@@ -76,8 +76,10 @@
     setLevel(level) {
       this.atSea = level.scene === 'sea';
       this.inTown = level.scene === 'town';
+      this.atFactory = level.scene === 'factory';
       if (this.atSea) this.loadSea(level);
       if (this.inTown) this.loadTown(level);
+      if (this.atFactory && this.factory?.level !== level) this.factory = window.FactoryWorld.build(this, level);
     }
 
     loadSea(level) {
@@ -112,6 +114,7 @@
     }
 
     surfaceHeight(x, z) {
+      if (this.atFactory) return this.factory.level.terrainHeight(x, z);
       if (this.inTown) return 0;
       return this.atSea ? Math.max(0, groundHeight(x, z, this.sea.samples)) : surfaceHeight(x, z);
     }
@@ -142,6 +145,7 @@
       const end = origin.map((value, axis) => value + direction[axis] * length);
       const low = origin.map((value, axis) => Math.min(value, end[axis]));
       const high = origin.map((value, axis) => Math.max(value, end[axis]));
+      if (this.atFactory) return colliderImpact(origin, direction, length, low, high, this.factory.colliders);
       const sea = this.atSea && this.sea;
       const town = this.inTown && this.town;
       let nearest = town ? Infinity : terrainImpact(origin, direction, length, low, high, sea ? sea.samples : heights);
@@ -243,7 +247,7 @@
         const stride = actor.moving ? side * .23 * Math.sin(phase) : .08 * side;
         const footX = hipX + stride * sinYaw, footZ = hipZ - stride * cosYaw;
         const lift = actor.moving ? .115 * Math.max(0, side * Math.cos(phase)) ** 2 : 0;
-        const ankleY = surfaceHeight(footX, footZ) + .10 + lift;
+        const ankleY = (actor.chute ? y : this.surfaceHeight(footX, footZ)) + .10 + lift;
         hipY = Math.min(hipY, ankleY + Math.sqrt((2 * crewLimbLength) ** 2 - stride ** 2));
         return { side, hipX, hipZ, footX, footZ, ankleY, stride };
       });
@@ -384,7 +388,7 @@
       for (const attribute of ['aPosition', 'aColor', 'aEffect', 'aAlpha']) gl.disableVertexAttribArray(effects[attribute]);
     }
 
-    render(camera, tanks, allies, hostiles, particles, time, shots, naval, town, fallenCrew) {
+    render(camera, tanks, allies, hostiles, particles, time, shots, naval, town, fallenCrew, field) {
       this.resize();
       const { gl, sky, world } = this;
       const axes = cameraAxes(camera);
@@ -421,7 +425,9 @@
       gl.uniform3fv(world.uEye, eye);
       gl.uniform1f(world.uTime, time);
       gl.uniform1f(world.uSea, naval ? 1 : 0);
-      if (town) {
+      if (field) {
+        window.FactoryWorld.draw(this, field, time, inView);
+      } else if (town) {
         this.draw(this.town.paving, this.identity);
         this.draw(this.town.buildings, this.identity);
       } else if (naval) {
@@ -497,6 +503,7 @@
       for (const ally of allies) {
         if (ally.hidden) continue;
         this.draw(this.drone, modelMatrix(ally.x, ally.y, ally.z, ally.yaw, 1, 1, 1, ally.pitch));
+        if (field && ally.loaded) this.draw(this.factory.cargo, modelMatrix(ally.x, ally.y - .59, ally.z, ally.yaw, 1, 1, 1, 0));
       }
       for (const actor of hostiles) {
         const { x, y, z, yaw } = actor;

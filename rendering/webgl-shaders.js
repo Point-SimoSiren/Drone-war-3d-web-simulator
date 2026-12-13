@@ -68,7 +68,7 @@
   `;
   // draw() välittää materiaalin uType-arvona. 0 on valaistu malli, 1 maasto, 2 varjo,
   // 3 valaiseva luotiviiva, 4 jokivesi, 5 sillan asfaltti, 6 meri,
-  // 7 rantamaasto ja 8 meri vedenalaisen sukellusveneen kohdalla.
+  // 7 rantamaasto, 8 meri vedenalaisen sukellusveneen kohdalla ja 9 mustamulta.
   const worldFragment = `
     precision highp float;
     varying vec3 vWorld, vNormal, vColor, vLocal;
@@ -171,6 +171,10 @@
         float rock = smoothstep(.10, .52, 1.0 - normal.y);
         float grain = noise(vWorld.xz * .18) * .72 + noise(vWorld.xz * .83) * .28;
         base = mix(base, vec3(.46, .49, .47), rock * .65) * (.79 + grain * .38);
+      }
+      if (uType == 9.0) {
+        float clods = noise(vWorld.xz * .65) + noise(vWorld.xz * 2.8) * .32;
+        base *= .75 + .39 * clods + .25 * noise(vWorld.xz * .06);
       }
       float lambert = max(0.0, dot(normal, normalize(vec3(.66, .34, -.66))));
       vec3 light = vec3(.65, .68, .69) + vec3(.58, .49, .37) * lambert + max(normal.y, 0.0) * .11;

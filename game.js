@@ -134,7 +134,7 @@
     session.assignment = stage;
     if (!keepWorld) {
       Object.assign(session, {
-        naval: null, town: null, time: 0, nextAlly: Infinity, nextEnemyShot: 0, nextHud: 0,
+        naval: null, town: null, field: null, time: 0, nextAlly: Infinity, nextEnemyShot: 0, nextHud: 0,
         hitUntil: 0, eventUntil: 0, playerHits: 0, lastCrewHit: -Infinity,
         tanks: [], hostiles: [], fallenCrew: [], allies: [], particles: []
       });
@@ -324,7 +324,7 @@
       if (tank.destroyedAt === null) mark(tank, session.assignment === armor || tank.order.path ? '#f4c38e' : '#93968a', 'square');
     }
     const target = waypointTarget();
-    if (session.town) {
+    if (session.town || session.field) {
       if (target) mark(target, '#a3e6ee', distanceToUnit(target) > range ? 'arrow' : 'circle');
     } else if (session.naval) {
       if (target) {
@@ -419,9 +419,9 @@
     const scanning = recon && session.objective.scanning !== null;
     const origin = [session.camera.x, session.camera.y, session.camera.z];
     const forward = cameraAxes(session.camera).forward;
-    const townCutscene = townCameraLocked();
-    viewport.classList.toggle('town-cutscene', !!townCutscene);
-    reticle.hidden = townCutscene || (recon && session.objective.launchAt !== null) || (!!session.naval && session.objective.playerHitAt !== null);
+    const cutscene = cameraLocked();
+    viewport.classList.toggle('cutscene', !!cutscene);
+    reticle.hidden = cutscene || (recon && session.objective.launchAt !== null) || (!!session.naval && session.objective.playerHitAt !== null);
     let locked = scanning;
     if (!recon && !session.naval && !session.town) locked = aimedTank(origin, forward, 170) !== null;
     if (session.naval?.gun && !reticle.hidden && session.respawnAt === Infinity) {
@@ -454,13 +454,13 @@
   }
 
   // Sama ehto estää uuden tulituksen ja pelaajan saamat osumat tukikohdassa sekä paluuviiveen aikana.
-  function townCameraLocked() {
-    return session.town && (session.objective.stage === 'escape' || session.objective.hitAt !== null);
+  function cameraLocked() {
+    return session.field?.intro || (session.town && (session.objective.stage === 'escape' || session.objective.hitAt !== null));
   }
 
   function playerExposed() {
     if (session.respawnAt !== Infinity) return false;
-    if (session.town) return !townCameraLocked();
+    if (session.town || session.field) return !cameraLocked();
     if (session.naval) return session.objective.playerHitAt === null;
     return Math.hypot(session.camera.x - base.x, session.camera.z - base.z) > baseSafeRadius;
   }
@@ -699,7 +699,7 @@
 
   function look(dx, dy) {
     if (session.respawnAt !== Infinity || (session.assignment === reconMission && session.objective.launchAt !== null) ||
-        (session.naval && session.objective.playerHitAt !== null) || townCameraLocked()) return;
+        (session.naval && session.objective.playerHitAt !== null) || cameraLocked()) return;
     session.camera.yaw = (session.camera.yaw + dx + TAU) % TAU;
     session.camera.pitch = clamp(session.camera.pitch - dy, -1.22, 1.22);
   }
@@ -783,12 +783,12 @@
     setHull(0);
     clearInput();
     updateAudio();
-    if (session.assignment === reconMission || session.town) {
+    if (session.assignment === reconMission || session.town || session.field) {
       particle(...point, 0, 2, 0, [.62, .60, .51], 1.2, .75, 0, 1.6, .75);
     } else if (!tank) {
       explosion(impactX, impactY, impactZ, .55);
     }
-    notice(reason + (session.town ? ' · Paluu lähtökadulle' : session.naval ? ' · Paluu rannalle' : ' · Paluu tukikohtaan'), respawnDelay);
+    notice(reason + (session.field ? ' · Paluu tehtaalle' : session.town ? ' · Paluu lähtökadulle' : session.naval ? ' · Paluu rannalle' : ' · Paluu tukikohtaan'), respawnDelay);
   }
 
   function activeBounds() {
@@ -801,7 +801,7 @@
       if (session.time >= session.respawnAt) {
         spawnDrone();
         updateAudio();
-        notice(session.town ? 'Uusi drooni lähtökadulla' : session.naval ? 'Uusi drooni rannalla' : 'Uusi drooni tukikohdassa');
+        notice(session.field ? 'Uusi drooni tehtaalla' : session.town ? 'Uusi drooni lähtökadulla' : session.naval ? 'Uusi drooni rannalla' : 'Uusi drooni tukikohdassa');
       }
       return;
     }
@@ -927,7 +927,7 @@
   }
 
   function updateAudio() {
-    const ending = session.naval ? session.objective.playerHitAt !== null : townCameraLocked();
+    const ending = session.naval ? session.objective.playerHitAt !== null : cameraLocked();
     flightAudio.setFlying(session.phase === 'playing' && session.respawnAt === Infinity && !ending);
   }
 
@@ -978,7 +978,7 @@
     }
     if (redraw) {
       if (session.town) session.town.showWeapon = session.phase === 'playing' && playerExposed();
-      session.renderer.render(session.camera, session.tanks, session.allies, session.naval ? session.naval.crew : session.hostiles, session.particles, session.time, session.shots, session.naval, session.town, session.fallenCrew);
+      session.renderer.render(session.camera, session.tanks, session.allies, session.naval ? session.naval.crew : session.hostiles, session.particles, session.time, session.shots, session.naval, session.town, session.fallenCrew, session.field);
       updateMarkers();
       redraw = false;
     }

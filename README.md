@@ -1,6 +1,6 @@
 # Drone War 3D
 
-Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Neljännessä tehtävässä avataan öljytankkerien kulkureitti Vuoristosalmessa, viidennessä etsitään komentaja Minabin torilta ja kahdessa viimeisessä etsitään ja pysäytetään sukellusvene salmen takana avomerellä.
+Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Kampanja jatkuu Vuoristosalmessa ja Minabissa. Kahdeksannessa tehtävässä droonijoukkueen vapaaehtoiset vievät tarvikkeita juoksuhautoihin kuvitteellisella tehdasalueella Kramatorskin ulkopuolella.
 
 ## Käynnistys
 
@@ -30,6 +30,7 @@ Peli tallentaa avatun tehtävän selaimen `localStorage`-tallennustilaan. Sivun 
 | Katso | Liikuta hiirtä tai käytä nuolinäppäimiä | Pyyhkäise lentonäkymän oikealla puolella |
 | Nouse ja laskeudu | `Välilyönti` ja `Shift` | `↑` ja `↓` |
 | Laukaise haulikko Minabissa | `F` tai hiiren vasen painike osoittimen ollessa lukittuna | **AMMU** |
+| Pudota syvyyspommi tai tarvikepaketti | `F` tai hiiren vasen painike osoittimen ollessa lukittuna | **PUDOTA** |
 | Tauko | `Esc` tai `P` | Taukopainike |
 | Aloita peli alusta | **Uusi lento** työkalupalkissa | **Uusi lento** työkalupalkissa |
 
@@ -46,6 +47,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | **5. Minabin tori** | Lennä kaakkoiskortteleista torille. Ensimmäisen osuman jälkeen valkoasuinen komentaja linkuttaa korkeaan varastoon. Kun välianimaatio päättyy, lennä lastausovesta sisään ja etsi hänet. Tehtävä päättyy varastossa vahvistettuun osumaan. Ulkona viisi sekuntia yhtäjaksoisesti yli seitsemän pelimetrin korkeudessa laukaisee kattovartijan puhelun. |
 | **6. Sukellusvene avomerellä** | Lennä vartioidun salmen läpi avomerelle. Etsi vedenpinnan alta himmeä siluetti omin silmin ja pudota syvyyspommi F-näppäimellä tai PUDOTA-painikkeella. Osuma nostaa vesipatsaan ja pakottaa sukellusveneen pintaan. |
 | **7. Sukellusveneen takaa-ajo** | Väistä vihollisdrooneja, seuraa pintaan noussutta sukellusvenettä ja törmää siihen räjähtävällä droonilla. Osuma räjäyttää veneen torpedot. |
+| **8. Tehtaan takana** | Chinook tuo yhdeksän vapaaehtoista tehtaan taakse. Vie tarvikepaketti kolmeen kansainvälisen divisioonan vastaanottopisteeseen ristitulessa. Hae uusi paketti palaamalla alle seitsemän metrin korkeuteen tehtaan lastauspisteelle. Tuhoutuneen droonin tilalle saat uuden. |
 
 Kahdessa ensimmäisessä tehtävässä droonin osuma kahden pelimetrin päähän tankin rungosta riittää tuhoamaan tankin. Tukikohdan puolustuksessa sotilas kaatuu neljän pelimetrin säteellä osumasta tai viiden pelimetrin säteellä tuhoutuvasta tankista.
 
@@ -67,6 +69,7 @@ Vuoristosalmen loppunäkymässä on tiedot vapaaehtoisesta MobilePay-tuesta peli
 | [levels/abadan.js](levels/abadan.js) | Lentorajat, pinnanmuodot, silta, tukikohta, tiedustelukohteet ja iskun kuvakulma |
 | [levels/strait.js](levels/strait.js) | Erillisen merikentän maasto, rannan lähtöpaikka, parvi ja alusten lähtöpaikat |
 | [levels/minab.js](levels/minab.js) | Minabin korttelit, lähtökatu, havaintoraja, torikojut ja siviilien pakoreitit |
+| [levels/kramatorsk.js](levels/kramatorsk.js) | Tehdasalueen juoksuhaudat, maahanlaskualue ja tarvikkeiden vastaanottopisteet |
 | [missions/](missions/) | Tehtäväkortit, tehtävänannot, yksiköiden alkuasetelmat ja tavoitteen päättymissäännöt |
 | [campaign/progress.js](campaign/progress.js) | Tehtäväjärjestys, siirtymäehdot ja tallennus selaimeen |
 | [gameplay/modes/](gameplay/modes/) | Tehtävien käynnistys, toiminta lennon aikana ja tehtäväkohtaiset HUD-laskurit |
