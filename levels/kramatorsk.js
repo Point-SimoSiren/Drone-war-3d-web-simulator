@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const rows = [24, -77, -116];
+  const rows = [-198, -602, -758];
   const spacing = 12;
   const connections = [-48, 36];
 
@@ -18,7 +18,7 @@
 
   // Maaston siluetti, piirto ja hahmojen jalkojen korkeudet käyttävät samaa poikkileikkausta.
   function groundProfile(x) {
-    const points = [[-1200, 0]];
+    const points = [[rows[2] - 1200, 0]];
     const sideDistance = Math.min(...connections.map(cx => Math.abs(x - cx)));
     const crossing = Math.max(0, Math.min(1, (4 - sideDistance) / 2));
     for (let row = rows.length - 1; row >= 0; row--) {
@@ -38,7 +38,7 @@
 
   window.FactoryLevel = {
     location: 'Kramatorsk, Ukraina', scene: 'factory',
-    bounds: { minX: -136, maxX: 136, minZ: -164, maxZ: 148, ceiling: 94 },
+    bounds: { minX: -136, maxX: 136, minZ: rows[2] - 58, maxZ: 148, ceiling: 94 },
     launch: { x: 24, z: 98, clearance: 4, yaw: -.45, pitch: -.04 },
     landing: Array.from({ length: 9 }, (_, i) => ({
       x: -14 + i * 4.1, z: 100 + (i % 3) * 3.2
@@ -47,7 +47,7 @@
     courierSites: [71, -78].map(friendlyStation),
     rows, spacing, connections, trenchZ, groundProfile,
     terrainHeight(x, z) {
-      if (Math.abs(x) > 120 || z < -128 || z > 36) return 0;
+      if (Math.abs(x) > 120 || z < rows[2] - 12 || z > rows[0] + 12) return 0;
       const points = groundProfile(x);
       for (let i = 1; i < points.length; i++) {
         const [end, high] = points[i];

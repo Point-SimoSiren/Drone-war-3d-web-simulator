@@ -7,7 +7,7 @@ const { runInNewContext } = require('node:vm');
 const window = { FlightMissions: {} };
 for (const file of ['levels/minab.js', 'missions/minab-market.js', 'rendering/geometry.js',
   'rendering/heightfield.js', 'rendering/models/crew.js', 'rendering/worlds/minab.js',
-  'gameplay/ground-paths.js', 'gameplay/modes/minab-market.js']) {
+  'gameplay/ground-paths.js', 'gameplay/player-shotgun.js', 'gameplay/modes/minab-market.js']) {
   runInNewContext(readFileSync(resolve(__dirname, '..', file), 'utf8'), { window });
 }
 const level = window.MinabLevel;

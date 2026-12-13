@@ -325,7 +325,9 @@
     }
     const target = waypointTarget();
     if (session.town || session.field) {
-      if (target) mark(target, '#a3e6ee', distanceToUnit(target) > range ? 'arrow' : 'circle');
+      if (target?.kind === 'drone') {
+        if (distanceToUnit(target) > range) mark(target, '#ff8975', 'arrow');
+      } else if (target) mark(target, '#a3e6ee', distanceToUnit(target) > range ? 'arrow' : 'circle');
     } else if (session.naval) {
       if (target) {
         const ship = target === session.naval.warship || target === session.naval.submarine;
@@ -430,16 +432,17 @@
     }
     reticle.classList.toggle('locked', locked);
     reticle.classList.toggle('hit', !recon && session.time < session.hitUntil);
-    reticle.classList.toggle('market-aim', !!session.town && session.phase === 'playing' && playerExposed());
+    const weaponView = session.town ?? session.field;
+    reticle.classList.toggle('shotgun-aim', !!weaponView?.showWeapon);
     viewport.classList.toggle('taking-fire', session.time + hitRecovery - .24 < session.damageUntil);
     viewport.classList.toggle('height-alert', !!session.town && session.phase === 'playing' && session.objective.exposedAt !== null);
-    const feedback = session.town ? session.time < session.town.nextShot ? 'LADATAAN' : 'HAULIKKO VALMIS' : 'KOHDE';
+    const feedback = weaponView?.showWeapon ? session.time < weaponView.nextShot ? 'LADATAAN' : 'HAULIKKO VALMIS' : 'KOHDE';
     setText(targetLock, scanning ? 'TUNNISTUS ' + Math.floor(session.objective.scanProgress * 100) + ' %' : session.time < session.hitUntil ? 'OSUMA' : feedback);
     const nearest = waypointTarget();
     const distance = nearest && distanceToUnit(nearest);
     const showWaypoint = session.respawnAt === Infinity && session.phase === 'playing' &&
       (recon ? session.objective.launchAt === null && distance > 33 : distance > 8);
-    const zonePoint = showWaypoint && session.renderer.project([nearest.x, nearest.y + 6, nearest.z], session.camera);
+    const zonePoint = showWaypoint && session.renderer.project([nearest.x, nearest.y + (nearest.kind === 'drone' ? 1.8 : 6), nearest.z], session.camera);
     placeMarker(waypoint, zonePoint);
     if (zonePoint) setText(waypointDistance, Math.round(distance) + ' m');
     allyMarkers.forEach((marker, index) => {
@@ -977,7 +980,8 @@
       redraw = true;
     }
     if (redraw) {
-      if (session.town) session.town.showWeapon = session.phase === 'playing' && playerExposed();
+      const weaponView = session.town ?? session.field;
+      if (weaponView) weaponView.showWeapon = weaponView.firedAt !== undefined && session.phase === 'playing' && playerExposed();
       session.renderer.render(session.camera, session.tanks, session.allies, session.naval ? session.naval.crew : session.hostiles, session.particles, session.time, session.shots, session.naval, session.town, session.fallenCrew, session.field);
       updateMarkers();
       redraw = false;

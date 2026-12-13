@@ -15,7 +15,7 @@
       const angle = actor.origin + session.time * rate;
       actor.x = centerX + radiusX * Math.cos(angle);
       actor.z = centerZ + radiusZ * Math.sin(angle);
-      actor.y = surfaceHeight(actor.x, actor.z) + clearance;
+      actor.y = session.renderer.surfaceHeight(actor.x, actor.z) + clearance;
       actor.y += 1.5 * Math.sin(angle * 2);
       actor.yaw = Math.atan2(-radiusX * Math.sin(angle), -radiusZ * Math.cos(angle));
       actor.pitch = 0;

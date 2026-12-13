@@ -65,12 +65,15 @@
   function scenery(level, colliders) {
     const mesh = new Mesh(colliders), random = randomFrom(379);
     ruin(mesh, -5, 65, 9, true, random);
-    ruin(mesh, -62, -136, 4, false, random);
-    ruin(mesh, 56, -103, 5, false, random);
+    ruin(mesh, -62, level.rows[2] - 20, 4, false, random);
+    ruin(mesh, 56, level.rows[1] - 26, 5, false, random);
     mesh.cylinder(-31, 8, 64, 1.45, 16, brick, 'y', 12);
     for (const y of [5, 10, 15]) mesh.cylinder(-31, y, 64, 1.49, .24, steel, 'y', 12);
-    for (let i = 0; i < 63; i++) {
-      const x = (random() - .5) * 241, z = -60 + random() * 72;
+    // Jaa kivet ja puut koko pidennetylle reitille ja jätä hautojen penkat vapaiksi.
+    const north = level.rows[1] + 15, south = 44;
+    for (let i = 0; i < Math.ceil((south - north) / 3); i++) {
+      const x = (random() - .5) * 241, z = north + random() * (south - north);
+      if (Math.abs(z - level.trenchZ(x, 0)) < 12) continue;
       if (i % 3) {
         mesh.rock(x, 0, z, .6 + random() * 1.8, .45 + random() * 1.5, 1 + random(), concrete, random);
       } else {
@@ -81,8 +84,8 @@
       }
     }
     for (const side of [-1, 1]) {
-      for (let i = 0; i < 21; i++) {
-        mesh.rock(side * (195 + random() * 105), -2, -340 + i * 32,
+      for (let z = level.bounds.minZ - 130; z <= level.bounds.maxZ + 150; z += 32) {
+        mesh.rock(side * (195 + random() * 105), -2, z,
           18 + random() * 20, 7 + random() * 10, 35, grass, random);
       }
     }

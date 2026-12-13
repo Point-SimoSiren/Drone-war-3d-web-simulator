@@ -36,7 +36,12 @@ test('Kentän törmäyspinnat seuraavat juoksuhautojen pohjia ja raunioitunutta 
       [x, -50, z], [x, 100, z], colliders);
     return 100 - distance;
   }
-  for (const point of level.sites) assert.ok(Math.abs(surfaceAt(point.x, point.z) - point.y) < .01);
+  for (const point of level.sites) {
+    assert.ok(Math.abs(surfaceAt(point.x, point.z) - point.y) < .01);
+    assert.ok(level.launch.z - point.z > 285);
+    assert.ok(point.z - level.trenchZ(point.x, 1) > 390);
+    assert.ok(level.trenchZ(point.x, 2) > level.bounds.minZ);
+  }
   for (const x of level.connections) {
     const midpoint = (level.trenchZ(x, 1) + level.trenchZ(x, 2)) / 2;
     assert.ok(surfaceAt(x, midpoint) < -1);
@@ -44,6 +49,13 @@ test('Kentän törmäyspinnat seuraavat juoksuhautojen pohjia ja raunioitunutta 
   }
   assert.ok(surfaceAt(-31, 64) > 15);
   assert.equal(surfaceAt(level.launch.x, level.launch.z), 0);
+  for (const destination of level.courierSites) {
+    const drone = { legDuration: Math.hypot(destination.x - level.launch.x, destination.z - level.launch.z) / 12 };
+    for (let age = 0; age < drone.legDuration * 2; age += .15) {
+      window.FactoryFront.courierPosition(drone, age, level.launch, destination);
+      assert.ok(drone.y > surfaceAt(drone.x, drone.z) + 1, 'huoltodroonille jää lentotilaa reitin molempiin suuntiin');
+    }
+  }
 });
 
 test('Pelaaja voi uusia ohilennon ja hakea seuraavan kuorman tehtaalta', () => {

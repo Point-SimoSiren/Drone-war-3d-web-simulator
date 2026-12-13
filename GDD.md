@@ -96,7 +96,7 @@ Kaupunkikentän keskellä on tori, jota reunustavat myyntikojut ja matalat raken
 
 ### Kramatorskin tehdasalue
 
-Tumman multamaan läpi kulkee tehtaan edustalla kansainvälisen divisioonan juoksuhauta. Sen ja vastapuolen kahden yhdyskäytävillä yhdistetyn hautalinjan välissä on katkenneita puita, kaatuneita runkoja ja kiviä. Aukean takana näkyy vaurioituneita rakennuksia.
+Tehtaan lastauspisteeltä on noin 300 pelimetriä kansainvälisen divisioonan juoksuhaudalle. Siitä avautuu noin 400 pelimetrin levyinen tumman multamaan aukio. Maastossa on katkenneita puita, kaatuneita runkoja ja kiviä. Aukean takana on kaksi yhdyskäytävillä toisiinsa liittyvää hautalinjaa ja vaurioituneita rakennuksia.
 
 ## Yksiköt
 

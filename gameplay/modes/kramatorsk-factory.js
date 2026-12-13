@@ -10,10 +10,8 @@
     let field;
 
     function setup() {
-      field = session.field = {
-        intro: true, people: landing.people(level), helicopter: null,
-        tracers: [], nextFlash: 0, firingSide: 0, drops: [], receipts: [], nextCourier: 0, flights: 0, loaded: true
-      };
+      field = session.field = front.createField(level, true);
+      field.loaded = true;
       session.objective = { delivered: 0, outcome: null };
     }
 
@@ -48,46 +46,16 @@
       services.notice('Kuorma irti', 1.2);
     }
 
-    function updateDrops(dt) {
-      field.drops = field.drops.filter(drop => {
-        const step = dt * 6;
-        const hit = session.renderer.worldImpact([drop.x, drop.y, drop.z], [0, -1, 0], step);
-        if (hit === Infinity) {
-          drop.y -= step;
-          return true;
-        }
-        if (drop.player) {
-          const site = activeSite();
-          const arrived = site && Math.hypot(drop.x - site.x, drop.z - site.z) <= 7 &&
-            Math.abs(drop.y - hit - level.terrainHeight(drop.x, drop.z)) < 1;
-          if (arrived) {
-            session.objective.delivered++;
-            field.receipts.push({ x: drop.x, y: drop.y - hit, z: drop.z });
-          }
-          if (session.objective.delivered === level.sites.length) session.objective.outcome = 'won';
-          else services.notice(arrived ? 'Kuorma perillä · Hae uusi tehtaalta' : 'Kuorma sivussa · Hae uusi tehtaalta', 3);
-        }
-        return false;
-      });
-    }
-
-    function updateCouriers() {
-      if (session.time >= field.nextCourier) {
-        const destination = level.courierSites[field.flights % level.courierSites.length];
-        session.allies.push({ born: session.time, destination, loaded: true });
-        field.flights++;
-        field.nextCourier = session.time + 13;
+    function receiveDrop(drop, y) {
+      const site = activeSite();
+      const arrived = site && Math.hypot(drop.x - site.x, drop.z - site.z) <= 7 &&
+        Math.abs(y - level.terrainHeight(drop.x, drop.z)) < 1;
+      if (arrived) {
+        session.objective.delivered++;
+        field.receipts.push({ x: drop.x, y, z: drop.z });
       }
-      session.allies = session.allies.filter(drone => {
-        const age = session.time - drone.born;
-        if (age >= 18) return false;
-        front.courierPosition(drone, age, launch, drone.destination);
-        if (age >= 9 && drone.loaded) {
-          field.drops.push({ ...drone.destination, y: drone.y, player: false });
-          drone.loaded = false;
-        }
-        return true;
-      });
+      if (session.objective.delivered === level.sites.length) session.objective.outcome = 'won';
+      else services.notice(arrived ? 'Kuorma perillä · Hae uusi tehtaalta' : 'Kuorma sivussa · Hae uusi tehtaalta', 3);
     }
 
     function update(dt) {
@@ -100,8 +68,8 @@
       const previousCamera = session.respawnAt === Infinity ? { ...session.camera } : null;
       services.moveCamera(dt);
       front.crossfire(session, services, dt, previousCamera);
-      updateCouriers();
-      updateDrops(dt);
+      front.updateCouriers(session);
+      front.updateDrops(session, dt, receiveDrop);
       if (session.respawnAt !== Infinity || field.loaded || field.drops.some(drop => drop.player)) return;
       const { x, y, z } = session.camera;
       if (Math.hypot(x - launch.x, z - launch.z) < 7 && y < 7) {

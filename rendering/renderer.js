@@ -108,7 +108,6 @@
         commander: this.upload(window.buildMinabCommander()), aiming: this.upload(window.buildMinabCommander('aiming')),
         wounded: this.upload(window.buildMinabCommander('wounded')),
         guard: this.upload(marketPerson(6, 'guard')), callingGuard: this.upload(marketPerson(6, 'calling')),
-        shotgun: this.upload(window.buildPlayerShotgun())
       };
       this.townLevel = level;
     }
@@ -330,13 +329,14 @@
       }
     }
 
-    drawPlayerShotgun(camera, axes, town, time) {
-      const recoil = Math.max(0, 1 - (time - town.firedAt) / .19);
+    drawPlayerShotgun(camera, axes, firedAt, time) {
+      this.playerShotgun ??= this.upload(window.buildPlayerShotgun());
+      const recoil = Math.max(0, 1 - (time - firedAt) / .19);
       const position = [camera.x, camera.y, camera.z].map((value, axis) =>
         value + .22 * axes.right[axis] - .27 * axes.up[axis] + (1.10 - .11 * recoil) * axes.forward[axis]);
       // Etualan malli peittää maailman, mutta sen omat pinnat peittävät toisensa syvyyden mukaan.
       this.gl.depthRange(0, .01);
-      this.draw(this.town.shotgun, modelMatrix(...position, camera.yaw - .12, .63, .63, .63, camera.pitch + .065 + recoil * .12));
+      this.draw(this.playerShotgun, modelMatrix(...position, camera.yaw - .12, .63, .63, .63, camera.pitch + .065 + recoil * .12));
       this.gl.depthRange(0, 1);
     }
 
@@ -522,7 +522,8 @@
         }
       }
       this.drawTracers(shots);
-      if (town?.showWeapon) this.drawPlayerShotgun(camera, axes, town, time);
+      const weaponView = town ?? field;
+      if (weaponView?.showWeapon) this.drawPlayerShotgun(camera, axes, weaponView.firedAt, time);
       for (const attribute of ['aPosition', 'aNormal', 'aColor']) gl.disableVertexAttribArray(world[attribute]);
 
       gl.enable(gl.BLEND);

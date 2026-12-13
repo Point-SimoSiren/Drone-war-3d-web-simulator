@@ -5,6 +5,13 @@
   const colors = [[1, .83, .51], [1, .61, .44]];
   const tracer = colors.map(color => ({ color, tracer: 5, size: .34 }));
 
+  function createField(level, intro) {
+    const people = window.FactoryLanding.people(level);
+    if (!intro) for (const actor of people) actor.hidden = false;
+    return { intro, people, helicopter: null, tracers: [], nextFlash: 0, firingSide: 0,
+      drops: [], receipts: [], nextCourier: 0, flights: 0 };
+  }
+
   function crossfire(session, services, dt, previousCamera) {
     const field = session.field;
     const movement = previousCamera && [session.camera.x - previousCamera.x,
@@ -45,15 +52,50 @@
 
   // Liittolaiskoneet kulkevat tehtaan pihan ja kentän välillä eri aikaan.
   function courierPosition(drone, age, launch, destination) {
-    const t = clamp(age / 9, 0, 2);
+    const t = clamp(age / drone.legDuration, 0, 2);
     const outward = t < 1;
     const progress = outward ? t : 2 - t;
     const x = launch.x + (destination.x - launch.x) * progress;
     const z = launch.z + (destination.z - launch.z) * progress;
-    const y = 2.2 + 20 * Math.sin(progress * Math.PI) + progress * 5;
+    const cruise = Math.min(1, progress * drone.legDuration / 2.6, (1 - progress) * drone.legDuration / 2.6);
+    const y = 2.2 + 20 * Math.sin(cruise * Math.PI / 2) + progress * 5;
     Object.assign(drone, { x, y, z, yaw: Math.atan2(destination.x - launch.x, launch.z - destination.z)
       + (outward ? 0 : Math.PI), pitch: 0 });
   }
 
-  window.FactoryFront = { crossfire, courierPosition };
+  function updateCouriers(session) {
+    const { level } = session.assignment, { field } = session;
+    if (session.time >= field.nextCourier) {
+      const destination = level.courierSites[field.flights % level.courierSites.length];
+      const legDuration = Math.hypot(destination.x - level.launch.x, destination.z - level.launch.z) / 12;
+      session.allies.push({ born: session.time, destination, legDuration, loaded: true });
+      field.flights++;
+      field.nextCourier = session.time + legDuration * 1.4;
+    }
+    session.allies = session.allies.filter(drone => {
+      const age = session.time - drone.born;
+      if (age >= 2 * drone.legDuration) return false;
+      courierPosition(drone, age, level.launch, drone.destination);
+      if (age >= drone.legDuration && drone.loaded) {
+        field.drops.push({ ...drone.destination, y: drone.y, player: false });
+        drone.loaded = false;
+      }
+      return true;
+    });
+  }
+
+  function updateDrops(session, dt, onPlayerDelivery) {
+    const step = dt * 6;
+    session.field.drops = session.field.drops.filter(drop => {
+      const hit = session.renderer.worldImpact([drop.x, drop.y, drop.z], [0, -1, 0], step);
+      if (hit === Infinity) {
+        drop.y -= step;
+        return true;
+      }
+      if (drop.player) onPlayerDelivery(drop, drop.y - hit);
+      return false;
+    });
+  }
+
+  window.FactoryFront = { createField, crossfire, courierPosition, updateCouriers, updateDrops };
 })();

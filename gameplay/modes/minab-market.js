@@ -5,16 +5,13 @@
   const modes = window.FlightModes ??= {};
 
   modes['minab-market'] = (session, services) => {
-    const { playerExposed, flightObstruction, actorImpact, crewRadii, particle, reducedMotion, playShot,
-      clearInput, updateAudio, notice, moveCamera, moveShots, eventLabel, weapons, engage, showImpact } = services;
-    const { cameraAxes, clamp, dot } = window.FlightGeometry;
+    const { playerExposed, actorImpact, crewRadii, clearInput, updateAudio, notice,
+      moveCamera, moveShots, eventLabel, weapons, engage, showImpact } = services;
+    const { clamp } = window.FlightGeometry;
     const { positionGround } = window.GroundPaths;
     const minab = session.assignment.level;
     const warehouse = minab.warehouse;
-    const shotgun = { range: 12, spread: .22, size: 1.15, cooldown: .82, color: [1, .77, .39] };
-    // Poikkeamat tähtäyspisteestä hauliparven säteen osuuksina.
-    const pelletPattern = [[0, 0], [-.46, .10], [.38, .32], [.16, -.48],
-      [-.93, -.28], [-.55, .82], [.26, .93], [.95, .19], [.64, -.71], [-.32, -.90]];
+    const shotgun = window.PlayerShotgun;
     const runPath = minab.commander.path;
     const lapTime = runPath.slice(1).reduce((length, [x, z], i) =>
       length + Math.hypot(x - runPath[i][0], z - runPath[i][1]), 0) / minab.commander.speed;
@@ -42,39 +39,8 @@
       session.town.fireQueued = false;
       session.town.firedAt = session.time;
       session.town.nextShot = session.time + shotgun.cooldown;
-      const origin = [session.camera.x, session.camera.y, session.camera.z];
-      const { forward, right, up } = cameraAxes(session.camera);
-      const muzzle = origin.map((value, i) => value + forward[i] * 1.53 + right[i] * .22 - up[i] * .25);
-      particle(...muzzle, 0, 0, 0, shotgun.color, .37, .105, 1, .40, reducedMotion.matches ? .52 : .88);
-      let hitCommander = false;
-      function tracePellet(across, rise) {
-        const scale = Math.hypot(1, across, rise);
-        const ray = forward.map((value, i) => (value + across * right[i] + rise * up[i]) / scale);
-        const blocked = flightObstruction(origin, ray, shotgun.range);
-        const hit = session.objective.enteredAt === null ? Infinity :
-          actorImpact(session.town.commander, .94, crewRadii, origin, ray, Math.min(shotgun.range, blocked));
-        if (hit < blocked) hitCommander = true;
-        const distance = Math.min(shotgun.range, blocked, hit);
-        if (distance > 1) {
-          const start = origin.map((value, i) => value + ray[i]);
-          particle(...start, ray[0] * 40, ray[1] * 40, ray[2] * 40, shotgun.color, .085, (distance - 1) / 40, 1, .05, .82);
-        }
-      }
-      for (const [across, rise] of pelletPattern) tracePellet(across * shotgun.spread, rise * shotgun.spread);
-      if (!hitCommander && session.objective.enteredAt !== null) {
-        // Kokeile myös parven sisältä kohdetta lähintä suuntaa, jotta kiinteiden
-        // haulien väliin ei jää aukkoa. Sama este- ja kantamatarkistus pätee.
-        const target = session.town.commander;
-        const delta = [target.x - origin[0], target.y + .94 - origin[1], target.z - origin[2]];
-        const depth = dot(delta, forward);
-        if (depth > 0) {
-          const across = dot(delta, right), rise = dot(delta, up);
-          const divisor = Math.max(depth, Math.hypot(across, rise) / shotgun.spread);
-          tracePellet(across / divisor, rise / divisor);
-        }
-      }
-      playShot(0, shotgun);
-      if (!hitCommander) return;
+      const targets = session.objective.enteredAt === null ? [] : [session.town.commander];
+      if (!shotgun.fire(session.camera, services, targets, .94, crewRadii).size) return;
       const { objective, town, camera, time } = session;
       objective.confirmHit(time, warehouse.contains(camera));
       if (objective.stage === 'escape') {
