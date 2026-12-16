@@ -3,6 +3,7 @@
   'use strict';
 
   const Renderer = window.FlightRenderer;
+  const { text } = window.FlightLanguage;
   const { TAU, clamp, dot, cameraAxes } = window.FlightGeometry;
   const { tankModel } = window.TankModels;
   const { surfaceHeight } = window.AbadanWorld;
@@ -84,7 +85,8 @@
 
   // Vältä DOM-kirjoitusta, kun esimerkiksi HUDin sekuntilukema on ennallaan.
   function setText(element, value) {
-    if (element.textContent !== value) element.textContent = value;
+    const translated = text(value);
+    if (element.textContent !== translated) element.textContent = translated;
   }
 
   // Asteikko jatkuu kumpaankin suuntaan yli 0°/360°-kohdan, jotta ikkunan reunat pysyvät täynnä.
@@ -109,7 +111,7 @@
     stages.slice(0, savedMission).forEach((stage, index) => {
       const option = document.createElement('option');
       option.value = String(index + 1);
-      option.textContent = (index + 1) + '. ' + stage.title;
+      option.textContent = (index + 1) + '. ' + text(stage.title);
       missionSelect.append(option);
     });
     missionSelect.value = String(selected);
@@ -149,7 +151,7 @@
     session.mode = window.FlightModes[stage.id](session, services);
     session.mode.setup();
     setText(byId('location'), stage.level.location ?? mission.location);
-    setText(byId('operation'), number === 1 ? '- ' + stage.operation : '– Tehtävä ' + number + ' · ' + stage.title);
+    setText(byId('operation'), number === 1 ? '- ' + text(stage.operation) : '– ' + text('Tehtävä') + ' ' + number + ' · ' + text(stage.title));
     spawnDrone();
     eventLabel.hidden = true;
     updateCount();
@@ -193,9 +195,9 @@
     start.hidden = next === 'error';
     touchFire.hidden = !session.mode?.queueShot;
     byId('fire-key-hint').hidden = !session.mode?.queueShot;
-    touchFire.textContent = session.assignment.fireLabel ?? 'AMMU';
-    touchFire.setAttribute('aria-label', session.assignment.fireDescription ?? 'Laukaise haulikko');
-    byId('fire-key-hint').lastElementChild.textContent = session.assignment.fireDescription ?? 'Haulikko';
+    setText(touchFire, session.assignment.fireLabel ?? 'AMMU');
+    touchFire.setAttribute('aria-label', text(session.assignment.fireDescription ?? 'Laukaise haulikko'));
+    setText(byId('fire-key-hint').lastElementChild, session.assignment.fireDescription ?? 'Haulikko');
     restartCampaign.hidden = next !== 'resume';
     missionChoice.hidden = next !== 'resume' && next !== 'select';
     cancelMission.hidden = next !== 'select';
@@ -222,14 +224,14 @@
       eventLabel.hidden = true;
     } else if (withdrawal || operationComplete) {
       setText(overlayTitle, withdrawal ? session.assignment.interrupted : session.assignment.victory);
-      const reminder = withdrawal && session.lastCrewHit === session.time ? ' ' + session.assignment.crewReminder : '';
-      setText(overlayDetail, session.assignment.dispatch + reminder);
+      const reminder = withdrawal && session.lastCrewHit === session.time ? ' ' + text(session.assignment.crewReminder) : '';
+      setText(overlayDetail, text(session.assignment.dispatch) + reminder);
       setText(byId('briefing-objective'), session.assignment.closing);
       setText(startLabel, advances ? 'Seuraava tehtävänanto' : 'Aloita peli alusta');
       eventLabel.hidden = true;
     } else if (next === 'finished') {
       setText(overlayTitle, won ? mission.victory : mission.defeat);
-      setText(overlayDetail, (won ? mission.victoryDetail : mission.defeatDetail) + ' Omat tankkiosumat ' + session.playerHits + '.');
+      setText(overlayDetail, text(won ? mission.victoryDetail : mission.defeatDetail) + ' ' + text('Omat tankkiosumat') + ' ' + session.playerHits + '.');
       setText(startLabel, advances ? 'Seuraava tehtävänanto' : 'Palaa tehtävänantoon');
       eventLabel.hidden = true;
     } else if (next === 'ready') {
@@ -252,6 +254,7 @@
   }
 
   function notice(message, duration = 2.6) {
+    session.lastNotice = message;
     setText(eventLabel, message);
     eventLabel.hidden = false;
     session.eventUntil = session.time + duration;
@@ -937,10 +940,14 @@
   function toggleSound() {
     const soundEnabled = flightAudio.toggleSound();
     if (soundEnabled === undefined) return;
-    byId('sound').setAttribute('aria-pressed', String(soundEnabled));
-    byId('sound').title = soundEnabled ? 'Kytke peliäänet pois' : 'Kytke peliäänet päälle';
-    setText(byId('sound-label'), soundEnabled ? 'Ääni päällä' : 'Ääni pois');
+    showSoundSetting(soundEnabled);
     updateAudio();
+  }
+
+  function showSoundSetting(soundEnabled) {
+    byId('sound').setAttribute('aria-pressed', String(soundEnabled));
+    byId('sound').title = text(soundEnabled ? 'Kytke peliäänet pois' : 'Kytke peliäänet päälle');
+    setText(byId('sound-label'), soundEnabled ? 'Ääni päällä' : 'Ääni pois');
   }
 
   function playShot(distance, weapon) {
@@ -996,9 +1003,11 @@
     setText(overlayDetail, 'Avaa sivu WebGL:ää tukevassa selaimessa ja lataa se uudelleen.');
   }
 
-  window.showCommanderIntro(() => {
+  const createRenderer = () => new Renderer(canvas, keepRouteClear, reconSites);
+
+  function startGame(openingRenderer) {
     try {
-      session.renderer = new Renderer(canvas, keepRouteClear, reconSites);
+      session.renderer = openingRenderer && !openingRenderer.gl.isContextLost() ? openingRenderer : createRenderer();
       resetFlight();
       if (savedMission > 1) setPhase('resume');
       attachControls();
@@ -1014,7 +1023,7 @@
       // uudelleen säilyttäen pelitila ja anna käyttäjän jatkaa tauolta.
       canvas.addEventListener('webglcontextrestored', () => {
         try {
-          session.renderer = new Renderer(canvas, keepRouteClear, reconSites);
+          session.renderer = createRenderer();
           applyScene();
           setPhase(phaseBeforeLoss === 'playing' ? 'paused' : phaseBeforeLoss);
         } catch (error) {
@@ -1027,5 +1036,15 @@
       renderError(error);
     }
     overlayTitle.focus();
+  }
+
+  window.showOpeningFilm({
+    canvas, createRenderer, audio: flightAudio,
+    onDone(renderer, soundEnabled) {
+      window.FlightLanguage.choose(() => {
+        showSoundSetting(soundEnabled);
+        window.showCommanderIntro(() => startGame(renderer));
+      });
+    }
   });
 })();

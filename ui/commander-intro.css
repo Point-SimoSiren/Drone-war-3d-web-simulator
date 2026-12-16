@@ -81,3 +81,79 @@
   .commander-portrait { height: clamp(180px, 33svh, 310px); object-position: center 7%; }
   .commander-message { padding: clamp(16px, 5vw, 28px); }
 }
+.opening-film {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  align-items: center;
+  background: #080b0a;
+}
+.film-screen {
+  position: relative;
+  width: 100%;
+  height: min(100svh, max(62svh, 52vw));
+  overflow: hidden;
+}
+.film-sight {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(#edf2d7 0 0) center / 1px 100% no-repeat,
+    linear-gradient(#edf2d7 0 0) center / 100% 1px no-repeat;
+  filter: drop-shadow(0 1px 1px #19201b);
+  opacity: 0;
+}
+.film-fpv .film-sight { opacity: .8; }
+.film-controls {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+}
+.film-controls button { min-height: 44px; background: #141b17ed; }
+
+.film-caption {
+  position: absolute;
+  left: clamp(20px, 7vw, 128px);
+  bottom: max(16%, 64px);
+  max-width: 90%;
+  padding: .08em .3em .16em;
+  border-left: 3px solid var(--lime);
+  background: linear-gradient(90deg, #0b130fd9, #0b130f80);
+  color: #f6f7ee;
+  font: 650 clamp(25px, 4.5vw, 68px)/1.1 'Bahnschrift', 'Segoe UI', sans-serif;
+  letter-spacing: -.035em;
+  opacity: 0;
+  pointer-events: none;
+}
+.film-caption.film-title { font-size: clamp(39px, 7.5vw, 108px); color: var(--lime); }
+
+.language-choice {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  align-items: end;
+  overflow: auto;
+  background: linear-gradient(0deg, #09100ef7, #09100e80 55%, #09100e38),
+    #101713 url('../CommanderRoom.png') center 40% / cover no-repeat;
+}
+.language-panel { padding: clamp(24px, 8vmin, 100px); }
+.language-panel h2 { margin: 0 0 24px; font: 700 clamp(28px, 5vw, 62px)/1.08 'Bahnschrift', 'Segoe UI', sans-serif; }
+.language-panel h2 span { display: block; }
+.language-panel h2 [lang='fi'] { margin-top: .2em; color: #d3ddce; font-size: .64em; }
+.language-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.language-buttons button {
+  min-width: 110px;
+  min-height: 48px;
+  border: 1px solid #98a78b;
+  border-radius: 5px;
+  background: #18221df0;
+  font-weight: 650;
+}
+.language-buttons button:is(:hover, :focus-visible) { background: var(--lime); color: #172012; }

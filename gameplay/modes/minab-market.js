@@ -207,7 +207,7 @@
       }
       const warning = 'Liian korkealla · Korkeusraja ' + minab.roofline + ' m';
       if (!wasExposed && session.objective.exposedAt !== null) notice(warning, minab.alertDelay);
-      if (wasExposed && session.objective.exposedAt === null && eventLabel.textContent === warning) eventLabel.hidden = true;
+      if (wasExposed && session.objective.exposedAt === null && session.lastNotice === warning) eventLabel.hidden = true;
       const market = minab.market;
       if (session.respawnAt === Infinity && session.objective.enteredAt === null && session.camera.y < 29 &&
           session.camera.x >= market.minX && session.camera.x <= market.maxX && session.camera.z >= market.minZ && session.camera.z <= market.maxZ) {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101513">
-  <meta name="description" content="Suomenkielinen FPV-selainpeli, jossa lennät droonilla yhdeksässä kuvitteellisessa tehtävässä.">
+  <meta name="description" content="Drone War 3D – yhdeksän tehtävän FPV-selainpeli suomeksi ja englanniksi.">
   <title>Drone War 3D</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="ui/commander-intro.css">
@@ -56,7 +56,11 @@
   <script defer src="audio/flight-audio.js"></script>
   <script defer src="ui/flight-controls.js"></script>
   <script defer src="ui/radar.js"></script>
+  <script defer src="ui/english-missions.js"></script>
+  <script defer src="ui/language.js"></script>
   <script defer src="ui/commander-intro.js"></script>
+  <script defer src="rendering/opening-montage.js"></script>
+  <script defer src="ui/opening-film.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
@@ -76,7 +80,27 @@
       </div>
     </header>
 
-    <main id="commander-intro" class="commander-intro" aria-labelledby="commander-title">
+    <main id="opening-film" class="opening-film" lang="en" aria-label="Welcome to a browser game: Dronewar 3D">
+      <div id="film-screen" class="film-screen">
+        <span class="film-sight" aria-hidden="true"></span>
+        <span id="film-caption" class="film-caption" aria-hidden="true"></span>
+      </div>
+      <div class="film-controls">
+        <button id="film-sound" class="toolbar-button" type="button" aria-pressed="false">Sound off</button>
+        <button id="skip-film" class="toolbar-button" type="button">Skip intro <span aria-hidden="true">→</span></button>
+      </div>
+      <noscript>This game requires JavaScript. <span lang="fi">Peli tarvitsee JavaScriptin toimiakseen.</span></noscript>
+    </main>
+    <main id="language-choice" class="language-choice" aria-labelledby="language-title" hidden>
+      <div class="language-panel">
+        <h2 id="language-title"><span lang="en">Choose a language</span><span lang="fi">Valitse kieli</span></h2>
+        <div class="language-buttons" lang="en">
+          <button type="button" data-language="en">English</button>
+          <button type="button" data-language="fi">Finnish</button>
+        </div>
+      </div>
+    </main>
+    <main id="commander-intro" class="commander-intro" aria-labelledby="commander-title" hidden>
       <img class="commander-portrait" src="CommanderRoom.png" width="1122" height="1402" alt="Droonivalvomon tyhjä työpiste ja valvontanäytöt">
       <div class="commander-message">
         <h2 id="commander-title">Tervehdys,</h2>

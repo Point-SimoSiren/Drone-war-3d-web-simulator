@@ -29,6 +29,8 @@
     }, { once: true });
 
     continueButton.hidden = false;
+    intro.hidden = false;
+    continueButton.focus({ preventScroll: true });
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const interval = 19;

@@ -1,12 +1,13 @@
 # Drone War 3D
 
-Drone War 3D on suomenkielinen yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Kampanja jatkuu Vuoristosalmessa ja Minabissa. Kahdeksannessa tehtävässä droonijoukkueen vapaaehtoiset vievät tarvikkeita juoksuhautoihin kuvitteellisella tehdasalueella Kramatorskin ulkopuolella.
+Drone War 3D on suomeksi ja englanniksi pelattava yhden pelaajan FPV-selainpeli. Kolme ensimmäistä tehtävää sijoittuvat kuvitteelliseen Abadaniin. Kampanja jatkuu Vuoristosalmessa ja Minabissa. Kahdessa viimeisessä tehtävässä droonijoukkue lentää huoltolentoja ja ilmavartiota kuvitteellisella tehdasalueella Kramatorskin ulkopuolella.
 
 ## Käynnistys
 
 1. Avaa [index.html](index.html) WebGL:ää tukevassa selaimessa.
-2. Lue aloitusviesti ja valitse **Jatka**. Painike **Näytä koko viesti** tuo tekstin heti näkyviin.
-3. Lue tehtävänanto ja valitse **Aloita puolustus**. Voit kytkeä peliäänet päälle työkalupalkista.
+2. Katso esittely tai ohita se valitsemalla **Skip intro** tai painamalla `Esc`. Esittelyn äänet saa päälle oikeasta alakulmasta.
+3. Valitse **English** tai **Finnish**. Jos laitteen asetuksissa on valittu vähennetty liike, peli avautuu suoraan kielivalintaan.
+4. Jatka tervehdyksestä tehtävänantoon ja aloita lento. Voit kytkeä peliäänet päälle työkalupalkista.
 
 Peli toimii staattisena sivuna. Maasto, 3D-mallit, efektit ja äänet muodostetaan selaimessa, joten käynnistys ei vaadi käännösvaihetta, npm-asennusta tai ulkoisia aineistoja.
 
@@ -29,7 +30,7 @@ Peli tallentaa avatun tehtävän selaimen `localStorage`-tallennustilaan. Sivun 
 | Lennä | `W` ja `S` eteen ja taakse, `A` ja `D` sivuille | Vasen lentosauva |
 | Katso | Liikuta hiirtä tai käytä nuolinäppäimiä | Pyyhkäise lentonäkymän oikealla puolella |
 | Nouse ja laskeudu | `Välilyönti` ja `Shift` | `↑` ja `↓` |
-| Laukaise haulikko Minabissa | `F` tai hiiren vasen painike osoittimen ollessa lukittuna | **AMMU** |
+| Laukaise haulikko Minabissa tai ilmavartiossa | `F` tai hiiren vasen painike osoittimen ollessa lukittuna | **AMMU** |
 | Pudota syvyyspommi tai tarvikepaketti | `F` tai hiiren vasen painike osoittimen ollessa lukittuna | **PUDOTA** |
 | Tauko | `Esc` tai `P` | Taukopainike |
 | Aloita peli alusta | **Uusi lento** työkalupalkissa | **Uusi lento** työkalupalkissa |
@@ -48,6 +49,7 @@ Jos selain ei lukitse osoitinta lentonäkymään, käännä kameraa vetämällä
 | **6. Sukellusvene avomerellä** | Lennä vartioidun salmen läpi avomerelle. Etsi vedenpinnan alta himmeä siluetti omin silmin ja pudota syvyyspommi F-näppäimellä tai PUDOTA-painikkeella. Osuma nostaa vesipatsaan ja pakottaa sukellusveneen pintaan. |
 | **7. Sukellusveneen takaa-ajo** | Väistä vihollisdrooneja, seuraa pintaan noussutta sukellusvenettä ja törmää siihen räjähtävällä droonilla. Osuma räjäyttää veneen torpedot. |
 | **8. Tehtaan takana** | Chinook tuo yhdeksän vapaaehtoista tehtaan taakse. Vie tarvikepaketti kolmeen kansainvälisen divisioonan vastaanottopisteeseen ristitulessa. Hae uusi paketti palaamalla alle seitsemän metrin korkeuteen tehtaan lastauspisteelle. Tuhoutuneen droonin tilalle saat uuden. |
+| **9. Tehtaan ilmavartio** | Torju vihollisdrooneja haulikolla. Ilmassa on enintään kolme vihollisdroonia kerrallaan. Kahdeksan pudotuksen jälkeen voit jatkaa tai päättää lennon laskeutumalla lastauspisteelle alle kolmen metrin korkeuteen. |
 
 Kahdessa ensimmäisessä tehtävässä droonin osuma kahden pelimetrin päähän tankin rungosta riittää tuhoamaan tankin. Tukikohdan puolustuksessa sotilas kaatuu neljän pelimetrin säteellä osumasta tai viiden pelimetrin säteellä tuhoutuvasta tankista.
 

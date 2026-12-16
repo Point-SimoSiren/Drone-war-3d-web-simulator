@@ -1,10 +1,10 @@
 # Drone War 3D – pelisuunnitelma
 
-Tämä dokumentti kuvaa kahdeksan tehtävän tavoitteet, pelisäännöt ja neljän kentän rakenteen. Käynnistys-, ohjaus- ja tarkistusohjeet löytyvät README-tiedostosta. [README.md](README.md)
+Tämä dokumentti kuvaa yhdeksän tehtävän tavoitteet, pelisäännöt ja neljän kentän rakenteen. Käynnistys-, ohjaus- ja tarkistusohjeet löytyvät README-tiedostosta. [README.md](README.md)
 
 ## Pelin idea
 
-Peli alkaa tervehdyksellä. Pelin kehittäjä esittäytyy operaatioiden suunnittelijaksi ja toivottaa pelaajan tervetulleeksi Naton erikoisjoukkojen droonijaoston pilotiksi. Pelaaja jatkaa tervehdyksestä tehtävänantoon tai tallennetun tehtävän valintaan.
+Pelin avaa noin 23 sekunnin mittainen pelimoottorilla animoitu esittely. Tankin tuhoaminen, droonien ilmataistelu, parven isku sotalaivaan ja täydennyslento ristitulessa nähdään sekä droonin kyydistä että ulkokamerasta. Kuvan päällä näkyvät vuorollaan ”Welcome to”, ”a browser game” ja ”Dronewar 3D”. Esittelyn päätyttyä tai sen ohitettuaan pelaaja valitsee englannin tai suomen. Tervehdys, tehtävänannot ja lennon käyttöliittymä näkyvät valitulla kielellä.
 
 **Abadan, Iran – Halukkaiden koalition operaatio** alkaa tukikohdan puolustuksesta. Tehtäväketju jatkuu tankkien torjunnalla ja aseettomalla tiedustelulennolla vuorten takana. Neljäs tehtävä siirtää droonitiimin Vuoristosalmeen ja viides Minabin torille. Kuudennessa tehtävässä palataan salmeen.
 
@@ -62,11 +62,15 @@ Yhdeksän droonijoukkueen vapaaehtoista hyppää Chinookin takarampilta raunioit
 
 Pelaaja toimittaa kolme tarvikepakettia kansainvälisen divisioonan juoksuhautaan. Sininen viiri ja reittimerkki osoittavat vastaanottopaikan. Uuden paketin saa palaamalla tehtaan lastauspisteelle alle seitsemän metrin korkeudessa. Ristitulessa tai törmäyksessä menetetty drooni korvataan ja toimitetut paketit jäävät kentälle.
 
+### 9. Tehtaan ilmavartio
+
+Pelaaja palaa tehtaalle haulikolla varustetulla droonilla. Huoltolennot jatkuvat, kun uusia vihollisdrooneja saapuu yksi kerrallaan. Kentällä on enintään kolme vihollisdroonia yhtä aikaa. Kahdeksan pudotuksen jälkeen pelaaja voi jatkaa ilmavartiota tai palata lastauspisteelle päättämään lennon. Korvaava drooni jatkaa saman vartiovuoron pudotuslaskurista.
+
 ## Tauko, paluu ja tallennus
 
 **Tauko** pysäyttää simulaatioajan. **Jatka lentoa** jatkaa samasta tilanteesta. Droonin menetys tuo korvaavan droonin lähtöpaikalle. Salmen avaustehtävässä parvi kokoontuu uudelleen rannalla.
 
-Tehtävät 2–8 kirjataan selaimen `localStorage`-tallennustilaan heti, kun edellisen tehtävän tavoite täyttyy. Uudelleenlatauksen jälkeen ja työkalupalkista voi valita minkä tahansa avatun tehtävän. Valittu tehtävä alkaa lähtöpaikalta täydellä rungolla ja uusilla laskureilla. Pelikerran hylyt, vauriot ja keskeneräinen tunnistus kuuluvat käynnissä olevaan lentoon.
+Tehtävät 2–9 kirjataan selaimen `localStorage`-tallennustilaan heti, kun edellisen tehtävän tavoite täyttyy. Uudelleenlatauksen jälkeen ja työkalupalkista voi valita minkä tahansa avatun tehtävän. Valittu tehtävä alkaa lähtöpaikalta täydellä rungolla ja uusilla laskureilla. Pelikerran hylyt, vauriot ja keskeneräinen tunnistus kuuluvat käynnissä olevaan lentoon.
 
 **Aloita peli alusta** ja **Uusi lento** palauttavat ensimmäiseen tehtävään ja säilyttävät selaimeen tallennetun jatkovalinnan.
 
